@@ -26,11 +26,11 @@ export const AudioAnnouncer = {
     speak(text, settings.languageCode);
   },
 
-  /** Spoken alerts is the master switch for every spoken cue, including overheat warnings. */
+  /** Keep the critical overheat cue when alerts are enabled. */
   announceCare(text: string, severity: CueSeverity, cueId = "") {
-    void cueId;
     const settings = useAppSettings.getState();
-    if (!settings.enableAlerts || !settings.spokenAlerts) return;
+    const criticalOverheat = severity === "critical" && cueId === "overheat.critical";
+    if (!settings.enableAlerts || (!settings.spokenAlerts && !criticalOverheat)) return;
     if ((severity === "coach" || severity === "celebration") && !(settings.careSpokenCues || severity === "celebration")) return;
     speak(text, settings.languageCode);
   },

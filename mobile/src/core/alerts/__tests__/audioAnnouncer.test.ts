@@ -58,6 +58,17 @@ describe("AudioAnnouncer.announceCare", () => {
     expect(Speech.speak).toHaveBeenCalledTimes(1);
   });
 
+  test("disabled alerts also silence the critical overheat cue", () => {
+    const previous = useAppSettings.getState().enableAlerts;
+    try {
+      useAppSettings.setState({ enableAlerts: false });
+      AudioAnnouncer.announceCare("Engine overheating", "critical", "overheat.critical");
+      expect(Speech.speak).not.toHaveBeenCalled();
+    } finally {
+      useAppSettings.setState({ enableAlerts: previous });
+    }
+  });
+
   test("spokenAlerts=true + careSpokenCues=false silences coach chatter", () => {
     setSettings({ spokenAlerts: true, careSpokenCues: false });
     AudioAnnouncer.announceCare("Nice smooth shift", "coach", "gear.smooth");
