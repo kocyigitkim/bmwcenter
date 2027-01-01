@@ -1,3 +1,4 @@
+import { glassSurface, ScreenHeader, AmbientBackground, TopScrim, Button } from "@/components/ui";
 import React, { useEffect, useMemo, useState } from "react";
 import { View, Text, ScrollView, StyleSheet, Pressable } from "react-native";
 import { useLocalSearchParams, useRouter, Stack } from "expo-router";
@@ -6,7 +7,7 @@ import { useTranslation } from "react-i18next";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import * as Sharing from "expo-sharing";
 import { useTheme } from "@/design/theme";
-import { DSSpace, DSRadius, brandPrimary, withAlpha } from "@/design/tokens";
+import { DSSpace, DSRadius, ITALIC_NUM, withAlpha } from "@/design/tokens";
 import { Formatters } from "@/design/formatters";
 import { useAppSettings } from "@/core/settings/appSettings";
 import { tripRepository } from "@/core/storage/tripRepository";
@@ -15,6 +16,7 @@ import { exportTripGPX } from "@/core/export/gpxExporter";
 import { analyzeTrip, type TripAnalysis, type TripSample } from "@/core/trip/tripAnalysis";
 import { TripMap } from "@/components/TripMap";
 import { MetricChart } from "@/components/MetricChart";
+import { Mode22TripSection } from "@/components/Mode22TripSection";
 import { ScreenErrorBoundary } from "@/components/ScreenErrorBoundary";
 import {
   buildTimeline,
@@ -120,25 +122,22 @@ function TripDetailScreen() {
   };
 
   return (
+    <View style={{ flex: 1, backgroundColor: colors.canvas }}>
+    <AmbientBackground />
     <ScrollView
-      style={{ flex: 1, backgroundColor: colors.canvas }}
+      style={{ flex: 1 }}
       contentContainerStyle={{ paddingTop: insets.top + DSSpace.s4, paddingBottom: DSSpace.s8 }}
     >
       <Stack.Screen options={{ headerShown: false }} />
       <View style={styles.header}>
-        <Pressable onPress={() => router.back()} hitSlop={8}>
-          <MaterialCommunityIcons name="chevron-left" size={28} color={brandPrimary} />
-        </Pressable>
-        <Text style={[styles.title, { color: colors.contentPrimary }]}>
-          {new Date(trip.startedAt).toLocaleString()}
-        </Text>
+        <ScreenHeader back title={new Date(trip.startedAt).toLocaleString()} />
       </View>
 
       {hasRoute && (
         <>
           <TripMap route={route} segments={analysis?.segments ?? []} stops={analysis?.stops ?? []} />
           <View style={styles.legend}>
-            <LegendDot color={brandPrimary} label={t("trip.map.legendNormal")} />
+            <LegendDot color={colors.accent} label={t("trip.map.legendNormal")} />
             {hasHarsh && <LegendDot color={colors.semCritical} label={t("trip.map.legendHarsh")} />}
             {(analysis?.stops.length ?? 0) > 0 && (
               <LegendDot color={colors.semAttention} label={t("trip.map.legendStop")} />
@@ -215,13 +214,13 @@ function TripDetailScreen() {
               <View
                 style={[
                   styles.tipIcon,
-                  { backgroundColor: withAlpha(tip.severity === "positive" ? colors.semNominal : brandPrimary, 0.14) },
+                  { backgroundColor: withAlpha(tip.severity === "positive" ? colors.semNominal : colors.accent, 0.14) },
                 ]}
               >
                 <MaterialCommunityIcons
                   name={tip.severity === "positive" ? "check-decagram" : "lightbulb-on-outline"}
                   size={17}
-                  color={tip.severity === "positive" ? colors.semNominal : brandPrimary}
+                  color={tip.severity === "positive" ? colors.semNominal : colors.accent}
                 />
               </View>
               <Text style={{ color: colors.contentPrimary, flex: 1, fontSize: 14, lineHeight: 20 }}>
@@ -259,18 +258,22 @@ function TripDetailScreen() {
         </Section>
       )}
 
+      <Mode22TripSection tripId={trip.id} />
+
       {trip.note ? (
-        <View style={[styles.noteCard, { backgroundColor: colors.surface1 }]}>
+        <View style={[styles.noteCard, { ...glassSurface(colors) }]}>
           <Text style={{ color: colors.contentPrimary }}>{trip.note}</Text>
         </View>
       ) : null}
 
       <View style={{ paddingHorizontal: DSSpace.screenEdge, gap: DSSpace.s3, marginTop: DSSpace.s4 }}>
-        <ActionRow icon="file-delimited-outline" tint={brandPrimary} label={t("trip.exportCSV")} onPress={exportCSV} />
-        {hasRoute && <ActionRow icon="map-marker-path" tint={brandPrimary} label={t("trip.exportGPX")} onPress={exportGPX} />}
+        <ActionRow icon="file-delimited-outline" tint={colors.accent} label={t("trip.exportCSV")} onPress={exportCSV} />
+        {hasRoute && <ActionRow icon="map-marker-path" tint={colors.accent} label={t("trip.exportGPX")} onPress={exportGPX} />}
         <ActionRow icon="trash-can-outline" tint={colors.semCritical} label={t("common.delete")} onPress={deleteTrip} destructive />
       </View>
     </ScrollView>
+    <TopScrim />
+    </View>
   );
 }
 
@@ -292,7 +295,7 @@ function RouteComparisonRows({ comparison, trip }: { comparison: RouteComparison
     <>
       <AnalysisRow
         icon="map-marker-path"
-        tint={brandPrimary}
+        tint={colors.accent}
         label={t("route.basis")}
         value={t("route.basisValue", { count: comparison.sampleCount })}
       />
@@ -452,7 +455,7 @@ function SensorRow({
         <View style={{ marginTop: DSSpace.s3 }}>
           <MetricChart
             samples={series}
-            color={brandPrimary}
+            color={colors.accent}
             height={160}
             formatValue={(value) => `${Formatters.number(value, sensor.precision)} ${unit}`}
             emptyText={t("trip.sensors.tooShort")}
@@ -491,7 +494,7 @@ function Section({ title, children }: { title: string; children: React.ReactNode
   return (
     <View style={{ marginTop: DSSpace.s5 }}>
       <Text style={[styles.sectionTitle, { color: colors.contentSecondary }]}>{title}</Text>
-      <View style={[styles.sectionCard, { backgroundColor: colors.surface1 }]}>{children}</View>
+      <View style={[styles.sectionCard, { ...glassSurface(colors) }]}>{children}</View>
     </View>
   );
 }
@@ -546,12 +549,7 @@ function ActionRow({
 }) {
   const { colors } = useTheme();
   return (
-    <Pressable onPress={onPress} style={[styles.actionRow, { backgroundColor: colors.surface1 }]}>
-      <MaterialCommunityIcons name={icon} size={18} color={tint} />
-      <Text style={{ color: destructive ? tint : colors.contentPrimary, marginLeft: DSSpace.s2, fontSize: 15 }}>
-        {label}
-      </Text>
-    </Pressable>
+    <Button icon={icon} variant={destructive ? "danger" : "secondary"} label={label} onPress={onPress} />
   );
 }
 
@@ -584,8 +582,8 @@ const styles = StyleSheet.create({
 function Stat({ label, value }: { label: string; value: string }) {
   const { colors } = useTheme();
   return (
-    <View style={[styles.stat, { backgroundColor: colors.surface1 }]}>
-      <Text style={{ color: colors.contentPrimary, fontSize: 20, fontWeight: "700" }}>{value}</Text>
+    <View style={[styles.stat, { ...glassSurface(colors) }]}>
+      <Text style={[ITALIC_NUM, { color: colors.contentPrimary, fontSize: 22 }]}>{value}</Text>
       <Text style={{ color: colors.contentSecondary, fontSize: 12, marginTop: 2 }}>{label}</Text>
     </View>
   );

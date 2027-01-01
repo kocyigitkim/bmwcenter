@@ -1,6 +1,9 @@
 import { eq } from "drizzle-orm";
 import { db } from "../storage/db";
 import { baselineMetrics } from "../storage/schema";
+import { activeVehicleId } from "../vehicle/useGarage";
+import { ownedByActiveVehicle } from "../vehicle/vehicleScope";
+import { onScopeChange } from "../session/scope";
 
 const HISTOGRAM_BINS = 128;
 const HALF_LIFE_DAYS = 60;
@@ -44,11 +47,22 @@ function percentiles(bins: number[], range: [number, number]): { p50: number; p9
 class BaselineLearner {
   private cache = new Map<string, CachedMetric>();
   private loaded = false;
+  private generation = 0;
+
+  constructor() {
+    onScopeChange(() => {
+      this.cache.clear();
+      this.loaded = false;
+      this.generation += 1;
+    });
+  }
 
   private async ensureLoaded() {
     if (this.loaded) return;
     this.loaded = true;
-    const rows = await db.select().from(baselineMetrics);
+    const gen = this.generation;
+    const rows = await db.select().from(baselineMetrics).where(ownedByActiveVehicle(baselineMetrics.vehicleId));
+    if (gen !== this.generation) return;
     for (const row of rows) {
       const ck = compositeKey(row.key, row.bucketKey);
       let bins: number[] = [];
@@ -122,6 +136,7 @@ class BaselineLearner {
       const inserted = await db
         .insert(baselineMetrics)
         .values({
+          vehicleId: activeVehicleId() ?? null,
           key,
           bucketKey,
           count: metric.count,

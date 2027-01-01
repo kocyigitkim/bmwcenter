@@ -1,3 +1,4 @@
+import { glassSurface, AccentSwitch, ScreenHeader, AmbientBackground, TopScrim, Button, PrimaryButton, SecondaryButton, IconButton } from "@/components/ui";
 import React, { useCallback, useEffect, useMemo, useState } from "react";
 import { View, Text, ScrollView, StyleSheet, Pressable, TextInput, Alert, Switch } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -5,7 +6,7 @@ import { useTranslation } from "react-i18next";
 import { useFocusEffect, useRouter } from "expo-router";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useTheme } from "@/design/theme";
-import { DSSpace, DSRadius, brandPrimary, withAlpha } from "@/design/tokens";
+import { DSSpace, DSRadius, withAlpha } from "@/design/tokens";
 import { WidgetPreview } from "@/components/WidgetPreview";
 import {
   ALL_PALETTES,
@@ -82,15 +83,13 @@ export default function WidgetsScreen() {
   }
 
   return (
+    <View style={{ flex: 1, backgroundColor: colors.canvas }}>
+    <AmbientBackground />
     <ScrollView
-      style={{ backgroundColor: colors.canvas }}
       contentContainerStyle={{ paddingTop: insets.top + DSSpace.s4, paddingBottom: DSSpace.s8 }}
     >
       <View style={styles.header}>
-        <Pressable onPress={() => router.back()} hitSlop={8}>
-          <MaterialCommunityIcons name="chevron-left" size={28} color={brandPrimary} />
-        </Pressable>
-        <Text style={[styles.title, { color: colors.contentPrimary }]}>{t("widget.title")}</Text>
+        <ScreenHeader back title={t("widget.title")} />
       </View>
 
       <Text style={[styles.intro, { color: colors.contentSecondary }]}>{t("widget.intro")}</Text>
@@ -116,16 +115,18 @@ export default function WidgetsScreen() {
         <Text style={[styles.empty, { color: colors.contentTertiary }]}>{t("widget.noCustom")}</Text>
       ) : (
         customDesigns.map((design) => (
-          <View key={design.id} style={[styles.card, { backgroundColor: colors.surface1 }]}>
+          <View key={design.id} style={[styles.card, { ...glassSurface(colors) }]}>
             <WidgetPreview design={design} data={data} />
             <View style={styles.cardActions}>
               <Text style={{ color: colors.contentPrimary, flex: 1, fontWeight: "600" }}>
                 {designName(design, t)}
               </Text>
-              <Pressable onPress={() => setEditing(design)} hitSlop={8}>
-                <Text style={{ color: brandPrimary, fontWeight: "600" }}>{t("widget.edit")}</Text>
-              </Pressable>
-              <Pressable
+              <Button size="sm" variant="secondary" label={t("widget.edit")} onPress={() => setEditing(design)} />
+              <Button
+                size="sm"
+                variant="danger"
+                label={t("common.delete")}
+                style={{ marginLeft: DSSpace.s2 }}
                 onPress={() =>
                   Alert.alert(t("widget.deleteTitle"), t("widget.deleteBody"), [
                     { text: t("common.cancel"), style: "cancel" },
@@ -139,17 +140,16 @@ export default function WidgetsScreen() {
                     },
                   ])
                 }
-                hitSlop={8}
-                style={{ marginLeft: DSSpace.s4 }}
-              >
-                <Text style={{ color: colors.semCritical, fontWeight: "600" }}>{t("common.delete")}</Text>
-              </Pressable>
+              />
             </View>
           </View>
         ))
       )}
 
-      <Pressable
+      <PrimaryButton
+        icon="plus"
+        label={t("widget.newDesign")}
+        style={{ marginHorizontal: DSSpace.screenEdge }}
         onPress={() =>
           setEditing(
             normaliseDesign({
@@ -160,14 +160,12 @@ export default function WidgetsScreen() {
             })
           )
         }
-        style={[styles.newButton, { backgroundColor: brandPrimary }]}
-      >
-        <MaterialCommunityIcons name="plus" size={18} color="#fff" />
-        <Text style={{ color: "#fff", fontWeight: "700", marginLeft: 6 }}>{t("widget.newDesign")}</Text>
-      </Pressable>
+      />
 
       <Text style={[styles.footnote, { color: colors.contentTertiary }]}>{t("widget.footnote")}</Text>
     </ScrollView>
+    <TopScrim />
+    </View>
   );
 }
 
@@ -192,7 +190,7 @@ function SlotCard({
   const [picking, setPicking] = useState(false);
 
   return (
-    <View style={[styles.card, { backgroundColor: colors.surface1 }]}>
+    <View style={[styles.card, { ...glassSurface(colors) }]}>
       <Text style={{ color: colors.contentTertiary, fontSize: 12, marginBottom: DSSpace.s3 }}>
         {t("widget.slotName", { number: index + 1 })}
       </Text>
@@ -203,11 +201,11 @@ function SlotCard({
         <Text style={{ color: colors.contentPrimary, flex: 1, fontWeight: "600" }}>
           {designName(design, t)}
         </Text>
-        <Text style={{ color: brandPrimary, fontWeight: "600" }}>{t("widget.change")}</Text>
+        <Text style={{ color: colors.accent, fontWeight: "600" }}>{t("widget.change")}</Text>
         <MaterialCommunityIcons
           name={picking ? "chevron-up" : "chevron-down"}
           size={18}
-          color={brandPrimary}
+          color={colors.accent}
         />
       </Pressable>
 
@@ -224,7 +222,7 @@ function SlotCard({
                 }}
                 style={[
                   styles.pickRow,
-                  { backgroundColor: active ? withAlpha(brandPrimary, 0.12) : "transparent" },
+                  { backgroundColor: active ? withAlpha(colors.accent, 0.12) : "transparent" },
                 ]}
               >
                 <View style={[styles.swatch, { backgroundColor: PALETTES[candidate.palette].background }]}>
@@ -238,7 +236,7 @@ function SlotCard({
                     {t("widget.customTag")}
                   </Text>
                 )}
-                {active && <MaterialCommunityIcons name="check" size={18} color={brandPrimary} />}
+                {active && <MaterialCommunityIcons name="check" size={18} color={colors.accent} />}
               </Pressable>
             );
           })}
@@ -275,10 +273,7 @@ function DesignEditor({
     <View style={{ flex: 1, backgroundColor: colors.canvas }}>
       <ScrollView contentContainerStyle={{ paddingTop: insets.top + DSSpace.s4, paddingBottom: DSSpace.s8 }}>
         <View style={styles.header}>
-          <Pressable onPress={onCancel} hitSlop={8}>
-            <MaterialCommunityIcons name="chevron-left" size={28} color={brandPrimary} />
-          </Pressable>
-          <Text style={[styles.title, { color: colors.contentPrimary }]}>{t("widget.editorTitle")}</Text>
+          <ScreenHeader onBack={onCancel} title={t("widget.editorTitle")} />
         </View>
 
         <View style={{ paddingHorizontal: DSSpace.screenEdge, marginBottom: DSSpace.cardGap }}>
@@ -342,7 +337,7 @@ function DesignEditor({
 
         <Text style={[styles.sectionTitle, { color: colors.contentSecondary }]}>{t("widget.field.look")}</Text>
 
-        <View style={[styles.rowCard, { backgroundColor: colors.surface1 }]}>
+        <View style={[styles.rowCard, { ...glassSurface(colors) }]}>
           <Text style={{ color: colors.contentSecondary, fontSize: 13, marginBottom: DSSpace.s3 }}>
             {t("widget.field.palette")}
           </Text>
@@ -355,7 +350,7 @@ function DesignEditor({
                   styles.paletteSwatch,
                   {
                     backgroundColor: PALETTES[palette].background,
-                    borderColor: design.palette === palette ? brandPrimary : colors.hairline,
+                    borderColor: design.palette === palette ? colors.accent : colors.hairline,
                     borderWidth: design.palette === palette ? 2 : StyleSheet.hairlineWidth,
                   },
                 ]}
@@ -366,12 +361,12 @@ function DesignEditor({
           </View>
         </View>
 
-        <View style={[styles.rowCard, { backgroundColor: colors.surface1, flexDirection: "row", alignItems: "center" }]}>
+        <View style={[styles.rowCard, { ...glassSurface(colors), flexDirection: "row", alignItems: "center" }]}>
           <Text style={{ color: colors.contentPrimary, flex: 1, fontSize: 15 }}>{t("widget.field.stripe")}</Text>
-          <Switch value={design.accentStripe} onValueChange={(accentStripe) => update({ accentStripe })} />
+          <AccentSwitch value={design.accentStripe} onValueChange={(accentStripe) => update({ accentStripe })} />
         </View>
 
-        <View style={[styles.rowCard, { backgroundColor: colors.surface1 }]}>
+        <View style={[styles.rowCard, { ...glassSurface(colors) }]}>
           <View style={{ flexDirection: "row", alignItems: "center", marginBottom: DSSpace.s3 }}>
             <Text style={{ color: colors.contentPrimary, flex: 1, fontSize: 15 }}>{t("widget.field.heroSize")}</Text>
             <Text style={{ color: colors.contentTertiary, fontSize: 13 }}>
@@ -387,7 +382,7 @@ function DesignEditor({
                   styles.scaleChip,
                   {
                     backgroundColor:
-                      Math.abs(design.heroScale - scale) < 0.01 ? brandPrimary : colors.surface2,
+                      Math.abs(design.heroScale - scale) < 0.01 ? colors.accent : colors.surface2,
                   },
                 ]}
               >
@@ -407,15 +402,8 @@ function DesignEditor({
       </ScrollView>
 
       <View style={[styles.editorFooter, { paddingBottom: insets.bottom + DSSpace.s4, borderTopColor: colors.hairline }]}>
-        <Pressable onPress={onCancel} hitSlop={8}>
-          <Text style={{ color: colors.contentSecondary, fontWeight: "600" }}>{t("common.cancel")}</Text>
-        </Pressable>
-        <Pressable
-          onPress={() => onSave(design)}
-          style={[styles.saveButton, { backgroundColor: brandPrimary }]}
-        >
-          <Text style={{ color: "#fff", fontWeight: "700", fontSize: 15 }}>{t("common.save")}</Text>
-        </Pressable>
+        <SecondaryButton size="sm" label={t("common.cancel")} onPress={onCancel} />
+        <PrimaryButton label={t("common.save")} onPress={() => onSave(design)} />
       </View>
     </View>
   );
@@ -424,7 +412,7 @@ function DesignEditor({
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   const { colors } = useTheme();
   return (
-    <View style={[styles.rowCard, { backgroundColor: colors.surface1, flexDirection: "row", alignItems: "center" }]}>
+    <View style={[styles.rowCard, { ...glassSurface(colors), flexDirection: "row", alignItems: "center" }]}>
       <Text style={{ color: colors.contentSecondary, fontSize: 14 }}>{label}</Text>
       {children}
     </View>
@@ -449,7 +437,7 @@ function MetricPicker({
   const [open, setOpen] = useState(false);
 
   return (
-    <View style={[styles.rowCard, { backgroundColor: colors.surface1 }]}>
+    <View style={[styles.rowCard, { ...glassSurface(colors) }]}>
       <Pressable onPress={() => setOpen((v) => !v)} style={{ flexDirection: "row", alignItems: "center" }}>
         <Text style={{ color: colors.contentSecondary, fontSize: 14, flex: 1 }}>{label}</Text>
         <Text style={{ color: colors.contentPrimary, fontSize: 14, fontWeight: "600" }}>
@@ -474,7 +462,7 @@ function MetricPicker({
               }}
               style={[
                 styles.pickRow,
-                { backgroundColor: metric === value ? withAlpha(brandPrimary, 0.12) : "transparent" },
+                { backgroundColor: metric === value ? withAlpha(colors.accent, 0.12) : "transparent" },
               ]}
             >
               <Text style={{ color: colors.contentPrimary, flex: 1, fontSize: 14 }}>{t(labelKeyFor(metric))}</Text>

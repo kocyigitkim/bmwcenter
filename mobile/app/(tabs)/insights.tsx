@@ -1,11 +1,11 @@
 import React, { useCallback, useState } from "react";
-import { View, Text, ScrollView, StyleSheet, Pressable, ActivityIndicator, Alert } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { View, StyleSheet, ActivityIndicator, Alert } from "react-native";
+import { Screen, GlassCard, StatTile, Section, ListRow } from "@/components/ui";
 import { useTranslation } from "react-i18next";
 import { useFocusEffect, useRouter } from "expo-router";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useTheme } from "@/design/theme";
-import { DSSpace, DSRadius, brandPrimary } from "@/design/tokens";
+import { DSSpace } from "@/design/tokens";
 import { Formatters } from "@/design/formatters";
 import { useAppSettings } from "@/core/settings/appSettings";
 import { tripRepository } from "@/core/storage/tripRepository";
@@ -18,8 +18,6 @@ import type { ScoreBreakdown } from "@/core/analysis/drivingScorer";
 
 export default function InsightsScreen() {
   const { t } = useTranslation();
-  const { colors } = useTheme();
-  const insets = useSafeAreaInsets();
   const settings = useAppSettings();
   const pricePerLiter = useEffectivePricePerLiter();
   const router = useRouter();
@@ -44,45 +42,32 @@ export default function InsightsScreen() {
   );
 
   return (
-    <ScrollView style={{ backgroundColor: colors.canvas }} contentContainerStyle={{ paddingTop: insets.top + DSSpace.s4, paddingBottom: DSSpace.s8 }}>
-      <Text style={[styles.title, { color: colors.contentPrimary }]}>{t("insights.title")}</Text>
-      <Text style={[styles.subtitle, { color: colors.contentSecondary }]}>{t("insights.last30days")}</Text>
-
-      <View style={[styles.scoreCard, { backgroundColor: colors.surface1, marginHorizontal: DSSpace.screenEdge }]}>
+    <Screen tab title={t("insights.title")} subtitle={t("insights.last30days")}>
+      <GlassCard glow style={{ alignItems: "center" }}>
         <ScoreRing score={summary.avgScore} breakdown={latestBreakdown} />
+      </GlassCard>
+
+      <View style={styles.grid}>
+        <StatTile label={t("insights.tripCount")} value={Formatters.number(summary.tripCount, 0)} style={styles.stat} />
+        <StatTile label={t("trip.distance")} value={Formatters.distance(summary.distanceKm, settings)} style={styles.stat} />
+        <StatTile label={t("unit.liter")} value={Formatters.liters(summary.fuelUsedL)} style={styles.stat} />
+        <StatTile label={t("insights.idleFuel")} value={Formatters.liters(summary.idleFuelL)} style={styles.stat} />
+        <StatTile label={t("trip.average")} value={Formatters.consumption(summary.avgL100 === 0 ? undefined : summary.avgL100, settings)} style={styles.stat} />
+        <StatTile label={t("fuel.cost")} value={Formatters.currency(summary.estimatedCost, settings.currencyCode)} style={styles.stat} />
       </View>
 
-      <View style={[styles.grid, { paddingHorizontal: DSSpace.screenEdge }]}>
-        <Stat label={t("insights.tripCount")} value={Formatters.number(summary.tripCount, 0)} />
-        <Stat label={t("trip.distance")} value={Formatters.distance(summary.distanceKm, settings)} />
-        <Stat label={t("unit.liter")} value={Formatters.liters(summary.fuelUsedL)} />
-        <Stat label={t("insights.idleFuel")} value={Formatters.liters(summary.idleFuelL)} />
-        <Stat label={t("trip.average")} value={Formatters.consumption(summary.avgL100 === 0 ? undefined : summary.avgL100, settings)} />
-        <Stat label={t("fuel.cost")} value={Formatters.currency(summary.estimatedCost, settings.currencyCode)} />
-      </View>
-
-      <View style={{ paddingHorizontal: DSSpace.screenEdge, gap: DSSpace.cardGap, marginTop: DSSpace.cardGap }}>
-        <NavRow icon="heart-pulse" label={t("health.title")} onPress={() => router.push("/health")} />
-        <NavRow icon="chart-timeline-variant" label={t("trends.title")} onPress={() => router.push("/trends")} />
-        <NavRow icon="briefcase-outline" label={t("mileage.title")} onPress={() => router.push("/mileage")} />
-        <NavRow icon="calendar-month" label={t("insights.monthlyReport")} onPress={() => router.push("/monthly-report")} />
-        <NavRow icon="wrench" label={t("insights.maintenance")} onPress={() => router.push("/maintenance")} />
-        <NavRow icon="alert-circle-outline" label={t("insights.dtc")} onPress={() => router.push("/scan")} />
-        <NavRow icon="battery-heart-variant" label={t("insights.batteryHealth")} onPress={() => router.push("/battery-health")} />
-        <NavRow icon="timer-outline" label={t("insights.accelTest")} onPress={() => router.push("/accel-test")} />
+      <Section>
+        <ListRow icon="heart-pulse" title={t("health.title")} onPress={() => router.push("/health")} />
+        <ListRow icon="chart-timeline-variant" title={t("trends.title")} onPress={() => router.push("/trends")} />
+        <ListRow icon="briefcase-outline" title={t("mileage.title")} onPress={() => router.push("/mileage")} />
+        <ListRow icon="calendar-month" title={t("insights.monthlyReport")} onPress={() => router.push("/monthly-report")} />
+        <ListRow icon="wrench" title={t("insights.maintenance")} onPress={() => router.push("/maintenance")} />
+        <ListRow icon="alert-circle-outline" title={t("insights.dtc")} onPress={() => router.push("/scan")} />
+        <ListRow icon="battery-heart-variant" title={t("insights.batteryHealth")} onPress={() => router.push("/battery-health")} />
+        <ListRow icon="timer-outline" title={t("insights.accelTest")} onPress={() => router.push("/accel-test")} />
         <MechanicReportRow />
-      </View>
-    </ScrollView>
-  );
-}
-
-function Stat({ label, value }: { label: string; value: string }) {
-  const { colors } = useTheme();
-  return (
-    <View style={[styles.stat, { backgroundColor: colors.surface1 }]}>
-      <Text style={{ color: colors.contentPrimary, fontSize: 20, fontWeight: "700" }}>{value}</Text>
-      <Text style={{ color: colors.contentSecondary, fontSize: 12 }}>{label}</Text>
-    </View>
+      </Section>
+    </Screen>
   );
 }
 
@@ -111,39 +96,17 @@ function MechanicReportRow() {
   };
 
   return (
-    <Pressable onPress={generate} disabled={busy} style={[styles.navRow, { backgroundColor: colors.surface1 }]}>
-      <MaterialCommunityIcons name="file-document-outline" size={20} color={brandPrimary} />
-      <View style={{ flex: 1, marginLeft: DSSpace.s3 }}>
-        <Text style={{ color: colors.contentPrimary }}>{t("report.generate")}</Text>
-        <Text style={{ color: colors.contentTertiary, fontSize: 11, marginTop: 1 }}>
-          {busy ? t("report.generating") : t("report.generateHint")}
-        </Text>
-      </View>
-      {busy ? (
-        <ActivityIndicator size="small" />
-      ) : (
-        <MaterialCommunityIcons name="share-variant" size={18} color={colors.contentTertiary} />
-      )}
-    </Pressable>
-  );
-}
-
-function NavRow({ icon, label, onPress }: { icon: keyof typeof MaterialCommunityIcons.glyphMap; label: string; onPress: () => void }) {
-  const { colors } = useTheme();
-  return (
-    <Pressable onPress={onPress} style={[styles.navRow, { backgroundColor: colors.surface1 }]}>
-      <MaterialCommunityIcons name={icon} size={20} color={brandPrimary} />
-      <Text style={{ color: colors.contentPrimary, marginLeft: DSSpace.s3, flex: 1 }}>{label}</Text>
-      <MaterialCommunityIcons name="chevron-right" size={18} color={colors.contentTertiary} />
-    </Pressable>
+    <ListRow
+      icon="file-document-outline"
+      title={t("report.generate")}
+      subtitle={busy ? t("report.generating") : t("report.generateHint")}
+      onPress={busy ? undefined : generate}
+      trailing={busy ? <ActivityIndicator size="small" color={colors.accent} /> : <MaterialCommunityIcons name="share-variant" size={18} color={colors.contentTertiary} />}
+    />
   );
 }
 
 const styles = StyleSheet.create({
-  title: { fontSize: 28, fontWeight: "700", paddingHorizontal: DSSpace.screenEdge },
-  subtitle: { fontSize: 13, paddingHorizontal: DSSpace.screenEdge, marginBottom: DSSpace.s4 },
-  scoreCard: { padding: DSSpace.cardPadding, borderRadius: DSRadius.card, marginBottom: DSSpace.cardGap, alignItems: "center" },
   grid: { flexDirection: "row", flexWrap: "wrap", gap: DSSpace.cardGap },
-  stat: { width: "47%", padding: DSSpace.cardPadding, borderRadius: DSRadius.tile },
-  navRow: { flexDirection: "row", alignItems: "center", padding: DSSpace.cardPadding, borderRadius: DSRadius.card },
+  stat: { flexGrow: 0, flexBasis: "47.5%" },
 });

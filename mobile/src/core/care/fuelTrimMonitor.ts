@@ -5,6 +5,7 @@ import type { VehicleSnapshot } from "../obd/vehicleSnapshot";
 import type { Trip } from "../storage/models";
 import type { CareCue, CareContext } from "./careTypes";
 import type { CareFeature } from "./careFeature";
+import { activeVehicleId } from "../vehicle/useGarage";
 
 interface BandHit {
   tripIds: Set<string>;
@@ -87,6 +88,7 @@ class FuelTrimMonitor implements CareFeature {
 
     db.insert(protectionEvents)
       .values({
+        vehicleId: activeVehicleId() ?? null,
         id: `pe_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
         type: "fuelTrim",
         severity: "alarm",

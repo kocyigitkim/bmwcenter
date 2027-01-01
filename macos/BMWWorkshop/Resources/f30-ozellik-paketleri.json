@@ -1,0 +1,5084 @@
+{
+ "generated": "2026-12-06",
+ "vehicle": "BMW F30 (this car's catalog: BMWWorkshop/Resources/gizli-ozellikler-katalog.json)",
+ "note": "Feature packages for the 'Bu araç için' tab. Each setting points to one catalog field by module+group+field (exact names). Values come from the catalog's possible_values; entries with \"unverified\": true are research-only codes NOT in the catalog and must be treated like low-confidence values (explicit acknowledgement before staging). 'raw' is the original OpenCAFDMap label. Not official BMW data.",
+ "sources": [
+  "https://bimmercode.app/vehicles/f30/",
+  "https://docs.google.com/spreadsheets/d/16O4RKIMekWFCs5jPW3T_7li0yIEvgZfFI0u3l0RmSwU (Coding BMW F3x sheet)",
+  "https://docs.google.com/spreadsheets/d/1G_C7954Z4094jLdbR0QjqXQYY6w6-rToothcTUPb5Fs (autoescaner.com F30 E-Sys sheet)",
+  "https://www.mycarly.com/blog/car-coding/bmw-f30-coding-what-you-can-code/",
+  "https://www.scribd.com/doc/314263744/F30-Coding-Reference-Guide-v1-7 (title/abstract only; body not readable)",
+  "https://github.com/shamair28/OpenCAFDMap (field names and value tokens, GPL-3.0)"
+ ],
+ "categories": {
+  "lighting": {
+   "en": "Lighting",
+   "tr": "Aydınlatma"
+  },
+  "driving": {
+   "en": "Start/Stop & driving",
+   "tr": "Start/Stop & sürüş"
+  },
+  "comfort": {
+   "en": "Comfort",
+   "tr": "Konfor"
+  },
+  "locking": {
+   "en": "Locking",
+   "tr": "Kilit"
+  },
+  "doors": {
+   "en": "Doors & boot",
+   "tr": "Kapılar & bagaj"
+  },
+  "wipers": {
+   "en": "Wipers & washers",
+   "tr": "Silecek & yıkama"
+  },
+  "cluster": {
+   "en": "Instrument cluster",
+   "tr": "Gösterge paneli"
+  },
+  "media": {
+   "en": "iDrive & media",
+   "tr": "iDrive & multimedya"
+  },
+  "camera": {
+   "en": "Cameras",
+   "tr": "Kameralar"
+  },
+  "mirrors": {
+   "en": "Mirrors",
+   "tr": "Aynalar"
+  },
+  "safety": {
+   "en": "Safety",
+   "tr": "Güvenlik"
+  }
+ },
+ "features": [
+  {
+   "id": "us_sidemarkers",
+   "title": {
+    "en": "American parking lights (US sidemarkers): front turn signals and mirrors",
+    "tr": "Amerikan park (yan işaret): ön sinyaller ve aynalar"
+   },
+   "description": {
+    "en": "Choose which lamp on each side glows amber as a sidemarker, when it glows, how bright, and what the turn signal does between flashes.",
+    "tr": "Her tarafta hangi lambanın turuncu yan işaret olarak yanacağını, ne zaman yanacağını, ne kadar parlak olacağını ve sinyalin yanıp sönerken ne yapacağını seçin."
+   },
+   "category": "lighting",
+   "status": "supported",
+   "settings": [
+    {
+     "field": "MAPPING_SIDEMARKER_L_OUTPUT",
+     "module": "0x40",
+     "group": "3063",
+     "label": {
+      "en": "Left side: which lamp glows",
+      "tr": "Sol taraf: hangi lamba yansın"
+     },
+     "values": {
+      "00": {
+       "en": "Off (no US sidemarker on the left)",
+       "tr": "Kapalı (solda Amerikan park yok)",
+       "raw": "off"
+      },
+      "05": {
+       "en": "Separate side-marker lamp in the bumper (US cars only; EU F30 has no such lamp)",
+       "tr": "Tampondaki ayrı yan işaret lambası (yalnız ABD araçları; AB F30'da bu lamba yok)",
+       "raw": "sml_l"
+      },
+      "09": {
+       "en": "Parking/position light bulb in the headlight",
+       "tr": "Fardaki park/pozisyon lambası",
+       "raw": "pol_l"
+      },
+      "0D": {
+       "en": "Front turn signal lamp (classic 'American park')",
+       "tr": "Ön sinyal lambası (klasik 'Amerikan park')",
+       "raw": "fra_v_l"
+      },
+      "32": {
+       "en": "Side-marker LED in the LED headlight module",
+       "tr": "LED far modülündeki yan işaret LED'i",
+       "raw": "tms_sml_l"
+      },
+      "10": {
+       "en": "Left mirror turn signal",
+       "tr": "Sol ayna sinyali",
+       "raw": null,
+       "unverified": true
+      }
+     },
+     "value_format": "enum",
+     "catalog_confidence": "orta",
+     "help": {
+      "en": "'Front turn signal' is the classic American park. 'Left mirror signal' is research-only (BimmerCode offers 'Mirror turn signals'); its code is taken from the mirror-signal output of the same module.",
+      "tr": "'Ön sinyal lambası' klasik Amerikan park'tır. 'Sol ayna sinyali' yalnız araştırmaya dayanır (BimmerCode 'Mirror turn signals' seçeneği); kodu aynı modüldeki ayna sinyali çıkışından alınmıştır."
+     }
+    },
+    {
+     "field": "MAPPING_SIDEMARKER_R_OUTPUT",
+     "module": "0x40",
+     "group": "3063",
+     "label": {
+      "en": "Right side: which lamp glows",
+      "tr": "Sağ taraf: hangi lamba yansın"
+     },
+     "values": {
+      "00": {
+       "en": "Off (no US sidemarker on the right)",
+       "tr": "Kapalı (sağda Amerikan park yok)",
+       "raw": "off"
+      },
+      "06": {
+       "en": "Separate side-marker lamp in the bumper (US cars only; EU F30 has no such lamp)",
+       "tr": "Tampondaki ayrı yan işaret lambası (yalnız ABD araçları; AB F30'da bu lamba yok)",
+       "raw": "sml_r"
+      },
+      "0A": {
+       "en": "Parking/position light bulb in the headlight",
+       "tr": "Fardaki park/pozisyon lambası",
+       "raw": "pol_r"
+      },
+      "0E": {
+       "en": "Front turn signal lamp (classic 'American park')",
+       "tr": "Ön sinyal lambası (klasik 'Amerikan park')",
+       "raw": "fra_v_r"
+      },
+      "33": {
+       "en": "Side-marker LED in the LED headlight module",
+       "tr": "LED far modülündeki yan işaret LED'i",
+       "raw": "tms_sml_r"
+      },
+      "11": {
+       "en": "Right mirror turn signal",
+       "tr": "Sağ ayna sinyali",
+       "raw": null,
+       "unverified": true
+      }
+     },
+     "value_format": "enum",
+     "catalog_confidence": "orta",
+     "help": {
+      "en": "Same choices as the left side. The right mirror code (0x11) is inferred from the left one (0x10).",
+      "tr": "Sol tarafla aynı seçenekler. Sağ ayna kodu (0x11) sol ayna kodundan (0x10) çıkarılmıştır."
+     }
+    },
+    {
+     "field": "MAPPING_SIDEMARKER_L_FUNCTION",
+     "module": "0x40",
+     "group": "3063",
+     "label": {
+      "en": "Left side: when it glows",
+      "tr": "Sol taraf: ne zaman yansın"
+     },
+     "values": {
+      "01": {
+       "en": "With parking/position lights (Standlicht)",
+       "tr": "Park/pozisyon ışıklarıyla birlikte (Standlicht)",
+       "raw": "standlicht"
+      },
+      "04": {
+       "en": "With daytime running lights (DRL)",
+       "tr": "Gündüz farıyla (DRL) birlikte",
+       "raw": null,
+       "unverified": true
+      }
+     },
+     "value_format": "enum",
+     "catalog_confidence": "orta",
+     "help": {
+      "en": "The light function the left sidemarker follows. BimmerCode lists 'Standing lights' and 'Daytime running light'.",
+      "tr": "Sol yan işaretin bağlı olduğu ışık işlevi. BimmerCode 'park ışığı' ve 'gündüz farı' seçeneklerini listeler."
+     }
+    },
+    {
+     "field": "MAPPING_SIDEMARKER_R_FUNCTION",
+     "module": "0x40",
+     "group": "3063",
+     "label": {
+      "en": "Right side: when it glows",
+      "tr": "Sağ taraf: ne zaman yansın"
+     },
+     "values": {
+      "01": {
+       "en": "With parking/position lights (Standlicht)",
+       "tr": "Park/pozisyon ışıklarıyla birlikte (Standlicht)",
+       "raw": "standlicht"
+      },
+      "04": {
+       "en": "With daytime running lights (DRL)",
+       "tr": "Gündüz farıyla (DRL) birlikte",
+       "raw": null,
+       "unverified": true
+      }
+     },
+     "value_format": "enum",
+     "catalog_confidence": "orta"
+    },
+    {
+     "field": "MAPPING_SIDEMARKER_L_PWM_1_STANDARD",
+     "module": "0x40",
+     "group": "3063",
+     "label": {
+      "en": "Left side: brightness",
+      "tr": "Sol taraf: parlaklık"
+     },
+     "values": {
+      "00": {
+       "en": "Off",
+       "tr": "Kapalı",
+       "raw": "off"
+      },
+      "46": {
+       "en": "7.0 V — very dim",
+       "tr": "7.0 V — çok sönük",
+       "raw": "7.0V"
+      },
+      "52": {
+       "en": "8.2 V — dim",
+       "tr": "8.2 V — sönük",
+       "raw": "8.2V"
+      },
+      "5A": {
+       "en": "9.0 V — medium",
+       "tr": "9.0 V — orta",
+       "raw": "9.0V"
+      },
+      "5C": {
+       "en": "9.2 V — medium-bright",
+       "tr": "9.2 V — orta-parlak",
+       "raw": "9.2V"
+      },
+      "64": {
+       "en": "100 % — full brightness",
+       "tr": "%100 — tam parlaklık",
+       "raw": "100%"
+      }
+     },
+     "value_format": "enum",
+     "catalog_confidence": "orta",
+     "help": {
+      "en": "Lamp voltage while the sidemarker is on. Lower = dimmer amber glow.",
+      "tr": "Yan işaret yanarken lamba gerilimi. Düşük = daha sönük turuncu ışık."
+     }
+    },
+    {
+     "field": "MAPPING_SIDEMARKER_R_PWM_1_STANDARD",
+     "module": "0x40",
+     "group": "3063",
+     "label": {
+      "en": "Right side: brightness",
+      "tr": "Sağ taraf: parlaklık"
+     },
+     "values": {
+      "00": {
+       "en": "Off",
+       "tr": "Kapalı",
+       "raw": "off"
+      },
+      "46": {
+       "en": "7.0 V — very dim",
+       "tr": "7.0 V — çok sönük",
+       "raw": "7.0V"
+      },
+      "52": {
+       "en": "8.2 V — dim",
+       "tr": "8.2 V — sönük",
+       "raw": "8.2V"
+      },
+      "5A": {
+       "en": "9.0 V — medium",
+       "tr": "9.0 V — orta",
+       "raw": "9.0V"
+      },
+      "5C": {
+       "en": "9.2 V — medium-bright",
+       "tr": "9.2 V — orta-parlak",
+       "raw": "9.2V"
+      },
+      "64": {
+       "en": "100 % — full brightness",
+       "tr": "%100 — tam parlaklık",
+       "raw": "100%"
+      }
+     },
+     "value_format": "enum",
+     "catalog_confidence": "orta"
+    },
+    {
+     "field": "MAPPING_SIDEMARKER_L_PWM_2_REDUCED",
+     "module": "0x40",
+     "group": "3063",
+     "label": {
+      "en": "Left side: reduced brightness",
+      "tr": "Sol taraf: azaltılmış parlaklık"
+     },
+     "values": {
+      "00": {
+       "en": "Off",
+       "tr": "Kapalı",
+       "raw": "off"
+      },
+      "46": {
+       "en": "7.0 V — very dim",
+       "tr": "7.0 V — çok sönük",
+       "raw": "7.0V"
+      },
+      "52": {
+       "en": "8.2 V — dim",
+       "tr": "8.2 V — sönük",
+       "raw": "8.2V"
+      },
+      "5A": {
+       "en": "9.0 V — medium",
+       "tr": "9.0 V — orta",
+       "raw": "9.0V"
+      },
+      "5C": {
+       "en": "9.2 V — medium-bright",
+       "tr": "9.2 V — orta-parlak",
+       "raw": "9.2V"
+      },
+      "64": {
+       "en": "100 % — full brightness",
+       "tr": "%100 — tam parlaklık",
+       "raw": "100%"
+      }
+     },
+     "value_format": "enum",
+     "catalog_confidence": "orta",
+     "help": {
+      "en": "Used when the 'dimmed' option is on (exact trigger not documented).",
+      "tr": "'Kısık' seçeneği açıkken kullanılır (tam tetikleyici belgelenmemiş)."
+     }
+    },
+    {
+     "field": "MAPPING_SIDEMARKER_R_PWM_2_REDUCED",
+     "module": "0x40",
+     "group": "3063",
+     "label": {
+      "en": "Right side: reduced brightness",
+      "tr": "Sağ taraf: azaltılmış parlaklık"
+     },
+     "values": {
+      "00": {
+       "en": "Off",
+       "tr": "Kapalı",
+       "raw": "off"
+      },
+      "46": {
+       "en": "7.0 V — very dim",
+       "tr": "7.0 V — çok sönük",
+       "raw": "7.0V"
+      },
+      "52": {
+       "en": "8.2 V — dim",
+       "tr": "8.2 V — sönük",
+       "raw": "8.2V"
+      },
+      "5A": {
+       "en": "9.0 V — medium",
+       "tr": "9.0 V — orta",
+       "raw": "9.0V"
+      },
+      "5C": {
+       "en": "9.2 V — medium-bright",
+       "tr": "9.2 V — orta-parlak",
+       "raw": "9.2V"
+      },
+      "64": {
+       "en": "100 % — full brightness",
+       "tr": "%100 — tam parlaklık",
+       "raw": "100%"
+      }
+     },
+     "value_format": "enum",
+     "catalog_confidence": "orta"
+    },
+    {
+     "field": "MAPPING_SIDEMARKER_L_DIMMED",
+     "module": "0x40",
+     "group": "3063",
+     "label": {
+      "en": "Left side: dimmed mode",
+      "tr": "Sol taraf: kısık mod"
+     },
+     "values": {
+      "00": {
+       "en": "Normal brightness",
+       "tr": "Normal parlaklık",
+       "raw": "not_active"
+      },
+      "01": {
+       "en": "Use the reduced (dimmed) level",
+       "tr": "Azaltılmış (kısık) seviyeyi kullan",
+       "raw": "active"
+      }
+     },
+     "value_format": "bitfield",
+     "catalog_confidence": "orta"
+    },
+    {
+     "field": "MAPPING_SIDEMARKER_R_DIMMED",
+     "module": "0x40",
+     "group": "3063",
+     "label": {
+      "en": "Right side: dimmed mode",
+      "tr": "Sağ taraf: kısık mod"
+     },
+     "values": {
+      "00": {
+       "en": "Normal brightness",
+       "tr": "Normal parlaklık",
+       "raw": "not_active"
+      },
+      "01": {
+       "en": "Use the reduced (dimmed) level",
+       "tr": "Azaltılmış (kısık) seviyeyi kullan",
+       "raw": "active"
+      }
+     },
+     "value_format": "bitfield",
+     "catalog_confidence": "orta"
+    },
+    {
+     "field": "MAPPING_BLINKEN_V_R_OFF_MODE",
+     "module": "0x40",
+     "group": "3063",
+     "label": {
+      "en": "Right front turn signal: between flashes",
+      "tr": "Sağ ön sinyal: yanıp sönme arasında"
+     },
+     "values": {
+      "00": {
+       "en": "Goes fully dark between flashes (European)",
+       "tr": "Yanıp sönerken tamamen söner (Avrupa)",
+       "raw": "off"
+      },
+      "01": {
+       "en": "Drops back to the sidemarker glow between flashes (US style)",
+       "tr": "Arada sönmez, yan işaret parlaklığına iner (ABD tarzı)",
+       "raw": "subjacent_pwm"
+      }
+     },
+     "value_format": "bitfield",
+     "catalog_confidence": "orta",
+     "help": {
+      "en": "With 'US style' the right front signal does not go dark between flashes but drops to the sidemarker glow.",
+      "tr": "'ABD tarzı'nda sağ ön sinyal arada sönmez, yan işaret parlaklığına iner."
+     }
+    },
+    {
+     "field": "MAPPING_BLINKEN_Z_L_OFF_MODE",
+     "module": "0x40",
+     "group": "3062",
+     "label": {
+      "en": "Left mirror turn signal: between flashes",
+      "tr": "Sol ayna sinyali: yanıp sönme arasında"
+     },
+     "values": {
+      "00": {
+       "en": "Goes fully dark between flashes (European)",
+       "tr": "Yanıp sönerken tamamen söner (Avrupa)",
+       "raw": "off"
+      },
+      "01": {
+       "en": "Drops back to the sidemarker glow between flashes (US style)",
+       "tr": "Arada sönmez, yan işaret parlaklığına iner (ABD tarzı)",
+       "raw": "subjacent_pwm"
+      }
+     },
+     "value_format": "bitfield",
+     "catalog_confidence": "orta"
+    }
+   ],
+   "confidence_note": {
+    "en": "Partly supported. The catalog of this car has no MAPPING_BLINKEN_V_L_* (left front signal) and no MAPPING_BLINKEN_Z_R_* (right mirror) fields, so the 'between flashes' choice exists only for the right front signal and the left mirror. Mirror and DRL options marked unverified are not in the catalog value list. EU F30 cars have no separate bumper sidemarker lamp.",
+    "tr": "Kısmen desteklenir. Bu aracın kataloğunda MAPPING_BLINKEN_V_L_* (sol ön sinyal) ve MAPPING_BLINKEN_Z_R_* (sağ ayna) alanları yok; bu yüzden 'yanıp sönme arası' seçimi yalnız sağ ön sinyal ve sol ayna için var. 'Doğrulanmamış' işaretli ayna ve gündüz farı seçenekleri katalog değer listesinde yok. AB F30'da tamponda ayrı yan işaret lambası yoktur."
+   },
+   "sources": [
+    "https://bimmercode.app/vehicles/f30/",
+    "https://docs.google.com/spreadsheets/d/1G_C7954Z4094jLdbR0QjqXQYY6w6-rToothcTUPb5Fs"
+   ]
+  },
+  {
+   "id": "front_parking_lights",
+   "title": {
+    "en": "Front parking lights / angel eyes: source and brightness",
+    "tr": "Ön park ışıkları / melek gözleri: kaynak ve parlaklık"
+   },
+   "description": {
+    "en": "Which lamp is the front parking light, whether it follows the DRL, and its brightness.",
+    "tr": "Ön park ışığının hangi lamba olduğu, gündüz farına bağlı olup olmadığı ve parlaklığı."
+   },
+   "category": "lighting",
+   "status": "supported",
+   "settings": [
+    {
+     "field": "MAPPING_STANDL_V_L_OUTPUT",
+     "module": "0x40",
+     "group": "3062",
+     "label": {
+      "en": "Left: parking light lamp",
+      "tr": "Sol: park ışığı lambası"
+     },
+     "values": {
+      "00": {
+       "en": "Off",
+       "tr": "Kapalı",
+       "raw": "off"
+      },
+      "03": {
+       "en": "DRL lamp",
+       "tr": "Gündüz farı lambası",
+       "raw": "tfl_l"
+      },
+      "09": {
+       "en": "Position light bulb",
+       "tr": "Pozisyon lambası",
+       "raw": "pol_l"
+      },
+      "30": {
+       "en": "Angel-eye ring (LED headlight)",
+       "tr": "Melek gözü halkası (LED far)",
+       "raw": "tms_leuchtring_l"
+      }
+     },
+     "value_format": "enum",
+     "catalog_confidence": "orta"
+    },
+    {
+     "field": "MAPPING_STANDL_V_R_OUTPUT",
+     "module": "0x40",
+     "group": "3062",
+     "label": {
+      "en": "Right: parking light lamp",
+      "tr": "Sağ: park ışığı lambası"
+     },
+     "values": {
+      "00": {
+       "en": "Off",
+       "tr": "Kapalı",
+       "raw": "off"
+      },
+      "04": {
+       "en": "DRL lamp",
+       "tr": "Gündüz farı lambası",
+       "raw": "tfl_r"
+      },
+      "0A": {
+       "en": "Position light bulb",
+       "tr": "Pozisyon lambası",
+       "raw": "pol_r"
+      },
+      "31": {
+       "en": "Angel-eye ring (LED headlight)",
+       "tr": "Melek gözü halkası (LED far)",
+       "raw": "tms_leuchtring_r"
+      }
+     },
+     "value_format": "enum",
+     "catalog_confidence": "orta"
+    },
+    {
+     "field": "MAPPING_STANDL_V_L_DEPENDENCY_FUNC",
+     "module": "0x40",
+     "group": "3062",
+     "label": {
+      "en": "Left: switch off while DRL is on",
+      "tr": "Sol: gündüz farı yanarken bağımlılık"
+     },
+     "values": {
+      "00": {
+       "en": "No dependency",
+       "tr": "Bağımlılık yok",
+       "raw": "off"
+      },
+      "04": {
+       "en": "Depends on DRL",
+       "tr": "Gündüz farına bağlı",
+       "raw": "tagfahrlicht"
+      }
+     },
+     "value_format": "enum",
+     "catalog_confidence": "orta",
+     "help": {
+      "en": "'DRL' makes the parking light depend on the daytime running light (exact behaviour not documented).",
+      "tr": "'Gündüz farı' seçilirse park ışığı gündüz farına bağlanır (tam davranış belgelenmemiş)."
+     }
+    },
+    {
+     "field": "MAPPING_STANDL_V_R_DEPENDENCY_FUNC",
+     "module": "0x40",
+     "group": "3062",
+     "label": {
+      "en": "Right: switch off while DRL is on",
+      "tr": "Sağ: gündüz farı yanarken bağımlılık"
+     },
+     "values": {
+      "00": {
+       "en": "No dependency",
+       "tr": "Bağımlılık yok",
+       "raw": "off"
+      },
+      "04": {
+       "en": "Depends on DRL",
+       "tr": "Gündüz farına bağlı",
+       "raw": "tagfahrlicht"
+      }
+     },
+     "value_format": "enum",
+     "catalog_confidence": "orta"
+    },
+    {
+     "field": "MAPPING_STANDL_V_L_PWM_1_STANDARD",
+     "module": "0x40",
+     "group": "3062",
+     "label": {
+      "en": "Left: brightness",
+      "tr": "Sol: parlaklık"
+     },
+     "values": {
+      "08": {
+       "en": "8 %",
+       "tr": "%8",
+       "raw": "8%"
+      },
+      "0A": {
+       "en": "10 %",
+       "tr": "%10",
+       "raw": "10%"
+      },
+      "0C": {
+       "en": "12 %",
+       "tr": "%12",
+       "raw": "12%"
+      },
+      "48": {
+       "en": "7.2 V (lamp voltage)",
+       "tr": "7,2 V (lamba gerilimi)",
+       "raw": "7.2V"
+      },
+      "64": {
+       "en": "100 %",
+       "tr": "%100",
+       "raw": "100%"
+      },
+      "73": {
+       "en": "11.5 V (lamp voltage)",
+       "tr": "11,5 V (lamba gerilimi)",
+       "raw": "11.5V"
+      },
+      "78": {
+       "en": "12.0 V (lamp voltage)",
+       "tr": "12,0 V (lamba gerilimi)",
+       "raw": "12.0V"
+      },
+      "7A": {
+       "en": "12.2 V (lamp voltage)",
+       "tr": "12,2 V (lamba gerilimi)",
+       "raw": "12.2V"
+      },
+      "7C": {
+       "en": "12.4 V (lamp voltage)",
+       "tr": "12,4 V (lamba gerilimi)",
+       "raw": "12.4V"
+      },
+      "89": {
+       "en": "13.7 V (lamp voltage)",
+       "tr": "13,7 V (lamba gerilimi)",
+       "raw": "13.7V"
+      }
+     },
+     "value_format": "enum",
+     "catalog_confidence": "orta",
+     "help": {
+      "en": "BimmerCode calls this 'Angel Eyes brightness parking lights'.",
+      "tr": "BimmerCode'da 'Angel Eyes brightness parking lights'."
+     }
+    },
+    {
+     "field": "MAPPING_STANDL_V_R_PWM_1_STANDARD",
+     "module": "0x40",
+     "group": "3062",
+     "label": {
+      "en": "Right: brightness",
+      "tr": "Sağ: parlaklık"
+     },
+     "values": {
+      "08": {
+       "en": "8 %",
+       "tr": "%8",
+       "raw": "8%"
+      },
+      "0A": {
+       "en": "10 %",
+       "tr": "%10",
+       "raw": "10%"
+      },
+      "0C": {
+       "en": "12 %",
+       "tr": "%12",
+       "raw": "12%"
+      },
+      "48": {
+       "en": "7.2 V (lamp voltage)",
+       "tr": "7,2 V (lamba gerilimi)",
+       "raw": "7.2V"
+      },
+      "64": {
+       "en": "100 %",
+       "tr": "%100",
+       "raw": "100%"
+      },
+      "73": {
+       "en": "11.5 V (lamp voltage)",
+       "tr": "11,5 V (lamba gerilimi)",
+       "raw": "11.5V"
+      },
+      "78": {
+       "en": "12.0 V (lamp voltage)",
+       "tr": "12,0 V (lamba gerilimi)",
+       "raw": "12.0V"
+      },
+      "7A": {
+       "en": "12.2 V (lamp voltage)",
+       "tr": "12,2 V (lamba gerilimi)",
+       "raw": "12.2V"
+      },
+      "7C": {
+       "en": "12.4 V (lamp voltage)",
+       "tr": "12,4 V (lamba gerilimi)",
+       "raw": "12.4V"
+      },
+      "89": {
+       "en": "13.7 V (lamp voltage)",
+       "tr": "13,7 V (lamba gerilimi)",
+       "raw": "13.7V"
+      }
+     },
+     "value_format": "enum",
+     "catalog_confidence": "orta"
+    },
+    {
+     "field": "MAPPING_STANDL_V_L_PWM_2_REDUCED",
+     "module": "0x40",
+     "group": "3062",
+     "label": {
+      "en": "Left: reduced brightness",
+      "tr": "Sol: azaltılmış parlaklık"
+     },
+     "values": {
+      "08": {
+       "en": "8 %",
+       "tr": "%8",
+       "raw": "8%"
+      },
+      "0A": {
+       "en": "10 %",
+       "tr": "%10",
+       "raw": "10%"
+      },
+      "0C": {
+       "en": "12 %",
+       "tr": "%12",
+       "raw": "12%"
+      },
+      "48": {
+       "en": "7.2 V (lamp voltage)",
+       "tr": "7,2 V (lamba gerilimi)",
+       "raw": "7.2V"
+      },
+      "64": {
+       "en": "100 %",
+       "tr": "%100",
+       "raw": "100%"
+      },
+      "73": {
+       "en": "11.5 V (lamp voltage)",
+       "tr": "11,5 V (lamba gerilimi)",
+       "raw": "11.5V"
+      },
+      "78": {
+       "en": "12.0 V (lamp voltage)",
+       "tr": "12,0 V (lamba gerilimi)",
+       "raw": "12.0V"
+      },
+      "7A": {
+       "en": "12.2 V (lamp voltage)",
+       "tr": "12,2 V (lamba gerilimi)",
+       "raw": "12.2V"
+      },
+      "7C": {
+       "en": "12.4 V (lamp voltage)",
+       "tr": "12,4 V (lamba gerilimi)",
+       "raw": "12.4V"
+      },
+      "89": {
+       "en": "13.7 V (lamp voltage)",
+       "tr": "13,7 V (lamba gerilimi)",
+       "raw": "13.7V"
+      }
+     },
+     "value_format": "enum",
+     "catalog_confidence": "orta"
+    },
+    {
+     "field": "MAPPING_STANDL_V_R_PWM_2_REDUCED",
+     "module": "0x40",
+     "group": "3062",
+     "label": {
+      "en": "Right: reduced brightness",
+      "tr": "Sağ: azaltılmış parlaklık"
+     },
+     "values": {
+      "08": {
+       "en": "8 %",
+       "tr": "%8",
+       "raw": "8%"
+      },
+      "0A": {
+       "en": "10 %",
+       "tr": "%10",
+       "raw": "10%"
+      },
+      "0C": {
+       "en": "12 %",
+       "tr": "%12",
+       "raw": "12%"
+      },
+      "48": {
+       "en": "7.2 V (lamp voltage)",
+       "tr": "7,2 V (lamba gerilimi)",
+       "raw": "7.2V"
+      },
+      "64": {
+       "en": "100 %",
+       "tr": "%100",
+       "raw": "100%"
+      },
+      "73": {
+       "en": "11.5 V (lamp voltage)",
+       "tr": "11,5 V (lamba gerilimi)",
+       "raw": "11.5V"
+      },
+      "78": {
+       "en": "12.0 V (lamp voltage)",
+       "tr": "12,0 V (lamba gerilimi)",
+       "raw": "12.0V"
+      },
+      "7A": {
+       "en": "12.2 V (lamp voltage)",
+       "tr": "12,2 V (lamba gerilimi)",
+       "raw": "12.2V"
+      },
+      "7C": {
+       "en": "12.4 V (lamp voltage)",
+       "tr": "12,4 V (lamba gerilimi)",
+       "raw": "12.4V"
+      },
+      "89": {
+       "en": "13.7 V (lamp voltage)",
+       "tr": "13,7 V (lamba gerilimi)",
+       "raw": "13.7V"
+      }
+     },
+     "value_format": "enum",
+     "catalog_confidence": "orta"
+    }
+   ],
+   "confidence_note": {
+    "en": "Percent values drive LED rings, voltages drive bulbs; pick the kind your headlight has.",
+    "tr": "Yüzde değerleri LED halkaları, gerilim değerleri ampulleri sürer; farınızdaki türü seçin."
+   },
+   "sources": [
+    "https://bimmercode.app/vehicles/f30/"
+   ]
+  },
+  {
+   "id": "drl",
+   "title": {
+    "en": "Daytime running lights (DRL)",
+    "tr": "Gündüz farları (DRL)"
+   },
+   "description": {
+    "en": "DRL lamp, brightness and the iDrive on/off checkbox.",
+    "tr": "Gündüz farı lambası, parlaklığı ve iDrive açma/kapama kutusu."
+   },
+   "category": "lighting",
+   "status": "supported",
+   "settings": [
+    {
+     "field": "DAYDRIVING_LIGHT",
+     "module": "0x63",
+     "group": "3000",
+     "label": {
+      "en": "iDrive: DRL setting",
+      "tr": "iDrive: gündüz farı ayarı"
+     },
+     "values": {
+      "00": {
+       "en": "Always off (no menu)",
+       "tr": "Hep kapalı (menü yok)",
+       "raw": "perm_off"
+      },
+      "01": {
+       "en": "Always on (no menu)",
+       "tr": "Hep açık (menü yok)",
+       "raw": "perm_on"
+      },
+      "02": {
+       "en": "User can switch it in iDrive",
+       "tr": "iDrive'dan kullanıcı açıp kapatır",
+       "raw": "standard"
+      }
+     },
+     "value_format": "enum",
+     "catalog_confidence": "orta",
+     "help": {
+      "en": "'Standard' shows the DRL checkbox in iDrive light settings.",
+      "tr": "'Standart' iDrive ışık ayarlarında gündüz farı kutusunu gösterir."
+     }
+    },
+    {
+     "field": "MAPPING_TAGFAHRL_1_V_L_OUTPUT",
+     "module": "0x40",
+     "group": "3062",
+     "label": {
+      "en": "Left: DRL lamp",
+      "tr": "Sol: gündüz farı lambası"
+     },
+     "values": {
+      "00": {
+       "en": "Off",
+       "tr": "Kapalı",
+       "raw": "off"
+      },
+      "03": {
+       "en": "DRL lamp",
+       "tr": "Gündüz farı lambası",
+       "raw": "tfl_l"
+      },
+      "30": {
+       "en": "Angel-eye ring (LED headlight)",
+       "tr": "Melek gözü halkası (LED far)",
+       "raw": "tms_leuchtring_l"
+      }
+     },
+     "value_format": "enum",
+     "catalog_confidence": "orta"
+    },
+    {
+     "field": "MAPPING_TAGFAHRL_1_V_R_OUTPUT",
+     "module": "0x40",
+     "group": "3062",
+     "label": {
+      "en": "Right: DRL lamp",
+      "tr": "Sağ: gündüz farı lambası"
+     },
+     "values": {
+      "00": {
+       "en": "Off",
+       "tr": "Kapalı",
+       "raw": "off"
+      },
+      "04": {
+       "en": "DRL lamp",
+       "tr": "Gündüz farı lambası",
+       "raw": "tfl_r"
+      },
+      "31": {
+       "en": "Angel-eye ring (LED headlight)",
+       "tr": "Melek gözü halkası (LED far)",
+       "raw": "tms_leuchtring_r"
+      }
+     },
+     "value_format": "enum",
+     "catalog_confidence": "orta"
+    },
+    {
+     "field": "MAPPING_TAGFAHRL_1_V_L_PWM_1_STANDARD",
+     "module": "0x40",
+     "group": "3062",
+     "label": {
+      "en": "Left: DRL brightness",
+      "tr": "Sol: gündüz farı parlaklığı"
+     },
+     "values": {
+      "64": {
+       "en": "100 %",
+       "tr": "%100",
+       "raw": "100%"
+      },
+      "73": {
+       "en": "11.5 V (lamp voltage)",
+       "tr": "11,5 V (lamba gerilimi)",
+       "raw": "11.5V"
+      },
+      "78": {
+       "en": "12.0 V (lamp voltage)",
+       "tr": "12,0 V (lamba gerilimi)",
+       "raw": "12.0V"
+      },
+      "7A": {
+       "en": "12.2 V (lamp voltage)",
+       "tr": "12,2 V (lamba gerilimi)",
+       "raw": "12.2V"
+      },
+      "7C": {
+       "en": "12.4 V (lamp voltage)",
+       "tr": "12,4 V (lamba gerilimi)",
+       "raw": "12.4V"
+      },
+      "7E": {
+       "en": "12.6 V (lamp voltage)",
+       "tr": "12,6 V (lamba gerilimi)",
+       "raw": "12.6V"
+      },
+      "82": {
+       "en": "13.0 V (lamp voltage)",
+       "tr": "13,0 V (lamba gerilimi)",
+       "raw": "13.0V"
+      },
+      "89": {
+       "en": "13.7 V (lamp voltage)",
+       "tr": "13,7 V (lamba gerilimi)",
+       "raw": "13.7V"
+      }
+     },
+     "value_format": "enum",
+     "catalog_confidence": "orta"
+    },
+    {
+     "field": "MAPPING_TAGFAHRL_1_V_R_PWM_1_STANDARD",
+     "module": "0x40",
+     "group": "3062",
+     "label": {
+      "en": "Right: DRL brightness",
+      "tr": "Sağ: gündüz farı parlaklığı"
+     },
+     "values": {
+      "64": {
+       "en": "100 %",
+       "tr": "%100",
+       "raw": "100%"
+      },
+      "73": {
+       "en": "11.5 V (lamp voltage)",
+       "tr": "11,5 V (lamba gerilimi)",
+       "raw": "11.5V"
+      },
+      "78": {
+       "en": "12.0 V (lamp voltage)",
+       "tr": "12,0 V (lamba gerilimi)",
+       "raw": "12.0V"
+      },
+      "7A": {
+       "en": "12.2 V (lamp voltage)",
+       "tr": "12,2 V (lamba gerilimi)",
+       "raw": "12.2V"
+      },
+      "7C": {
+       "en": "12.4 V (lamp voltage)",
+       "tr": "12,4 V (lamba gerilimi)",
+       "raw": "12.4V"
+      },
+      "7E": {
+       "en": "12.6 V (lamp voltage)",
+       "tr": "12,6 V (lamba gerilimi)",
+       "raw": "12.6V"
+      },
+      "82": {
+       "en": "13.0 V (lamp voltage)",
+       "tr": "13,0 V (lamba gerilimi)",
+       "raw": "13.0V"
+      },
+      "89": {
+       "en": "13.7 V (lamp voltage)",
+       "tr": "13,7 V (lamba gerilimi)",
+       "raw": "13.7V"
+      }
+     },
+     "value_format": "enum",
+     "catalog_confidence": "orta"
+    }
+   ],
+   "sources": [
+    "https://bimmercode.app/vehicles/f30/",
+    "https://docs.google.com/spreadsheets/d/16O4RKIMekWFCs5jPW3T_7li0yIEvgZfFI0u3l0RmSwU"
+   ]
+  },
+  {
+   "id": "rear_drl",
+   "title": {
+    "en": "Tail lights with DRL",
+    "tr": "Gündüz farıyla arka stop lambaları"
+   },
+   "description": {
+    "en": "Light the outer/inner tail light parts together with the daytime running lights.",
+    "tr": "Gündüz farı yanarken arka lambaların dış/iç kısımlarını da yak."
+   },
+   "category": "lighting",
+   "status": "supported",
+   "settings": [
+    {
+     "field": "MAPPING_TAGFAHRL_H_L_OUTPUT",
+     "module": "0x72",
+     "group": "3062",
+     "label": {
+      "en": "Left outer tail light with DRL",
+      "tr": "Sol dış arka lamba DRL ile"
+     },
+     "values": {
+      "00": {
+       "en": "Off",
+       "tr": "Kapalı",
+       "raw": "off"
+      },
+      "14": {
+       "en": "On — outer tail light lights with DRL",
+       "tr": "Açık — dış arka lamba DRL ile yanar",
+       "raw": "sl_l"
+      }
+     },
+     "value_format": "enum",
+     "catalog_confidence": "yüksek"
+    },
+    {
+     "field": "MAPPING_TAGFAHRL_H_R_OUTPUT",
+     "module": "0x72",
+     "group": "3062",
+     "label": {
+      "en": "Right outer tail light with DRL",
+      "tr": "Sağ dış arka lamba DRL ile"
+     },
+     "values": {
+      "00": {
+       "en": "Off",
+       "tr": "Kapalı",
+       "raw": "off"
+      },
+      "15": {
+       "en": "On — outer tail light lights with DRL",
+       "tr": "Açık — dış arka lamba DRL ile yanar",
+       "raw": "sl_r"
+      }
+     },
+     "value_format": "enum",
+     "catalog_confidence": "yüksek"
+    },
+    {
+     "field": "MAPPING_TAGFAHRL_H2_L_OUTPUT",
+     "module": "0x72",
+     "group": "3062",
+     "label": {
+      "en": "Left inner tail light with DRL",
+      "tr": "Sol iç arka lamba DRL ile"
+     },
+     "values": {
+      "00": {
+       "en": "Off",
+       "tr": "Kapalı",
+       "raw": "off"
+      },
+      "16": {
+       "en": "On — inner tail light lights with DRL",
+       "tr": "Açık — iç arka lamba DRL ile yanar",
+       "raw": "sl_2_l"
+      }
+     },
+     "value_format": "enum",
+     "catalog_confidence": "yüksek"
+    },
+    {
+     "field": "MAPPING_TAGFAHRL_H2_R_OUTPUT",
+     "module": "0x72",
+     "group": "3062",
+     "label": {
+      "en": "Right inner tail light with DRL",
+      "tr": "Sağ iç arka lamba DRL ile"
+     },
+     "values": {
+      "00": {
+       "en": "Off",
+       "tr": "Kapalı",
+       "raw": "off"
+      },
+      "17": {
+       "en": "On — inner tail light lights with DRL",
+       "tr": "Açık — iç arka lamba DRL ile yanar",
+       "raw": "sl_2_r"
+      }
+     },
+     "value_format": "enum",
+     "catalog_confidence": "yüksek"
+    }
+   ],
+   "sources": [
+    "https://docs.google.com/spreadsheets/d/16O4RKIMekWFCs5jPW3T_7li0yIEvgZfFI0u3l0RmSwU",
+    "https://bimmercode.app/vehicles/f30/"
+   ]
+  },
+  {
+   "id": "fog_cornering",
+   "title": {
+    "en": "Fog lights as cornering lights",
+    "tr": "Sis farları viraj (dönüş) ışığı olarak"
+   },
+   "description": {
+    "en": "The fog light on the inside of a turn lights up when turning slowly or signalling.",
+    "tr": "Yavaş dönerken veya sinyal verirken dönüş yönündeki sis farı yanar."
+   },
+   "category": "lighting",
+   "status": "supported",
+   "settings": [
+    {
+     "field": "C_CLC_ENA",
+     "module": "0x40",
+     "group": "3073",
+     "label": {
+      "en": "Cornering light control",
+      "tr": "Viraj ışığı kontrolü"
+     },
+     "values": {
+      "00": {
+       "en": "Off",
+       "tr": "Kapalı",
+       "raw": "F015disable"
+      },
+      "01": {
+       "en": "On",
+       "tr": "Açık",
+       "raw": "F015enable"
+      }
+     },
+     "value_format": "bitfield",
+     "catalog_confidence": "orta"
+    },
+    {
+     "field": "C_BLC_ENA",
+     "module": "0x40",
+     "group": "3073",
+     "label": {
+      "en": "Bending light control",
+      "tr": "Dönüş ışığı kontrolü"
+     },
+     "values": {
+      "00": {
+       "en": "Off",
+       "tr": "Kapalı",
+       "raw": "F015disable"
+      },
+      "01": {
+       "en": "On",
+       "tr": "Açık",
+       "raw": "F015enable"
+      }
+     },
+     "value_format": "bitfield",
+     "catalog_confidence": "orta"
+    },
+    {
+     "field": "KL_ENABLE_LI",
+     "module": "0x40",
+     "group": "3066",
+     "label": {
+      "en": "Left cornering light",
+      "tr": "Sol viraj ışığı"
+     },
+     "values": {
+      "00": {
+       "en": "Off",
+       "tr": "Kapalı",
+       "raw": "KL_Aus"
+      },
+      "01": {
+       "en": "On",
+       "tr": "Açık",
+       "raw": "KL_Ein"
+      }
+     },
+     "value_format": "bitfield",
+     "catalog_confidence": "orta"
+    },
+    {
+     "field": "KL_ENABLE_RE",
+     "module": "0x40",
+     "group": "3066",
+     "label": {
+      "en": "Right cornering light",
+      "tr": "Sağ viraj ışığı"
+     },
+     "values": {
+      "00": {
+       "en": "Off",
+       "tr": "Kapalı",
+       "raw": "KL_Aus"
+      },
+      "01": {
+       "en": "On",
+       "tr": "Açık",
+       "raw": "KL_Ein"
+      }
+     },
+     "value_format": "bitfield",
+     "catalog_confidence": "orta"
+    },
+    {
+     "field": "MAPPING_ABBIEGEL_L_OUTPUT",
+     "module": "0x40",
+     "group": "3062",
+     "label": {
+      "en": "Left cornering light lamp",
+      "tr": "Sol dönüş ışığı lambası"
+     },
+     "values": {
+      "00": {
+       "en": "None",
+       "tr": "Yok",
+       "raw": "off"
+      },
+      "07": {
+       "en": "High beam bulb",
+       "tr": "Uzun far ampulü",
+       "raw": "fl_l"
+      },
+      "0B": {
+       "en": "Front fog light (left)",
+       "tr": "Ön sis farı (sol)",
+       "raw": "nsw_l"
+      }
+     },
+     "value_format": "enum",
+     "catalog_confidence": "orta"
+    },
+    {
+     "field": "MAPPING_ABBIEGEL_R_OUTPUT",
+     "module": "0x40",
+     "group": "3062",
+     "label": {
+      "en": "Right cornering light lamp",
+      "tr": "Sağ dönüş ışığı lambası"
+     },
+     "values": {
+      "00": {
+       "en": "None",
+       "tr": "Yok",
+       "raw": "off"
+      },
+      "08": {
+       "en": "High beam bulb",
+       "tr": "Uzun far ampulü",
+       "raw": "fl_r"
+      },
+      "0C": {
+       "en": "Front fog light (right)",
+       "tr": "Ön sis farı (sağ)",
+       "raw": "nsw_r"
+      }
+     },
+     "value_format": "enum",
+     "catalog_confidence": "orta"
+    }
+   ],
+   "confidence_note": {
+    "en": "Needs front fog lights. A temporary 'adaptive headlight' fault message is reported after coding.",
+    "tr": "Ön sis farı gerekir. Kodlamadan sonra geçici bir 'adaptif far' arıza mesajı görülebilir."
+   },
+   "sources": [
+    "https://docs.google.com/spreadsheets/d/16O4RKIMekWFCs5jPW3T_7li0yIEvgZfFI0u3l0RmSwU",
+    "https://bimmercode.app/vehicles/f30/"
+   ]
+  },
+  {
+   "id": "welcome_light",
+   "title": {
+    "en": "Welcome light: which rear lamps take part",
+    "tr": "Karşılama ışığı: hangi arka lambalar katılsın"
+   },
+   "description": {
+    "en": "Rear lamps that light up when the car is unlocked, plus the iDrive switch.",
+    "tr": "Kilit açılınca yanan arka lambalar ve iDrive anahtarı."
+   },
+   "category": "lighting",
+   "status": "supported",
+   "settings": [
+    {
+     "field": "WELCOME_LIGHT",
+     "module": "0x63",
+     "group": "3000",
+     "label": {
+      "en": "iDrive: welcome light menu item",
+      "tr": "iDrive: karşılama ışığı menüsü"
+     },
+     "values": {
+      "00": {
+       "en": "Off",
+       "tr": "Kapalı",
+       "raw": "nicht_aktiv"
+      },
+      "01": {
+       "en": "On",
+       "tr": "Açık",
+       "raw": "aktiv"
+      }
+     },
+     "value_format": "bitfield",
+     "catalog_confidence": "orta"
+    },
+    {
+     "field": "MAPPING_STANDL_H1_L_PART_OF_WL",
+     "module": "0x72",
+     "group": "3062",
+     "label": {
+      "en": "Left tail light (outer)",
+      "tr": "Sol arka park lambası (dış)"
+     },
+     "values": {
+      "00": {
+       "en": "Not part of the welcome light",
+       "tr": "Karşılama ışığına katılmaz",
+       "raw": "not_active"
+      },
+      "01": {
+       "en": "Fades in softly",
+       "tr": "Yumuşakça yanar",
+       "raw": "soft_on"
+      },
+      "02": {
+       "en": "Switches on instantly",
+       "tr": "Anında yanar",
+       "raw": "hard_on"
+      }
+     },
+     "value_format": "enum",
+     "catalog_confidence": "yüksek"
+    },
+    {
+     "field": "MAPPING_STANDL_H1_R_PART_OF_WL",
+     "module": "0x72",
+     "group": "3062",
+     "label": {
+      "en": "Right tail light (outer)",
+      "tr": "Sağ arka park lambası (dış)"
+     },
+     "values": {
+      "00": {
+       "en": "Not part of the welcome light",
+       "tr": "Karşılama ışığına katılmaz",
+       "raw": "not_active"
+      },
+      "01": {
+       "en": "Fades in softly",
+       "tr": "Yumuşakça yanar",
+       "raw": "soft_on"
+      },
+      "02": {
+       "en": "Switches on instantly",
+       "tr": "Anında yanar",
+       "raw": "hard_on"
+      }
+     },
+     "value_format": "enum",
+     "catalog_confidence": "yüksek"
+    },
+    {
+     "field": "MAPPING_STANDL_H2_L_PART_OF_WL",
+     "module": "0x72",
+     "group": "3063",
+     "label": {
+      "en": "Left tail light (inner)",
+      "tr": "Sol arka park lambası (iç)"
+     },
+     "values": {
+      "00": {
+       "en": "Not part of the welcome light",
+       "tr": "Karşılama ışığına katılmaz",
+       "raw": "not_active"
+      },
+      "01": {
+       "en": "Fades in softly",
+       "tr": "Yumuşakça yanar",
+       "raw": "soft_on"
+      },
+      "02": {
+       "en": "Switches on instantly",
+       "tr": "Anında yanar",
+       "raw": "hard_on"
+      }
+     },
+     "value_format": "enum",
+     "catalog_confidence": "yüksek"
+    },
+    {
+     "field": "MAPPING_STANDL_H2_R_PART_OF_WL",
+     "module": "0x72",
+     "group": "3063",
+     "label": {
+      "en": "Right tail light (inner)",
+      "tr": "Sağ arka park lambası (iç)"
+     },
+     "values": {
+      "00": {
+       "en": "Not part of the welcome light",
+       "tr": "Karşılama ışığına katılmaz",
+       "raw": "not_active"
+      },
+      "01": {
+       "en": "Fades in softly",
+       "tr": "Yumuşakça yanar",
+       "raw": "soft_on"
+      },
+      "02": {
+       "en": "Switches on instantly",
+       "tr": "Anında yanar",
+       "raw": "hard_on"
+      }
+     },
+     "value_format": "enum",
+     "catalog_confidence": "yüksek"
+    },
+    {
+     "field": "MAPPING_KENNZEICHENL_PART_OF_WL",
+     "module": "0x72",
+     "group": "3062",
+     "label": {
+      "en": "Licence plate light",
+      "tr": "Plaka lambası"
+     },
+     "values": {
+      "00": {
+       "en": "Not part of the welcome light",
+       "tr": "Karşılama ışığına katılmaz",
+       "raw": "not_active"
+      },
+      "01": {
+       "en": "Fades in softly",
+       "tr": "Yumuşakça yanar",
+       "raw": "soft_on"
+      },
+      "02": {
+       "en": "Switches on instantly",
+       "tr": "Anında yanar",
+       "raw": "hard_on"
+      }
+     },
+     "value_format": "enum",
+     "catalog_confidence": "yüksek"
+    }
+   ],
+   "confidence_note": {
+    "en": "Front lamps (fog, DRL, low beam) in the welcome light are coded with PART_OF fields whose values in this catalog are raw group codes, so they are not offered here.",
+    "tr": "Karşılama ışığındaki ön lambalar (sis, gündüz farı, kısa far) PART_OF alanlarıyla kodlanır; bu katalogda değerleri ham grup kodudur, bu yüzden burada sunulmaz."
+   },
+   "sources": [
+    "https://bimmercode.app/vehicles/f30/"
+   ]
+  },
+  {
+   "id": "brake_force_display",
+   "title": {
+    "en": "Brake force display (flashing brake lights)",
+    "tr": "Fren kuvveti göstergesi (acil frende yanıp sönen lambalar)"
+   },
+   "description": {
+    "en": "Which rear lamps flash during emergency braking.",
+    "tr": "Acil frende hangi arka lambaların yanıp söneceği."
+   },
+   "category": "lighting",
+   "status": "supported",
+   "settings": [
+    {
+     "field": "MAPPING_BRAKEFORCED_L_OUTPUT",
+     "module": "0x72",
+     "group": "3062",
+     "label": {
+      "en": "Left lamp used",
+      "tr": "Sol kullanılan lamba"
+     },
+     "values": {
+      "00": {
+       "en": "Not used",
+       "tr": "Kullanılmaz",
+       "raw": "off"
+      },
+      "18": {
+       "en": "Brake light",
+       "tr": "Fren lambası",
+       "raw": "bl_l"
+      },
+      "1C": {
+       "en": "Rear fog light",
+       "tr": "Arka sis lambası",
+       "raw": "nsl_l"
+      },
+      "20": {
+       "en": "Rear turn signal",
+       "tr": "Arka sinyal",
+       "raw": "fra_h_l"
+      }
+     },
+     "value_format": "enum",
+     "catalog_confidence": "yüksek"
+    },
+    {
+     "field": "MAPPING_BRAKEFORCED_R_OUTPUT",
+     "module": "0x72",
+     "group": "3062",
+     "label": {
+      "en": "Right lamp used",
+      "tr": "Sağ kullanılan lamba"
+     },
+     "values": {
+      "00": {
+       "en": "Not used",
+       "tr": "Kullanılmaz",
+       "raw": "off"
+      },
+      "19": {
+       "en": "Brake light",
+       "tr": "Fren lambası",
+       "raw": "bl_r"
+      },
+      "1D": {
+       "en": "Rear fog light",
+       "tr": "Arka sis lambası",
+       "raw": "nsl_r"
+      },
+      "21": {
+       "en": "Rear turn signal",
+       "tr": "Arka sinyal",
+       "raw": "fra_h_r"
+      }
+     },
+     "value_format": "enum",
+     "catalog_confidence": "yüksek"
+    },
+    {
+     "field": "MAPPING_BRAKEFORCED_M_OUTPUT",
+     "module": "0x72",
+     "group": "3062",
+     "label": {
+      "en": "Centre brake light",
+      "tr": "Orta fren lambası"
+     },
+     "values": {
+      "00": {
+       "en": "Not used",
+       "tr": "Kullanılmaz",
+       "raw": "off"
+      },
+      "23": {
+       "en": "Centre brake light",
+       "tr": "Orta fren lambası",
+       "raw": "bl_m"
+      }
+     },
+     "value_format": "enum",
+     "catalog_confidence": "yüksek"
+    }
+   ],
+   "sources": [
+    "https://bimmercode.app/vehicles/f30/"
+   ]
+  },
+  {
+   "id": "rear_signal_led",
+   "title": {
+    "en": "LED bulbs in rear turn signals (no bulb-out warning)",
+    "tr": "Arka sinyallerde LED ampul (ampul arıza uyarısı olmasın)"
+   },
+   "description": {
+    "en": "Tell the module that LED bulbs are fitted and switch off cold/warm bulb monitoring.",
+    "tr": "Modüle LED takıldığını bildir ve soğuk/sıcak ampul denetimini kapat."
+   },
+   "category": "lighting",
+   "status": "supported",
+   "settings": [
+    {
+     "field": "FRA_H_L_IS_LED",
+     "module": "0x72",
+     "group": "3061",
+     "label": {
+      "en": "Left rear signal is LED",
+      "tr": "Sol arka sinyal LED"
+     },
+     "values": {
+      "00": {
+       "en": "Off",
+       "tr": "Kapalı",
+       "raw": "nicht_aktiv"
+      },
+      "01": {
+       "en": "On",
+       "tr": "Açık",
+       "raw": "aktiv"
+      }
+     },
+     "value_format": "bitfield",
+     "catalog_confidence": "yüksek"
+    },
+    {
+     "field": "FRA_H_R_IS_LED",
+     "module": "0x72",
+     "group": "3061",
+     "label": {
+      "en": "Right rear signal is LED",
+      "tr": "Sağ arka sinyal LED"
+     },
+     "values": {
+      "00": {
+       "en": "Off",
+       "tr": "Kapalı",
+       "raw": "nicht_aktiv"
+      },
+      "01": {
+       "en": "On",
+       "tr": "Açık",
+       "raw": "aktiv"
+      }
+     },
+     "value_format": "bitfield",
+     "catalog_confidence": "yüksek"
+    },
+    {
+     "field": "FRA_H_L_KALTUEBERWACHUNG",
+     "module": "0x72",
+     "group": "3061",
+     "label": {
+      "en": "Left: cold bulb check",
+      "tr": "Sol: soğuk ampul denetimi"
+     },
+     "values": {
+      "00": {
+       "en": "Off",
+       "tr": "Kapalı",
+       "raw": "nicht_aktiv"
+      },
+      "01": {
+       "en": "On",
+       "tr": "Açık",
+       "raw": "aktiv"
+      }
+     },
+     "value_format": "bitfield",
+     "catalog_confidence": "yüksek"
+    },
+    {
+     "field": "FRA_H_R_KALTUEBERWACHUNG",
+     "module": "0x72",
+     "group": "3061",
+     "label": {
+      "en": "Right: cold bulb check",
+      "tr": "Sağ: soğuk ampul denetimi"
+     },
+     "values": {
+      "00": {
+       "en": "Off",
+       "tr": "Kapalı",
+       "raw": "nicht_aktiv"
+      },
+      "01": {
+       "en": "On",
+       "tr": "Açık",
+       "raw": "aktiv"
+      }
+     },
+     "value_format": "bitfield",
+     "catalog_confidence": "yüksek"
+    },
+    {
+     "field": "FRA_H_L_WARMUEBERWACHUNG",
+     "module": "0x72",
+     "group": "3061",
+     "label": {
+      "en": "Left: warm bulb check",
+      "tr": "Sol: sıcak ampul denetimi"
+     },
+     "values": {
+      "00": {
+       "en": "Off",
+       "tr": "Kapalı",
+       "raw": "nicht_aktiv"
+      },
+      "01": {
+       "en": "On",
+       "tr": "Açık",
+       "raw": "aktiv"
+      }
+     },
+     "value_format": "bitfield",
+     "catalog_confidence": "yüksek"
+    },
+    {
+     "field": "FRA_H_R_WARMUEBERWACHUNG",
+     "module": "0x72",
+     "group": "3061",
+     "label": {
+      "en": "Right: warm bulb check",
+      "tr": "Sağ: sıcak ampul denetimi"
+     },
+     "values": {
+      "00": {
+       "en": "Off",
+       "tr": "Kapalı",
+       "raw": "nicht_aktiv"
+      },
+      "01": {
+       "en": "On",
+       "tr": "Açık",
+       "raw": "aktiv"
+      }
+     },
+     "value_format": "bitfield",
+     "catalog_confidence": "yüksek"
+    }
+   ],
+   "confidence_note": {
+    "en": "Front turn-signal monitoring fields (FRA_V_*) are not in this car's catalog.",
+    "tr": "Ön sinyal izleme alanları (FRA_V_*) bu aracın kataloğunda yok."
+   },
+   "sources": [
+    "https://docs.google.com/spreadsheets/d/16O4RKIMekWFCs5jPW3T_7li0yIEvgZfFI0u3l0RmSwU"
+   ]
+  },
+  {
+   "id": "ambient_light",
+   "title": {
+    "en": "Ambient lighting menus and colours",
+    "tr": "Ambiyans aydınlatma menüleri ve renkleri"
+   },
+   "description": {
+    "en": "iDrive menu items for ambient light, and the two colour ensembles.",
+    "tr": "Ambiyans ışığı için iDrive menüleri ve iki renk seti."
+   },
+   "category": "lighting",
+   "status": "supported",
+   "settings": [
+    {
+     "field": "INDIVIDUAL_AMBIENTELICHT",
+     "module": "0x63",
+     "group": "3000",
+     "label": {
+      "en": "iDrive: individual ambient light menu",
+      "tr": "iDrive: kişisel ambiyans ışığı menüsü"
+     },
+     "values": {
+      "00": {
+       "en": "Off",
+       "tr": "Kapalı",
+       "raw": "nicht_aktiv"
+      },
+      "01": {
+       "en": "On",
+       "tr": "Açık",
+       "raw": "aktiv"
+      }
+     },
+     "value_format": "bitfield",
+     "catalog_confidence": "orta"
+    },
+    {
+     "field": "HELLIGKEIT_AMBILIGHT",
+     "module": "0x63",
+     "group": "3000",
+     "label": {
+      "en": "iDrive: ambient brightness slider",
+      "tr": "iDrive: ambiyans parlaklık ayarı"
+     },
+     "values": {
+      "00": {
+       "en": "Off",
+       "tr": "Kapalı",
+       "raw": "nicht_aktiv"
+      },
+      "01": {
+       "en": "On",
+       "tr": "Açık",
+       "raw": "aktiv"
+      }
+     },
+     "value_format": "bitfield",
+     "catalog_confidence": "orta"
+    },
+    {
+     "field": "ERWEITERTE_LICHTENSEMBLES",
+     "module": "0x63",
+     "group": "3000",
+     "label": {
+      "en": "iDrive: extended light ensembles",
+      "tr": "iDrive: genişletilmiş ışık setleri"
+     },
+     "values": {
+      "00": {
+       "en": "Off",
+       "tr": "Kapalı",
+       "raw": "nicht_aktiv"
+      },
+      "01": {
+       "en": "On",
+       "tr": "Açık",
+       "raw": "aktiv"
+      }
+     },
+     "value_format": "enum",
+     "catalog_confidence": "orta"
+    },
+    {
+     "field": "GROUP_0_FARBE_ENSEMBLE_1",
+     "module": "0x40",
+     "group": "3070",
+     "label": {
+      "en": "Colour set 1",
+      "tr": "Renk seti 1"
+     },
+     "values": {
+      "00": {
+       "en": "Off",
+       "tr": "Kapalı",
+       "raw": "inaktiv"
+      },
+      "06": {
+       "en": "Orange",
+       "tr": "Turuncu",
+       "raw": "orange"
+      },
+      "59": {
+       "en": "White",
+       "tr": "Beyaz",
+       "raw": "weiss"
+      }
+     },
+     "value_format": "enum",
+     "catalog_confidence": "orta"
+    },
+    {
+     "field": "GROUP_0_FARBE_ENSEMBLE_2",
+     "module": "0x40",
+     "group": "3070",
+     "label": {
+      "en": "Colour set 2",
+      "tr": "Renk seti 2"
+     },
+     "values": {
+      "00": {
+       "en": "Off",
+       "tr": "Kapalı",
+       "raw": "inaktiv"
+      },
+      "06": {
+       "en": "Orange",
+       "tr": "Turuncu",
+       "raw": "orange"
+      },
+      "59": {
+       "en": "White",
+       "tr": "Beyaz",
+       "raw": "weiss"
+      }
+     },
+     "value_format": "enum",
+     "catalog_confidence": "orta"
+    }
+   ],
+   "confidence_note": {
+    "en": "Needs the multi-colour ambient light option to have any effect. Which zone each LAYER controls is not documented, so per-layer colours are only in 'All hidden features'.",
+    "tr": "Etkili olması için çok renkli ambiyans ışığı donanımı gerekir. Her LAYER'ın hangi bölgeyi yönettiği belgelenmemiştir; katman başına renkler yalnızca 'Tüm gizli özellikler' içindedir."
+   },
+   "sources": [
+    "https://bimmercode.app/vehicles/f30/"
+   ]
+  },
+  {
+   "id": "auto_start_stop",
+   "title": {
+    "en": "Auto Start/Stop behaviour",
+    "tr": "Otomatik Start/Stop davranışı"
+   },
+   "description": {
+    "en": "Remember the last setting, start with it off, and ECO PRO behaviour.",
+    "tr": "Son ayarı hatırla, kapalı başla ve ECO PRO davranışı."
+   },
+   "category": "driving",
+   "status": "supported",
+   "settings": [
+    {
+     "field": "TCM_MSA_MEMORY",
+     "module": "0x40",
+     "group": "3023",
+     "label": {
+      "en": "Remember last setting",
+      "tr": "Son ayarı hatırla"
+     },
+     "values": {
+      "00": {
+       "en": "Off",
+       "tr": "Kapalı",
+       "raw": "nicht_aktiv"
+      },
+      "01": {
+       "en": "On",
+       "tr": "Açık",
+       "raw": "aktiv"
+      }
+     },
+     "value_format": "bitfield",
+     "catalog_confidence": "orta",
+     "help": {
+      "en": "Works only when 'off by default' is off.",
+      "tr": "Yalnız 'varsayılan kapalı' kapalıyken çalışır."
+     }
+    },
+    {
+     "field": "TCM_MSA_DEFAULT_OFF",
+     "module": "0x40",
+     "group": "3023",
+     "label": {
+      "en": "Off by default at every start",
+      "tr": "Her çalıştırmada varsayılan kapalı"
+     },
+     "values": {
+      "00": {
+       "en": "Off",
+       "tr": "Kapalı",
+       "raw": "nicht_aktiv"
+      },
+      "01": {
+       "en": "On",
+       "tr": "Açık",
+       "raw": "aktiv"
+      }
+     },
+     "value_format": "bitfield",
+     "catalog_confidence": "orta"
+    },
+    {
+     "field": "TCM_MSA_ECO_MODE",
+     "module": "0x40",
+     "group": "3023",
+     "label": {
+      "en": "Switch on again in driving mode",
+      "tr": "Şu sürüş modunda yeniden açılsın"
+     },
+     "values": {
+      "00": {
+       "en": "ECO PRO",
+       "tr": "ECO PRO",
+       "raw": "FES3"
+      },
+      "01": {
+       "en": "COMFORT",
+       "tr": "COMFORT",
+       "raw": "FES2"
+      },
+      "02": {
+       "en": "Never",
+       "tr": "Hiçbir modda",
+       "raw": "nicht_aktiv"
+      }
+     },
+     "value_format": "enum",
+     "catalog_confidence": "orta"
+    }
+   ],
+   "sources": [
+    "https://bimmercode.app/vehicles/f30/",
+    "https://docs.google.com/spreadsheets/d/1G_C7954Z4094jLdbR0QjqXQYY6w6-rToothcTUPb5Fs"
+   ]
+  },
+  {
+   "id": "door_open_behaviour",
+   "title": {
+    "en": "What happens when the driver door opens",
+    "tr": "Sürücü kapısı açılınca ne olsun"
+   },
+   "description": {
+    "en": "Switch off the radio/iDrive and the ignition when the driver door is opened.",
+    "tr": "Sürücü kapısı açılınca radyo/iDrive ve kontağı kapat."
+   },
+   "category": "comfort",
+   "status": "supported",
+   "settings": [
+    {
+     "field": "TCM_LOGIC_R_OFF_DOOR",
+     "module": "0x40",
+     "group": "3020",
+     "label": {
+      "en": "Radio/iDrive off when door opens",
+      "tr": "Kapı açılınca radyo/iDrive kapansın"
+     },
+     "values": {
+      "00": {
+       "en": "Off",
+       "tr": "Kapalı",
+       "raw": "nicht_aktiv"
+      },
+      "01": {
+       "en": "On",
+       "tr": "Açık",
+       "raw": "aktiv"
+      }
+     },
+     "value_format": "bitfield",
+     "catalog_confidence": "orta"
+    },
+    {
+     "field": "TCM_LOGIC_15_OFF_DOOR",
+     "module": "0x40",
+     "group": "3020",
+     "label": {
+      "en": "Ignition off when door opens",
+      "tr": "Kapı açılınca kontak kapansın"
+     },
+     "values": {
+      "00": {
+       "en": "Off",
+       "tr": "Kapalı",
+       "raw": "nicht_aktiv"
+      },
+      "01": {
+       "en": "On",
+       "tr": "Açık",
+       "raw": "aktiv"
+      }
+     },
+     "value_format": "bitfield",
+     "catalog_confidence": "orta"
+    },
+    {
+     "field": "TCM_LOGIC_15_OFF_BELT",
+     "module": "0x40",
+     "group": "3020",
+     "label": {
+      "en": "Ignition off when seat belt is unbuckled",
+      "tr": "Emniyet kemeri açılınca kontak kapansın"
+     },
+     "values": {
+      "00": {
+       "en": "Off",
+       "tr": "Kapalı",
+       "raw": "nicht_aktiv"
+      },
+      "01": {
+       "en": "On",
+       "tr": "Açık",
+       "raw": "aktiv"
+      }
+     },
+     "value_format": "bitfield",
+     "catalog_confidence": "orta"
+    }
+   ],
+   "confidence_note": {
+    "en": "TCM_LOGIC_15_OFF_BELT meaning is inferred from its name.",
+    "tr": "TCM_LOGIC_15_OFF_BELT anlamı addan çıkarılmıştır."
+   },
+   "sources": [
+    "https://bimmercode.app/vehicles/f30/"
+   ]
+  },
+  {
+   "id": "lock_confirmation",
+   "title": {
+    "en": "Lock/unlock confirmation (flash and beep)",
+    "tr": "Kilitleme/açma onayı (yanıp sönme ve bip)"
+   },
+   "description": {
+    "en": "Turn signal flash and acoustic confirmation when locking/unlocking.",
+    "tr": "Kilitlerken/açarken sinyal yanıp sönmesi ve sesli onay."
+   },
+   "category": "locking",
+   "status": "supported",
+   "settings": [
+    {
+     "field": "VAM_REQ_LCE_FLASHING_AT_UNLOCKING_SECURING",
+     "module": "0x40",
+     "group": "3040",
+     "label": {
+      "en": "Flash turn signals on lock/unlock",
+      "tr": "Kilitleme/açmada sinyaller yanıp sönsün"
+     },
+     "values": {
+      "00": {
+       "en": "Off",
+       "tr": "Kapalı",
+       "raw": "nicht_aktiv"
+      },
+      "01": {
+       "en": "On",
+       "tr": "Açık",
+       "raw": "aktiv"
+      }
+     },
+     "value_format": "bitfield",
+     "catalog_confidence": "orta"
+    },
+    {
+     "field": "ACOUSTICAL_LOCK_CONFIRM",
+     "module": "0x63",
+     "group": "3000",
+     "label": {
+      "en": "iDrive: acoustic lock confirmation menu",
+      "tr": "iDrive: sesli kilit onayı menüsü"
+     },
+     "values": {
+      "00": {
+       "en": "Off",
+       "tr": "Kapalı",
+       "raw": "nicht_aktiv"
+      },
+      "01": {
+       "en": "On",
+       "tr": "Açık",
+       "raw": "aktiv"
+      }
+     },
+     "value_format": "bitfield",
+     "catalog_confidence": "orta"
+    },
+    {
+     "field": "Optische Quittierung Schaerfen",
+     "module": "0x56",
+     "group": "3002",
+     "label": {
+      "en": "Alarm armed: visual confirmation",
+      "tr": "Alarm kurulunca: görsel onay"
+     },
+     "values": {
+      "00": {
+       "en": "Off",
+       "tr": "Kapalı",
+       "raw": "nicht aktiv"
+      },
+      "01": {
+       "en": "On",
+       "tr": "Açık",
+       "raw": "aktiv"
+      }
+     },
+     "value_format": "bitfield",
+     "catalog_confidence": "orta"
+    },
+    {
+     "field": "Optische Quittierung Entschaerfen",
+     "module": "0x56",
+     "group": "3002",
+     "label": {
+      "en": "Alarm disarmed: visual confirmation",
+      "tr": "Alarm kapanınca: görsel onay"
+     },
+     "values": {
+      "00": {
+       "en": "Off",
+       "tr": "Kapalı",
+       "raw": "nicht aktiv"
+      },
+      "01": {
+       "en": "On",
+       "tr": "Açık",
+       "raw": "aktiv"
+      }
+     },
+     "value_format": "bitfield",
+     "catalog_confidence": "orta"
+    },
+    {
+     "field": "Akustische Quittierung Schaerfen",
+     "module": "0x56",
+     "group": "3002",
+     "label": {
+      "en": "Alarm armed: beep",
+      "tr": "Alarm kurulunca: bip"
+     },
+     "values": {
+      "00": {
+       "en": "Off",
+       "tr": "Kapalı",
+       "raw": "nicht aktiv"
+      },
+      "01": {
+       "en": "On",
+       "tr": "Açık",
+       "raw": "aktiv"
+      }
+     },
+     "value_format": "bitfield",
+     "catalog_confidence": "orta"
+    },
+    {
+     "field": "Akustische Quittierung Entschaerfen",
+     "module": "0x56",
+     "group": "3002",
+     "label": {
+      "en": "Alarm disarmed: beep",
+      "tr": "Alarm kapanınca: bip"
+     },
+     "values": {
+      "00": {
+       "en": "Off",
+       "tr": "Kapalı",
+       "raw": "nicht aktiv"
+      },
+      "01": {
+       "en": "On",
+       "tr": "Açık",
+       "raw": "aktiv"
+      }
+     },
+     "value_format": "bitfield",
+     "catalog_confidence": "orta"
+    }
+   ],
+   "confidence_note": {
+    "en": "The four FZD (0x56) fields only matter if the factory alarm is fitted.",
+    "tr": "Dört FZD (0x56) alanı yalnızca fabrika alarmı takılıysa anlamlıdır."
+   },
+   "sources": [
+    "https://bimmercode.app/vehicles/f30/",
+    "https://www.mycarly.com/blog/car-coding/bmw-f30-coding-what-you-can-code/"
+   ]
+  },
+  {
+   "id": "horn_warnings",
+   "title": {
+    "en": "Horn warnings when locking",
+    "tr": "Kilitlerken korna uyarıları"
+   },
+   "description": {
+    "en": "Horn beeps when locking with the engine running or leaving the car not in P.",
+    "tr": "Motor çalışırken kilitlemede veya araç P'de değilken inildiğinde korna."
+   },
+   "category": "locking",
+   "status": "supported",
+   "settings": [
+    {
+     "field": "VAM_HORN_AT_SECURE",
+     "module": "0x40",
+     "group": "3040",
+     "label": {
+      "en": "Horn when locking with engine running",
+      "tr": "Motor çalışırken kilitlemede korna"
+     },
+     "values": {
+      "00": {
+       "en": "Off",
+       "tr": "Kapalı",
+       "raw": "nicht_aktiv"
+      },
+      "01": {
+       "en": "On",
+       "tr": "Açık",
+       "raw": "aktiv"
+      }
+     },
+     "value_format": "bitfield",
+     "catalog_confidence": "orta"
+    },
+    {
+     "field": "VAM_HORN_AT_CLOSING_DRD_NOT_IN_P",
+     "module": "0x40",
+     "group": "3040",
+     "label": {
+      "en": "Horn when driver door closes and gear is not in P",
+      "tr": "Vites P'de değilken kapı kapanınca korna"
+     },
+     "values": {
+      "00": {
+       "en": "Off",
+       "tr": "Kapalı",
+       "raw": "nicht_aktiv"
+      },
+      "01": {
+       "en": "On",
+       "tr": "Açık",
+       "raw": "aktiv"
+      }
+     },
+     "value_format": "bitfield",
+     "catalog_confidence": "orta"
+    },
+    {
+     "field": "VAM_HORN_AT_SECURING_IN_N",
+     "module": "0x40",
+     "group": "3040",
+     "label": {
+      "en": "Horn when locking in N",
+      "tr": "N'de kilitlemede korna"
+     },
+     "values": {
+      "00": {
+       "en": "Off",
+       "tr": "Kapalı",
+       "raw": "nicht_aktiv"
+      },
+      "01": {
+       "en": "On",
+       "tr": "Açık",
+       "raw": "aktiv"
+      }
+     },
+     "value_format": "bitfield",
+     "catalog_confidence": "orta"
+    }
+   ],
+   "confidence_note": {
+    "en": "Mapping to BimmerCode's 'Horn signal when locking the car with engine running' is inferred from the names.",
+    "tr": "BimmerCode'daki 'Motor çalışırken kilitlerken korna sinyali' ile eşleşme adlardan çıkarılmıştır."
+   },
+   "sources": [
+    "https://bimmercode.app/vehicles/f30/"
+   ]
+  },
+  {
+   "id": "auto_lock_menus",
+   "title": {
+    "en": "Automatic locking and unlocking",
+    "tr": "Otomatik kilitleme ve kilit açma"
+   },
+   "description": {
+    "en": "iDrive options to lock after driving away and unlock at the end of the trip.",
+    "tr": "Hareket edince kilitle ve yolculuk sonunda kilidi aç iDrive seçenekleri."
+   },
+   "category": "locking",
+   "status": "supported",
+   "settings": [
+    {
+     "field": "DOOR_LOCK_AFTER_DRIVING_AWAY",
+     "module": "0x63",
+     "group": "3000",
+     "label": {
+      "en": "iDrive: 'Lock after pulling away' option",
+      "tr": "iDrive: 'Hareket edince kilitle' seçeneği"
+     },
+     "values": {
+      "00": {
+       "en": "Off",
+       "tr": "Kapalı",
+       "raw": "nicht_aktiv"
+      },
+      "01": {
+       "en": "On",
+       "tr": "Açık",
+       "raw": "aktiv"
+      }
+     },
+     "value_format": "bitfield",
+     "catalog_confidence": "orta"
+    },
+    {
+     "field": "ENTRIEGELN_NACH_FAHRTENDE",
+     "module": "0x63",
+     "group": "3000",
+     "label": {
+      "en": "iDrive: 'Unlock at end of trip' option",
+      "tr": "iDrive: 'Yolculuk sonunda kilidi aç' seçeneği"
+     },
+     "values": {
+      "00": {
+       "en": "Off",
+       "tr": "Kapalı",
+       "raw": "nicht_aktiv"
+      },
+      "01": {
+       "en": "On",
+       "tr": "Açık",
+       "raw": "aktiv"
+      }
+     },
+     "value_format": "bitfield",
+     "catalog_confidence": "orta"
+    },
+    {
+     "field": "VAM_LOCKING_AT_SPEED_ONCE",
+     "module": "0x40",
+     "group": "3040",
+     "label": {
+      "en": "Lock at speed only once per trip",
+      "tr": "Hızda kilitleme yolculukta yalnız bir kez"
+     },
+     "values": {
+      "00": {
+       "en": "Off",
+       "tr": "Kapalı",
+       "raw": "nicht aktiv"
+      },
+      "01": {
+       "en": "On",
+       "tr": "Açık",
+       "raw": "aktiv"
+      }
+     },
+     "value_format": "bitfield",
+     "catalog_confidence": "orta"
+    }
+   ],
+   "confidence_note": {
+    "en": "The FEM auto-unlock parameter (CLM_UNLOCK_KL15OFF_AFTER_PIA_AUTO_LOCK) is not in this car's catalog; only the iDrive menu entries are.",
+    "tr": "FEM otomatik kilit açma parametresi (CLM_UNLOCK_KL15OFF_AFTER_PIA_AUTO_LOCK) bu aracın kataloğunda yok; yalnızca iDrive menü girdileri var."
+   },
+   "sources": [
+    "https://bimmercode.app/vehicles/f30/"
+   ]
+  },
+  {
+   "id": "window_door_open",
+   "title": {
+    "en": "Windows when a door is open",
+    "tr": "Kapı açıkken camlar"
+   },
+   "description": {
+    "en": "Stop or allow window movement while a door is open.",
+    "tr": "Kapı açıkken cam hareketini durdur veya izin ver."
+   },
+   "category": "comfort",
+   "status": "supported",
+   "settings": [
+    {
+     "field": "FH_TUERAUF_STOP_MAUT",
+     "module": "0x40",
+     "group": "3050",
+     "label": {
+      "en": "Front windows stop when door opens",
+      "tr": "Kapı açılınca ön camlar dursun"
+     },
+     "values": {
+      "00": {
+       "en": "Off",
+       "tr": "Kapalı",
+       "raw": "nicht_aktiv"
+      },
+      "01": {
+       "en": "On",
+       "tr": "Açık",
+       "raw": "aktiv"
+      }
+     },
+     "value_format": "bitfield",
+     "catalog_confidence": "orta",
+     "help": {
+      "en": "Off = windows can be closed with the door open.",
+      "tr": "Kapalı = kapı açıkken de camlar kapatılabilir."
+     }
+    },
+    {
+     "field": "FH_TUERAUF_STOP_MAUT_REAR",
+     "module": "0x40",
+     "group": "3051",
+     "label": {
+      "en": "Rear windows stop when door opens",
+      "tr": "Kapı açılınca arka camlar dursun"
+     },
+     "values": {
+      "00": {
+       "en": "Off",
+       "tr": "Kapalı",
+       "raw": "nicht_aktiv"
+      },
+      "01": {
+       "en": "On",
+       "tr": "Açık",
+       "raw": "aktiv"
+      }
+     },
+     "value_format": "bitfield",
+     "catalog_confidence": "orta"
+    }
+   ],
+   "sources": [
+    "https://docs.google.com/spreadsheets/d/1G_C7954Z4094jLdbR0QjqXQYY6w6-rToothcTUPb5Fs",
+    "https://bimmercode.app/vehicles/f30/"
+   ]
+  },
+  {
+   "id": "boot_lid",
+   "title": {
+    "en": "Boot lid opening rules",
+    "tr": "Bagaj kapağı açılma kuralları"
+   },
+   "description": {
+    "en": "When the boot can be opened while the car is locked or moving.",
+    "tr": "Araç kilitli veya hareketliyken bagajın ne zaman açılabileceği."
+   },
+   "category": "doors",
+   "status": "supported",
+   "settings": [
+    {
+     "field": "VAM_OPEN_LID_AT_SPEED_LOCKED",
+     "module": "0x40",
+     "group": "3040",
+     "label": {
+      "en": "Open boot while locked/driving",
+      "tr": "Kilitli/hareketliyken bagaj açma"
+     },
+     "values": {
+      "00": {
+       "en": "Never",
+       "tr": "Asla",
+       "raw": "never"
+      },
+      "01": {
+       "en": "After the driver door was opened",
+       "tr": "Sürücü kapısı açıldıktan sonra",
+       "raw": "after_DRD_open"
+      },
+      "02": {
+       "en": "After driver or passenger door was opened",
+       "tr": "Sürücü veya yolcu kapısı açıldıktan sonra",
+       "raw": "after_DRD_or_PSD_open"
+      },
+      "03": {
+       "en": "After any door was opened",
+       "tr": "Herhangi bir kapı açıldıktan sonra",
+       "raw": "after_any_door_open"
+      }
+     },
+     "value_format": "enum",
+     "catalog_confidence": "orta"
+    },
+    {
+     "field": "VAM_BOOTLID_OPEN_IN_P",
+     "module": "0x40",
+     "group": "3040",
+     "label": {
+      "en": "Open boot only in P",
+      "tr": "Bagaj yalnız P'de açılsın"
+     },
+     "values": {
+      "00": {
+       "en": "Off",
+       "tr": "Kapalı",
+       "raw": "nicht_aktiv"
+      },
+      "01": {
+       "en": "On",
+       "tr": "Açık",
+       "raw": "aktiv"
+      },
+      "03": {
+       "en": "On, with warning message",
+       "tr": "Açık, uyarı mesajıyla",
+       "raw": "aktiv_CCM"
+      }
+     },
+     "value_format": "enum",
+     "catalog_confidence": "orta"
+    },
+    {
+     "field": "VAM_UNLOCK_AT_OPEN_LID",
+     "module": "0x40",
+     "group": "3040",
+     "label": {
+      "en": "Unlock car when boot is opened",
+      "tr": "Bagaj açılınca aracın kilidi açılsın"
+     },
+     "values": {
+      "00": {
+       "en": "Off",
+       "tr": "Kapalı",
+       "raw": "nicht_aktiv"
+      },
+      "01": {
+       "en": "On",
+       "tr": "Açık",
+       "raw": "aktiv"
+      }
+     },
+     "value_format": "bitfield",
+     "catalog_confidence": "orta"
+    }
+   ],
+   "confidence_note": {
+    "en": "Meanings inferred from the parameter names; not confirmed by a coding guide.",
+    "tr": "Anlamlar parametre adlarından çıkarılmıştır; bir kodlama rehberiyle doğrulanmamıştır."
+   }
+  },
+  {
+   "id": "seat_heating_memory",
+   "title": {
+    "en": "Seat heating memory",
+    "tr": "Koltuk ısıtma hafızası"
+   },
+   "description": {
+    "en": "How long the seat heating setting is kept after switching off.",
+    "tr": "Kontak kapandıktan sonra koltuk ısıtma ayarının ne kadar süre hatırlanacağı."
+   },
+   "category": "comfort",
+   "status": "supported",
+   "settings": [
+    {
+     "field": "NACHLAUFZEIT_SITZHEIZUNG_FRONT",
+     "module": "0x72",
+     "group": "3090",
+     "label": {
+      "en": "Front seats",
+      "tr": "Ön koltuklar"
+     },
+     "values": {
+      "00": {
+       "en": "Do not remember",
+       "tr": "Hatırlama",
+       "raw": "0_min"
+      },
+      "01": {
+       "en": "Remember 15 minutes",
+       "tr": "15 dakika hatırla",
+       "raw": "15_min"
+      },
+      "02": {
+       "en": "Remember 24 hours",
+       "tr": "24 saat hatırla",
+       "raw": "24_hours"
+      },
+      "03": {
+       "en": "Always remember",
+       "tr": "Her zaman hatırla",
+       "raw": "always"
+      }
+     },
+     "value_format": "enum",
+     "catalog_confidence": "yüksek"
+    },
+    {
+     "field": "NACHLAUFZEIT_SITZHEIZUNG_FOND",
+     "module": "0x72",
+     "group": "3090",
+     "label": {
+      "en": "Rear seats",
+      "tr": "Arka koltuklar"
+     },
+     "values": {
+      "00": {
+       "en": "Do not remember",
+       "tr": "Hatırlama",
+       "raw": "0_min"
+      },
+      "01": {
+       "en": "Remember 15 minutes",
+       "tr": "15 dakika hatırla",
+       "raw": "15_min"
+      },
+      "02": {
+       "en": "Remember 24 hours",
+       "tr": "24 saat hatırla",
+       "raw": "24_hours"
+      },
+      "03": {
+       "en": "Always remember",
+       "tr": "Her zaman hatırla",
+       "raw": "always"
+      }
+     },
+     "value_format": "enum",
+     "catalog_confidence": "yüksek"
+    }
+   ],
+   "confidence_note": {
+    "en": "The same fields also appear under FEM (0x40, medium confidence); the REM copy has high match confidence. Which module the car really uses is not verified.",
+    "tr": "Aynı alanlar FEM (0x40, orta güven) altında da görünür; REM kopyasının eşleşme güveni yüksektir. Aracın gerçekte hangi modülü kullandığı doğrulanmadı."
+   },
+   "sources": [
+    "https://bimmercode.app/vehicles/f30/"
+   ]
+  },
+  {
+   "id": "seat_heating_temps",
+   "title": {
+    "en": "Seat heating temperatures (front)",
+    "tr": "Koltuk ısıtma sıcaklıkları (ön)"
+   },
+   "description": {
+    "en": "Target temperature of the seat cushion and backrest for heating levels 1-3.",
+    "tr": "Isıtma kademeleri 1-3 için oturak ve sırtlık hedef sıcaklığı."
+   },
+   "category": "comfort",
+   "status": "supported",
+   "settings": [
+    {
+     "field": "TEMP_SITZ_STUFE_1_FRONT",
+     "module": "0x40",
+     "group": "3090",
+     "label": {
+      "en": "Seat, level 1",
+      "tr": "Oturak, kademe 1"
+     },
+     "values": {
+      "88": {
+       "en": "28 °C",
+       "tr": "28 °C",
+       "raw": "28_grad"
+      },
+      "8C": {
+       "en": "30 °C",
+       "tr": "30 °C",
+       "raw": "30_grad"
+      },
+      "8E": {
+       "en": "31 °C",
+       "tr": "31 °C",
+       "raw": "31_grad"
+      },
+      "90": {
+       "en": "32 °C",
+       "tr": "32 °C",
+       "raw": "32_grad"
+      },
+      "92": {
+       "en": "33 °C",
+       "tr": "33 °C",
+       "raw": "33_grad"
+      },
+      "94": {
+       "en": "34 °C",
+       "tr": "34 °C",
+       "raw": "34_grad"
+      },
+      "96": {
+       "en": "35 °C",
+       "tr": "35 °C",
+       "raw": "35_grad"
+      },
+      "98": {
+       "en": "36 °C",
+       "tr": "36 °C",
+       "raw": "36_grad"
+      }
+     },
+     "value_format": "enum",
+     "catalog_confidence": "orta"
+    },
+    {
+     "field": "TEMP_SITZ_STUFE_2_FRONT",
+     "module": "0x40",
+     "group": "3090",
+     "label": {
+      "en": "Seat, level 2",
+      "tr": "Oturak, kademe 2"
+     },
+     "values": {
+      "8E": {
+       "en": "31 °C",
+       "tr": "31 °C",
+       "raw": "31_grad"
+      },
+      "90": {
+       "en": "32 °C",
+       "tr": "32 °C",
+       "raw": "32_grad"
+      },
+      "94": {
+       "en": "34 °C",
+       "tr": "34 °C",
+       "raw": "34_grad"
+      },
+      "96": {
+       "en": "35 °C",
+       "tr": "35 °C",
+       "raw": "35_grad"
+      },
+      "98": {
+       "en": "36 °C",
+       "tr": "36 °C",
+       "raw": "36_grad"
+      },
+      "9C": {
+       "en": "38 °C",
+       "tr": "38 °C",
+       "raw": "38_grad"
+      },
+      "9E": {
+       "en": "39 °C",
+       "tr": "39 °C",
+       "raw": "39_grad"
+      },
+      "A0": {
+       "en": "40 °C",
+       "tr": "40 °C",
+       "raw": "40_grad"
+      }
+     },
+     "value_format": "enum",
+     "catalog_confidence": "orta"
+    },
+    {
+     "field": "TEMP_SITZ_STUFE_3_FRONT",
+     "module": "0x40",
+     "group": "3090",
+     "label": {
+      "en": "Seat, level 3",
+      "tr": "Oturak, kademe 3"
+     },
+     "values": {
+      "94": {
+       "en": "34 °C",
+       "tr": "34 °C",
+       "raw": "34_grad"
+      },
+      "98": {
+       "en": "36 °C",
+       "tr": "36 °C",
+       "raw": "36_grad"
+      },
+      "9C": {
+       "en": "38 °C",
+       "tr": "38 °C",
+       "raw": "38_grad"
+      },
+      "9E": {
+       "en": "39 °C",
+       "tr": "39 °C",
+       "raw": "39_grad"
+      },
+      "A0": {
+       "en": "40 °C",
+       "tr": "40 °C",
+       "raw": "40_grad"
+      },
+      "A2": {
+       "en": "41 °C",
+       "tr": "41 °C",
+       "raw": "41_grad"
+      },
+      "A4": {
+       "en": "42 °C",
+       "tr": "42 °C",
+       "raw": "42_grad"
+      },
+      "A6": {
+       "en": "43 °C",
+       "tr": "43 °C",
+       "raw": "43_grad"
+      },
+      "A8": {
+       "en": "44 °C",
+       "tr": "44 °C",
+       "raw": "44_grad"
+      },
+      "AA": {
+       "en": "45 °C",
+       "tr": "45 °C",
+       "raw": "45_grad"
+      },
+      "AC": {
+       "en": "46 °C",
+       "tr": "46 °C",
+       "raw": "46_grad"
+      }
+     },
+     "value_format": "enum",
+     "catalog_confidence": "orta"
+    },
+    {
+     "field": "TEMP_LEHNE_STUFE_1_FRONT",
+     "module": "0x40",
+     "group": "3090",
+     "label": {
+      "en": "Backrest, level 1",
+      "tr": "Sırtlık, kademe 1"
+     },
+     "values": {
+      "90": {
+       "en": "32 °C",
+       "tr": "32 °C",
+       "raw": "32_grad"
+      },
+      "96": {
+       "en": "35 °C",
+       "tr": "35 °C",
+       "raw": "35_grad"
+      },
+      "98": {
+       "en": "36 °C",
+       "tr": "36 °C",
+       "raw": "36_grad"
+      }
+     },
+     "value_format": "enum",
+     "catalog_confidence": "orta"
+    },
+    {
+     "field": "TEMP_LEHNE_STUFE_2_FRONT",
+     "module": "0x40",
+     "group": "3090",
+     "label": {
+      "en": "Backrest, level 2",
+      "tr": "Sırtlık, kademe 2"
+     },
+     "values": {
+      "9A": {
+       "en": "37 °C",
+       "tr": "37 °C",
+       "raw": "37_grad"
+      },
+      "9E": {
+       "en": "39 °C",
+       "tr": "39 °C",
+       "raw": "39_grad"
+      },
+      "A0": {
+       "en": "40 °C",
+       "tr": "40 °C",
+       "raw": "40_grad"
+      },
+      "A2": {
+       "en": "41 °C",
+       "tr": "41 °C",
+       "raw": "41_grad"
+      }
+     },
+     "value_format": "enum",
+     "catalog_confidence": "orta"
+    },
+    {
+     "field": "TEMP_LEHNE_STUFE_3_FRONT",
+     "module": "0x40",
+     "group": "3090",
+     "label": {
+      "en": "Backrest, level 3",
+      "tr": "Sırtlık, kademe 3"
+     },
+     "values": {
+      "A2": {
+       "en": "42 °C",
+       "tr": "42 °C",
+       "raw": "42_grad"
+      },
+      "A4": {
+       "en": "42 °C",
+       "tr": "42 °C",
+       "raw": "42_grad"
+      },
+      "A8": {
+       "en": "44 °C",
+       "tr": "44 °C",
+       "raw": "44_grad"
+      },
+      "AA": {
+       "en": "45 °C",
+       "tr": "45 °C",
+       "raw": "45_grad"
+      },
+      "AE": {
+       "en": "47 °C",
+       "tr": "47 °C",
+       "raw": "47_grad"
+      }
+     },
+     "value_format": "enum",
+     "catalog_confidence": "orta"
+    }
+   ],
+   "confidence_note": {
+    "en": "Only the temperatures listed by OpenCAFDMap for this module are offered (BimmerCode offers more).",
+    "tr": "Yalnızca OpenCAFDMap'in bu modül için listelediği sıcaklıklar sunulur (BimmerCode daha fazlasını sunar)."
+   },
+   "sources": [
+    "https://bimmercode.app/vehicles/f30/"
+   ]
+  },
+  {
+   "id": "headlight_washer",
+   "title": {
+    "en": "Headlight washers",
+    "tr": "Far yıkama"
+   },
+   "description": {
+    "en": "On/off, how often, how many sprays and how long.",
+    "tr": "Açık/kapalı, ne sıklıkta, kaç fışkırtma ve ne kadar süre."
+   },
+   "category": "wipers",
+   "status": "supported",
+   "settings": [
+    {
+     "field": "WW_SCHEINWERFERREINIGUNG",
+     "module": "0x40",
+     "group": "3080",
+     "label": {
+      "en": "Headlight washers",
+      "tr": "Far yıkama"
+     },
+     "values": {
+      "00": {
+       "en": "Off",
+       "tr": "Kapalı",
+       "raw": "nicht_aktiv"
+      },
+      "01": {
+       "en": "On",
+       "tr": "Açık",
+       "raw": "aktiv"
+      }
+     },
+     "value_format": "bitfield",
+     "catalog_confidence": "orta"
+    },
+    {
+     "field": "WW_ANZAHL_WASCHBET_ZUR_SRA",
+     "module": "0x40",
+     "group": "3080",
+     "label": {
+      "en": "Wash headlights every … windscreen washes",
+      "tr": "Farları her … cam yıkamada bir yıka"
+     },
+     "values": {
+      "01": {
+       "en": "Every wash",
+       "tr": "Her yıkamada",
+       "raw": "01_Betaetigungen"
+      },
+      "05": {
+       "en": "Every 5th wash",
+       "tr": "Her 5 yıkamada bir",
+       "raw": "05_Betaetigungen"
+      },
+      "0A": {
+       "en": "Every 10th wash",
+       "tr": "Her 10 yıkamada bir",
+       "raw": "10_Betaetigungen"
+      }
+     },
+     "value_format": "enum",
+     "catalog_confidence": "orta"
+    },
+    {
+     "field": "WW_ANZAHL_SPRITZIMPULSE_SRA",
+     "module": "0x40",
+     "group": "3080",
+     "label": {
+      "en": "Sprays per headlight wash",
+      "tr": "Bir far yıkamada fışkırtma sayısı"
+     },
+     "values": {
+      "02": {
+       "en": "2 sprays",
+       "tr": "2 kez fışkırtır",
+       "raw": "2_Impulse"
+      },
+      "03": {
+       "en": "3 sprays",
+       "tr": "3 kez fışkırtır",
+       "raw": "3_Impulse"
+      }
+     },
+     "value_format": "enum",
+     "catalog_confidence": "orta"
+    },
+    {
+     "field": "WW_DAUER_SPRITZIMPULSE_SRA",
+     "module": "0x40",
+     "group": "3080",
+     "label": {
+      "en": "Length of each spray",
+      "tr": "Her fışkırtmanın süresi"
+     },
+     "values": {
+      "06": {
+       "en": "600 ms",
+       "tr": "600 ms",
+       "raw": "0600_ms"
+      },
+      "08": {
+       "en": "800 ms",
+       "tr": "800 ms",
+       "raw": "0800_ms"
+      },
+      "0A": {
+       "en": "1000 ms",
+       "tr": "1000 ms",
+       "raw": "1000_ms"
+      },
+      "0C": {
+       "en": "1200 ms",
+       "tr": "1200 ms",
+       "raw": "1200_ms"
+      },
+      "0E": {
+       "en": "1400 ms",
+       "tr": "1400 ms",
+       "raw": "1400_ms"
+      },
+      "10": {
+       "en": "1600 ms",
+       "tr": "1600 ms",
+       "raw": "1600_ms"
+      },
+      "12": {
+       "en": "1800 ms",
+       "tr": "1800 ms",
+       "raw": "1800_ms"
+      },
+      "14": {
+       "en": "2000 ms",
+       "tr": "2000 ms",
+       "raw": "2000_ms"
+      }
+     },
+     "value_format": "enum",
+     "catalog_confidence": "orta"
+    },
+    {
+     "field": "WW_PAUSE_SPRITZIMPULSE_SRA",
+     "module": "0x40",
+     "group": "3080",
+     "label": {
+      "en": "Pause between sprays",
+      "tr": "Fışkırtmalar arası bekleme"
+     },
+     "values": {
+      "06": {
+       "en": "600 ms",
+       "tr": "600 ms",
+       "raw": "0600_ms"
+      },
+      "08": {
+       "en": "800 ms",
+       "tr": "800 ms",
+       "raw": "0800_ms"
+      },
+      "0A": {
+       "en": "1000 ms",
+       "tr": "1000 ms",
+       "raw": "1000_ms"
+      },
+      "0C": {
+       "en": "1200 ms",
+       "tr": "1200 ms",
+       "raw": "1200_ms"
+      },
+      "0E": {
+       "en": "1400 ms",
+       "tr": "1400 ms",
+       "raw": "1400_ms"
+      },
+      "10": {
+       "en": "1600 ms",
+       "tr": "1600 ms",
+       "raw": "1600_ms"
+      },
+      "12": {
+       "en": "1800 ms",
+       "tr": "1800 ms",
+       "raw": "1800_ms"
+      },
+      "14": {
+       "en": "2000 ms",
+       "tr": "2000 ms",
+       "raw": "2000_ms"
+      }
+     },
+     "value_format": "enum",
+     "catalog_confidence": "orta"
+    },
+    {
+     "field": "WW_SRA_SPERRZEIT",
+     "module": "0x40",
+     "group": "3080",
+     "label": {
+      "en": "Minimum time between headlight washes",
+      "tr": "İki far yıkama arası en az süre"
+     },
+     "values": {
+      "03": {
+       "en": "3 min",
+       "tr": "3 dk",
+       "raw": "03_min"
+      },
+      "05": {
+       "en": "5 min",
+       "tr": "5 dk",
+       "raw": "05_min"
+      },
+      "0A": {
+       "en": "10 min",
+       "tr": "10 dk",
+       "raw": "10_min"
+      }
+     },
+     "value_format": "enum",
+     "catalog_confidence": "orta"
+    }
+   ],
+   "confidence_note": {
+    "en": "Only matters if headlight washers are fitted.",
+    "tr": "Yalnızca far yıkama sistemi takılıysa anlamlıdır."
+   },
+   "sources": [
+    "https://bimmercode.app/vehicles/f30/",
+    "https://docs.google.com/spreadsheets/d/1G_C7954Z4094jLdbR0QjqXQYY6w6-rToothcTUPb5Fs"
+   ]
+  },
+  {
+   "id": "wiper_behaviour",
+   "title": {
+    "en": "Wiper behaviour",
+    "tr": "Silecek davranışı"
+   },
+   "description": {
+    "en": "Stationary speed drop, finishing the wipe when the ignition goes off, and rain-sensor memory.",
+    "tr": "Dururken hız düşürme, kontak kapanınca silmeyi bitirme ve yağmur sensörü hafızası."
+   },
+   "category": "wipers",
+   "status": "supported",
+   "settings": [
+    {
+     "field": "WW_STANDRUECKSCHALTUNG",
+     "module": "0x40",
+     "group": "3080",
+     "label": {
+      "en": "Lower wiper speed when the car stops",
+      "tr": "Araç durunca silecek hızını düşür"
+     },
+     "values": {
+      "00": {
+       "en": "Off",
+       "tr": "Kapalı",
+       "raw": "nicht_aktiv"
+      },
+      "01": {
+       "en": "On",
+       "tr": "Açık",
+       "raw": "aktiv"
+      }
+     },
+     "value_format": "bitfield",
+     "catalog_confidence": "orta"
+    },
+    {
+     "field": "WW_ZYCLUS_VOLLEND_KLR_AUS",
+     "module": "0x40",
+     "group": "3080",
+     "label": {
+      "en": "Finish the wipe when ignition switches off",
+      "tr": "Kontak kapanınca silmeyi tamamla"
+     },
+     "values": {
+      "00": {
+       "en": "Off",
+       "tr": "Kapalı",
+       "raw": "nicht_aktiv"
+      },
+      "01": {
+       "en": "On",
+       "tr": "Açık",
+       "raw": "aktiv"
+      }
+     },
+     "value_format": "bitfield",
+     "catalog_confidence": "orta"
+    },
+    {
+     "field": "WW_PERSISTENZ_DAUER",
+     "module": "0x40",
+     "group": "3080",
+     "label": {
+      "en": "Remember automatic wiping after a stop for",
+      "tr": "Duraklamadan sonra otomatik silmeyi şu süre hatırla"
+     },
+     "values": {
+      "00": {
+       "en": "Do not remember",
+       "tr": "Hatırlama",
+       "raw": "persistenz_deaktiviert"
+      },
+      "05": {
+       "en": "5 minutes",
+       "tr": "5 dakika",
+       "raw": "5_min"
+      },
+      "0A": {
+       "en": "10 minutes",
+       "tr": "10 dakika",
+       "raw": "10_min"
+      },
+      "0F": {
+       "en": "15 minutes",
+       "tr": "15 dakika",
+       "raw": "15_min"
+      },
+      "14": {
+       "en": "20 minutes",
+       "tr": "20 dakika",
+       "raw": "20_min"
+      }
+     },
+     "value_format": "enum",
+     "catalog_confidence": "orta"
+    },
+    {
+     "field": "WW_ANZAHL_NACHWISCHZ_HECK",
+     "module": "0x40",
+     "group": "3080",
+     "label": {
+      "en": "Rear wiper: wipes after washing",
+      "tr": "Arka silecek: yıkama sonrası silme"
+     },
+     "values": {
+      "00": {
+       "en": "None",
+       "tr": "Yok",
+       "raw": "nicht_aktiv"
+      },
+      "01": {
+       "en": "1 wipe",
+       "tr": "1 kez sil",
+       "raw": "1_mal_Nachwischen"
+      },
+      "02": {
+       "en": "2 wipes",
+       "tr": "2 kez sil",
+       "raw": "2_mal_Nachwischen"
+      },
+      "03": {
+       "en": "3 wipes",
+       "tr": "3 kez sil",
+       "raw": "3_mal_Nachwischen"
+      },
+      "04": {
+       "en": "4 wipes",
+       "tr": "4 kez sil",
+       "raw": "4_mal_Nachwischen"
+      }
+     },
+     "value_format": "enum",
+     "catalog_confidence": "orta",
+     "help": {
+      "en": "Touring (F31) only; the F30 saloon has no rear wiper.",
+      "tr": "Yalnız Touring (F31); F30 sedanda arka silecek yok."
+     }
+    }
+   ],
+   "confidence_note": {
+    "en": "WW_PERSISTENZ_DAUER meaning inferred from the name.",
+    "tr": "WW_PERSISTENZ_DAUER anlamı addan çıkarılmıştır."
+   },
+   "sources": [
+    "https://bimmercode.app/vehicles/f30/"
+   ]
+  },
+  {
+   "id": "digital_speed",
+   "title": {
+    "en": "Digital speed display",
+    "tr": "Dijital hız göstergesi"
+   },
+   "description": {
+    "en": "Show the digital speed in the cluster/iDrive.",
+    "tr": "Dijital hızı gösterge/iDrive'da göster."
+   },
+   "category": "cluster",
+   "status": "supported",
+   "settings": [
+    {
+     "field": "KI_DISP_CB_SPEED_DIGITAL",
+     "module": "0x63",
+     "group": "300D",
+     "label": {
+      "en": "iDrive: digital speed checkbox for the cluster",
+      "tr": "iDrive: gösterge için dijital hız kutusu"
+     },
+     "values": {
+      "00": {
+       "en": "Off",
+       "tr": "Kapalı",
+       "raw": "nicht_aktiv"
+      },
+      "01": {
+       "en": "On",
+       "tr": "Açık",
+       "raw": "aktiv"
+      }
+     },
+     "value_format": "bitfield",
+     "catalog_confidence": "orta"
+    },
+    {
+     "field": "M_DIGITAL_TACHO",
+     "module": "0x63",
+     "group": "3000",
+     "label": {
+      "en": "iDrive: digital speedometer (M menu)",
+      "tr": "iDrive: dijital hız göstergesi (M menüsü)"
+     },
+     "values": {
+      "00": {
+       "en": "Off",
+       "tr": "Kapalı",
+       "raw": "nicht_aktiv"
+      },
+      "01": {
+       "en": "On",
+       "tr": "Açık",
+       "raw": "aktiv"
+      }
+     },
+     "value_format": "bitfield",
+     "catalog_confidence": "orta"
+    },
+    {
+     "field": "M_DIGITAL_TACHO_EINH",
+     "module": "0x63",
+     "group": "3000",
+     "label": {
+      "en": "iDrive: unit selector for digital speedometer",
+      "tr": "iDrive: dijital hız birimi seçimi"
+     },
+     "values": {
+      "00": {
+       "en": "Off",
+       "tr": "Kapalı",
+       "raw": "nicht_aktiv"
+      },
+      "01": {
+       "en": "On",
+       "tr": "Açık",
+       "raw": "aktiv"
+      }
+     },
+     "value_format": "bitfield",
+     "catalog_confidence": "orta"
+    }
+   ],
+   "confidence_note": {
+    "en": "The cluster parameter BC_Digital_V (KOMBI) is not in this car's catalog; these head-unit options may show a checkbox without effect.",
+    "tr": "Gösterge parametresi BC_Digital_V (KOMBI) bu aracın kataloğunda yok; bu ana ünite seçenekleri işaret kutusu gösterip etkisiz kalabilir."
+   },
+   "sources": [
+    "https://docs.google.com/spreadsheets/d/16O4RKIMekWFCs5jPW3T_7li0yIEvgZfFI0u3l0RmSwU",
+    "https://bimmercode.app/vehicles/f30/"
+   ]
+  },
+  {
+   "id": "sport_displays",
+   "title": {
+    "en": "Sport displays (power and torque gauges)",
+    "tr": "Sport göstergeleri (güç ve tork)"
+   },
+   "description": {
+    "en": "Show the power/torque display in iDrive and let you choose the unit.",
+    "tr": "iDrive'da güç/tork ekranını göster ve birim seçtir."
+   },
+   "category": "media",
+   "status": "supported",
+   "settings": [
+    {
+     "field": "EFF_DYN_SPORT_CID",
+     "module": "0x63",
+     "group": "3009",
+     "label": {
+      "en": "Sport displays in iDrive",
+      "tr": "iDrive'da sport göstergeleri"
+     },
+     "values": {
+      "00": {
+       "en": "Off",
+       "tr": "Kapalı",
+       "raw": "nicht_aktiv"
+      },
+      "01": {
+       "en": "On",
+       "tr": "Açık",
+       "raw": "aktiv"
+      }
+     },
+     "value_format": "bitfield",
+     "catalog_confidence": "orta"
+    },
+    {
+     "field": "EFF_DYN_SPORT_UNIT",
+     "module": "0x63",
+     "group": "3009",
+     "label": {
+      "en": "Unit choice (hp/kW, Nm/lb-ft)",
+      "tr": "Birim seçimi (hp/kW, Nm/lb-ft)"
+     },
+     "values": {
+      "00": {
+       "en": "Off",
+       "tr": "Kapalı",
+       "raw": "nicht_aktiv"
+      },
+      "01": {
+       "en": "On",
+       "tr": "Açık",
+       "raw": "aktiv"
+      }
+     },
+     "value_format": "bitfield",
+     "catalog_confidence": "orta"
+    }
+   ],
+   "sources": [
+    "https://bimmercode.app/vehicles/f30/",
+    "https://docs.google.com/spreadsheets/d/16O4RKIMekWFCs5jPW3T_7li0yIEvgZfFI0u3l0RmSwU"
+   ]
+  },
+  {
+   "id": "video_in_motion",
+   "title": {
+    "en": "Video in motion",
+    "tr": "Sürüş sırasında video"
+   },
+   "description": {
+    "en": "Allow video while driving. Only for the passenger; the driver must not watch.",
+    "tr": "Sürüş sırasında videoya izin ver. Yalnız yolcu için; sürücü izlememelidir."
+   },
+   "category": "media",
+   "status": "supported",
+   "settings": [
+    {
+     "field": "VIDEO_HANDBRAKE",
+     "module": "0x63",
+     "group": "3000",
+     "label": {
+      "en": "Video only with handbrake",
+      "tr": "Video yalnız el freniyle"
+     },
+     "values": {
+      "00": {
+       "en": "Off — not required",
+       "tr": "Kapalı — gerekmez",
+       "raw": "nicht_aktiv"
+      },
+      "01": {
+       "en": "On — handbrake required",
+       "tr": "Açık — el freni gerekli",
+       "raw": "aktiv"
+      }
+     },
+     "value_format": "bitfield",
+     "catalog_confidence": "orta"
+    },
+    {
+     "field": "VIDEO_FRONT_LOCKED",
+     "module": "0x63",
+     "group": "3000",
+     "label": {
+      "en": "Lock video on front screen while moving",
+      "tr": "Hareketteyken ön ekranda video kilidi"
+     },
+     "values": {
+      "00": {
+       "en": "Off — video allowed",
+       "tr": "Kapalı — videoya izin var",
+       "raw": "nicht_aktiv"
+      },
+      "01": {
+       "en": "On — video locked",
+       "tr": "Açık — video kilitli",
+       "raw": "aktiv"
+      }
+     },
+     "value_format": "bitfield",
+     "catalog_confidence": "orta"
+    },
+    {
+     "field": "VIDEO_SPEEDLOCK_CONDITION",
+     "module": "0x63",
+     "group": "3000",
+     "label": {
+      "en": "Video allowed when",
+      "tr": "Video şu durumda açılsın"
+     },
+     "values": {
+      "00": {
+       "en": "Always (no condition)",
+       "tr": "Her zaman (koşul yok)",
+       "raw": "none"
+      },
+      "01": {
+       "en": "Handbrake applied",
+       "tr": "El freni çekili",
+       "raw": "handbrake"
+      },
+      "02": {
+       "en": "Gear in P",
+       "tr": "Vites P'de",
+       "raw": "gearbox_p"
+      },
+      "03": {
+       "en": "Handbrake AND gear in P",
+       "tr": "El freni çekili VE vites P'de",
+       "raw": "handbrake_and_gearbox_p"
+      },
+      "04": {
+       "en": "Handbrake OR gear in P",
+       "tr": "El freni çekili VEYA vites P'de",
+       "raw": "handbrake_or_gearbox_p"
+      }
+     },
+     "value_format": "enum",
+     "catalog_confidence": "orta"
+    },
+    {
+     "field": "SPEEDLOCK_X_KMH_MAX",
+     "module": "0x63",
+     "group": "3006",
+     "label": {
+      "en": "Video speed lock: upper speed",
+      "tr": "Video hız kilidi: üst hız"
+     },
+     "values": {
+      "00": {
+       "en": "Off",
+       "tr": "Kapalı",
+       "raw": "nicht_aktiv"
+      },
+      "03": {
+       "en": "3 km/h",
+       "tr": "3 km/sa",
+       "raw": "3_kmh"
+      },
+      "0A": {
+       "en": "10 km/h",
+       "tr": "10 km/sa",
+       "raw": "10_kmh"
+      },
+      "FF": {
+       "en": "No speed lock",
+       "tr": "Hız kilidi yok",
+       "raw": null,
+       "unverified": true
+      }
+     },
+     "value_format": "enum",
+     "catalog_confidence": "orta",
+     "help": {
+      "en": "Research uses FF (255) to disable the lock; FF is not in the catalog list.",
+      "tr": "Araştırmada kilidi kaldırmak için FF (255) kullanılır; FF katalog listesinde yok."
+     }
+    },
+    {
+     "field": "SPEEDLOCK_X_KMH_MIN",
+     "module": "0x63",
+     "group": "3006",
+     "label": {
+      "en": "Video speed lock: lower speed",
+      "tr": "Video hız kilidi: alt hız"
+     },
+     "values": {
+      "00": {
+       "en": "Off",
+       "tr": "Kapalı",
+       "raw": "nicht_aktiv"
+      },
+      "03": {
+       "en": "3 km/h",
+       "tr": "3 km/sa",
+       "raw": "3_kmh"
+      },
+      "08": {
+       "en": "8 km/h",
+       "tr": "8 km/sa",
+       "raw": "8_kmh"
+      },
+      "FF": {
+       "en": "No speed lock",
+       "tr": "Hız kilidi yok",
+       "raw": null,
+       "unverified": true
+      }
+     },
+     "value_format": "enum",
+     "catalog_confidence": "orta"
+    }
+   ],
+   "confidence_note": {
+    "en": "Using video while driving may be illegal. Value FF is research-only.",
+    "tr": "Sürüş sırasında video izlemek yasa dışı olabilir. FF değeri yalnızca araştırmaya dayanır."
+   },
+   "sources": [
+    "https://docs.google.com/spreadsheets/d/16O4RKIMekWFCs5jPW3T_7li0yIEvgZfFI0u3l0RmSwU",
+    "https://bimmercode.app/vehicles/f30/"
+   ]
+  },
+  {
+   "id": "disclaimers",
+   "title": {
+    "en": "Start-up and camera warnings (legal disclaimers)",
+    "tr": "Açılış ve kamera uyarı ekranları"
+   },
+   "description": {
+    "en": "Remove the legal disclaimer at iDrive start and on camera views.",
+    "tr": "iDrive açılışında ve kamera görüntüsünde çıkan yasal uyarıyı kaldır."
+   },
+   "category": "media",
+   "status": "supported",
+   "settings": [
+    {
+     "field": "LEGAL_DISCLAIMER_TIME",
+     "module": "0x63",
+     "group": "3001",
+     "label": {
+      "en": "iDrive start-up disclaimer",
+      "tr": "iDrive açılış uyarısı"
+     },
+     "values": {
+      "00": {
+       "en": "No disclaimer",
+       "tr": "Uyarı ekranı yok",
+       "raw": "kein_ld"
+      },
+      "0A": {
+       "en": "Disclaimer that closes by itself",
+       "tr": "Kendiliğinden kapanan uyarı ekranı",
+       "raw": "ld_mit_timeout"
+      },
+      "FF": {
+       "en": "Disclaimer stays until confirmed",
+       "tr": "Onaylanana kadar kalan uyarı ekranı",
+       "raw": "permanent"
+      }
+     },
+     "value_format": "enum",
+     "catalog_confidence": "orta"
+    },
+    {
+     "field": "MACRO_CAM_LEGALDISCLAIMER",
+     "module": "0x63",
+     "group": "3001",
+     "label": {
+      "en": "Camera (PDC/side view) disclaimer",
+      "tr": "Kamera (PDC/yan görüş) uyarısı"
+     },
+     "values": {
+      "00": {
+       "en": "No disclaimer",
+       "tr": "Uyarı ekranı yok",
+       "raw": "kein_ld"
+      },
+      "06": {
+       "en": "Disclaimer that closes by itself",
+       "tr": "Kendiliğinden kapanan uyarı ekranı",
+       "raw": "ld_mit_timeout"
+      },
+      "FF": {
+       "en": "Disclaimer stays until confirmed",
+       "tr": "Onaylanana kadar kalan uyarı ekranı",
+       "raw": "permanent"
+      }
+     },
+     "value_format": "enum",
+     "catalog_confidence": "orta"
+    },
+    {
+     "field": "MACRO_NIVICAM_LDISCLAIMER",
+     "module": "0x63",
+     "group": "3001",
+     "label": {
+      "en": "Night vision disclaimer",
+      "tr": "Gece görüşü uyarısı"
+     },
+     "values": {
+      "00": {
+       "en": "No disclaimer",
+       "tr": "Uyarı ekranı yok",
+       "raw": "kein_ld"
+      },
+      "06": {
+       "en": "Disclaimer that closes by itself",
+       "tr": "Kendiliğinden kapanan uyarı ekranı",
+       "raw": "ld_mit_timeout"
+      },
+      "FF": {
+       "en": "Disclaimer stays until confirmed",
+       "tr": "Onaylanana kadar kalan uyarı ekranı",
+       "raw": "permanent"
+      }
+     },
+     "value_format": "enum",
+     "catalog_confidence": "orta"
+    }
+   ],
+   "sources": [
+    "https://docs.google.com/spreadsheets/d/1G_C7954Z4094jLdbR0QjqXQYY6w6-rToothcTUPb5Fs",
+    "https://bimmercode.app/vehicles/f30/"
+   ]
+  },
+  {
+   "id": "tpms_display",
+   "title": {
+    "en": "Tyre pressure and temperature in iDrive",
+    "tr": "iDrive'da lastik basıncı ve sıcaklığı"
+   },
+   "description": {
+    "en": "Show pressure (and temperature) per tyre. Needs tyre pressure sensors.",
+    "tr": "Her lastiğin basıncını (ve sıcaklığını) göster. Lastik basınç sensörü gerekir."
+   },
+   "category": "media",
+   "status": "supported",
+   "settings": [
+    {
+     "field": "RDC_DRUCK_TEMP",
+     "module": "0x63",
+     "group": "3001",
+     "label": {
+      "en": "What to show",
+      "tr": "Ne gösterilsin"
+     },
+     "values": {
+      "00": {
+       "en": "Nothing",
+       "tr": "Hiçbir şey",
+       "raw": "nicht_aktiv"
+      },
+      "01": {
+       "en": "Pressure only",
+       "tr": "Yalnız basınç",
+       "raw": "druck"
+      },
+      "02": {
+       "en": "Pressure and temperature",
+       "tr": "Basınç ve sıcaklık",
+       "raw": "druck_und_temperatur"
+      }
+     },
+     "value_format": "enum",
+     "catalog_confidence": "orta"
+    },
+    {
+     "field": "RDC_SAFETY",
+     "module": "0x63",
+     "group": "3001",
+     "label": {
+      "en": "Tyre pressure safety display",
+      "tr": "Lastik basıncı güvenlik ekranı"
+     },
+     "values": {
+      "00": {
+       "en": "Off",
+       "tr": "Kapalı",
+       "raw": "nicht_aktiv"
+      },
+      "01": {
+       "en": "On",
+       "tr": "Açık",
+       "raw": "aktiv"
+      }
+     },
+     "value_format": "bitfield",
+     "catalog_confidence": "orta"
+    }
+   ],
+   "sources": [
+    "https://bimmercode.app/vehicles/f30/"
+   ]
+  },
+  {
+   "id": "configure_sport",
+   "title": {
+    "en": "'Configure SPORT' menu",
+    "tr": "'SPORT'u yapılandır' menüsü"
+   },
+   "description": {
+    "en": "Show the driving-mode pop-up and the menu to configure SPORT mode.",
+    "tr": "Sürüş modu açılır penceresini ve SPORT modu ayar menüsünü göster."
+   },
+   "category": "driving",
+   "status": "supported",
+   "settings": [
+    {
+     "field": "MACRO_FDS",
+     "module": "0x63",
+     "group": "3008",
+     "label": {
+      "en": "Driving mode display",
+      "tr": "Sürüş modu gösterimi"
+     },
+     "values": {
+      "00": {
+       "en": "Off",
+       "tr": "Kapalı",
+       "raw": "nicht_aktiv"
+      },
+      "01": {
+       "en": "Pop-up only",
+       "tr": "Yalnız açılır pencere",
+       "raw": "only_popup"
+      },
+      "02": {
+       "en": "Pop-up and 'Configure SPORT' menu",
+       "tr": "Açılır pencere ve 'SPORT'u yapılandır' menüsü",
+       "raw": "popup_and_config"
+      }
+     },
+     "value_format": "enum",
+     "catalog_confidence": "orta"
+    },
+    {
+     "field": "FDS_POPUP_DEACTIVATE",
+     "module": "0x63",
+     "group": "3008",
+     "label": {
+      "en": "Hide the driving-mode pop-up",
+      "tr": "Sürüş modu açılır penceresini gizle"
+     },
+     "values": {
+      "00": {
+       "en": "Off",
+       "tr": "Kapalı",
+       "raw": "nicht_aktiv"
+      },
+      "01": {
+       "en": "On",
+       "tr": "Açık",
+       "raw": "aktiv"
+      }
+     },
+     "value_format": "bitfield",
+     "catalog_confidence": "orta"
+    }
+   ],
+   "confidence_note": {
+    "en": "BimmerCode also needs an ICM change ('SPORT mode configurable 2 of 2'); that ICM field is not in this car's catalog, so the menu may appear without effect.",
+    "tr": "BimmerCode ayrıca bir ICM değişikliği ister ('SPORT mode configurable 2 of 2'); bu ICM alanı bu aracın kataloğunda yok, bu yüzden menü etkisiz görünebilir."
+   },
+   "sources": [
+    "https://bimmercode.app/vehicles/f30/",
+    "https://docs.google.com/spreadsheets/d/16O4RKIMekWFCs5jPW3T_7li0yIEvgZfFI0u3l0RmSwU"
+   ]
+  },
+  {
+   "id": "startup_screen",
+   "title": {
+    "en": "iDrive start-up screen",
+    "tr": "iDrive açılış ekranı"
+   },
+   "description": {
+    "en": "Type of start-up screen and which emblem is shown.",
+    "tr": "Açılış ekranı tipi ve gösterilen amblem."
+   },
+   "category": "media",
+   "status": "supported",
+   "settings": [
+    {
+     "field": "STARTUP_TYPE",
+     "module": "0x63",
+     "group": "3001",
+     "label": {
+      "en": "Start-up type",
+      "tr": "Açılış tipi"
+     },
+     "values": {
+      "00": {
+       "en": "Black screen",
+       "tr": "Siyah ekran",
+       "raw": "black"
+      },
+      "01": {
+       "en": "Splash screen",
+       "tr": "Açılış görseli",
+       "raw": "splash"
+      },
+      "02": {
+       "en": "Animation",
+       "tr": "Animasyon",
+       "raw": "animation"
+      },
+      "03": {
+       "en": "Welcome screen",
+       "tr": "Hoş geldin ekranı",
+       "raw": "pwf_welcome"
+      }
+     },
+     "value_format": "enum",
+     "catalog_confidence": "orta"
+    },
+    {
+     "field": "STARTUP_EMBLEM",
+     "module": "0x63",
+     "group": "3001",
+     "label": {
+      "en": "Start-up emblem variant",
+      "tr": "Açılış amblemi varyantı"
+     },
+     "values": {
+      "00": {
+       "en": "Variant 0",
+       "tr": "Varyant 0",
+       "raw": "variant_00"
+      },
+      "01": {
+       "en": "Variant 1",
+       "tr": "Varyant 1",
+       "raw": "variant_01"
+      },
+      "02": {
+       "en": "Variant 2",
+       "tr": "Varyant 2",
+       "raw": "variant_02"
+      },
+      "03": {
+       "en": "Variant 3",
+       "tr": "Varyant 3",
+       "raw": "variant_03"
+      },
+      "04": {
+       "en": "Variant 4",
+       "tr": "Varyant 4",
+       "raw": "variant_04"
+      },
+      "05": {
+       "en": "Variant 5",
+       "tr": "Varyant 5",
+       "raw": "variant_05"
+      },
+      "06": {
+       "en": "Variant 6",
+       "tr": "Varyant 6",
+       "raw": "variant_06"
+      },
+      "07": {
+       "en": "Variant 7",
+       "tr": "Varyant 7",
+       "raw": "variant_07"
+      },
+      "08": {
+       "en": "Variant 8",
+       "tr": "Varyant 8",
+       "raw": "variant_08"
+      },
+      "09": {
+       "en": "Variant 9",
+       "tr": "Varyant 9",
+       "raw": "variant_09"
+      }
+     },
+     "value_format": "enum",
+     "catalog_confidence": "orta",
+     "help": {
+      "en": "Variant numbers map to logos (BMW, M, i, ALPINA…) but the mapping is not documented.",
+      "tr": "Varyant numaraları logolara (BMW, M, i, ALPINA…) karşılık gelir ama eşleme belgelenmemiş."
+     }
+    }
+   ],
+   "sources": [
+    "https://bimmercode.app/vehicles/f30/"
+   ]
+  },
+  {
+   "id": "ringtone_popup",
+   "title": {
+    "en": "Ringtone and volume pop-up",
+    "tr": "Zil sesi ve ses seviyesi penceresi"
+   },
+   "description": {
+    "en": "Phone ringtone style and the volume pop-up.",
+    "tr": "Telefon zil sesi ve ses seviyesi açılır penceresi."
+   },
+   "category": "media",
+   "status": "supported",
+   "settings": [
+    {
+     "field": "RINGTONE",
+     "module": "0x63",
+     "group": "3003",
+     "label": {
+      "en": "Ringtone",
+      "tr": "Zil sesi"
+     },
+     "values": {
+      "00": {
+       "en": "BMW ringtone",
+       "tr": "BMW zil sesi",
+       "raw": "bmw"
+      },
+      "01": {
+       "en": "MINI ringtone",
+       "tr": "MINI zil sesi",
+       "raw": "mini"
+      },
+      "02": {
+       "en": "BMW i ringtone",
+       "tr": "BMW i zil sesi",
+       "raw": "bmw_i"
+      },
+      "03": {
+       "en": "Rolls-Royce ringtone",
+       "tr": "Rolls-Royce zil sesi",
+       "raw": "rr"
+      }
+     },
+     "value_format": "enum",
+     "catalog_confidence": "orta"
+    },
+    {
+     "field": "VOLUME_POPUP_DISPLAY",
+     "module": "0x63",
+     "group": "3002",
+     "label": {
+      "en": "Show volume pop-up",
+      "tr": "Ses seviyesi penceresini göster"
+     },
+     "values": {
+      "00": {
+       "en": "Off",
+       "tr": "Kapalı",
+       "raw": "nicht_aktiv"
+      },
+      "01": {
+       "en": "On",
+       "tr": "Açık",
+       "raw": "aktiv"
+      }
+     },
+     "value_format": "bitfield",
+     "catalog_confidence": "orta"
+    }
+   ],
+   "sources": [
+    "https://bimmercode.app/vehicles/f30/"
+   ]
+  },
+  {
+   "id": "navi_fuel_stop",
+   "title": {
+    "en": "Navigation fuel stop proposal",
+    "tr": "Navigasyonda yakıt molası önerisi"
+   },
+   "description": {
+    "en": "Suggest a fuel station when the range gets low.",
+    "tr": "Menzil azalınca benzinlik öner."
+   },
+   "category": "media",
+   "status": "supported",
+   "settings": [
+    {
+     "field": "NAVI_FUELSTOP_PROPOSAL",
+     "module": "0x63",
+     "group": "3006",
+     "label": {
+      "en": "Fuel stop proposal",
+      "tr": "Yakıt molası önerisi"
+     },
+     "values": {
+      "00": {
+       "en": "Off",
+       "tr": "Kapalı",
+       "raw": "nicht_aktiv"
+      },
+      "01": {
+       "en": "On",
+       "tr": "Açık",
+       "raw": "aktiv"
+      }
+     },
+     "value_format": "bitfield",
+     "catalog_confidence": "orta"
+    }
+   ],
+   "sources": [
+    "https://docs.google.com/spreadsheets/d/16O4RKIMekWFCs5jPW3T_7li0yIEvgZfFI0u3l0RmSwU",
+    "https://www.mycarly.com/blog/car-coding/bmw-f30-coding-what-you-can-code/"
+   ]
+  },
+  {
+   "id": "comfort_blink_menu",
+   "title": {
+    "en": "Comfort turn signal: 5-flash option in iDrive",
+    "tr": "Konfor sinyali: iDrive'da 5 kez yanıp sönme seçeneği"
+   },
+   "description": {
+    "en": "Adds the 5-flash choice for one-touch turn signals to the iDrive menu.",
+    "tr": "Tek dokunuş sinyal için iDrive menüsüne 5 kez seçeneğini ekler."
+   },
+   "category": "lighting",
+   "status": "supported",
+   "settings": [
+    {
+     "field": "5_FACH_TIPPBLINKEN",
+     "module": "0x63",
+     "group": "3000",
+     "label": {
+      "en": "iDrive: 5 flashes option",
+      "tr": "iDrive: 5 kez yanıp sönme seçeneği"
+     },
+     "values": {
+      "00": {
+       "en": "Off",
+       "tr": "Kapalı",
+       "raw": "nicht_aktiv"
+      },
+      "01": {
+       "en": "On",
+       "tr": "Açık",
+       "raw": "aktiv"
+      }
+     },
+     "value_format": "bitfield",
+     "catalog_confidence": "orta"
+    }
+   ],
+   "confidence_note": {
+    "en": "The FEM flash-count parameters (BLINKZYKLEN_ANZAHL_TIPP / PIA_DEFAULT_TIPPBLINKER) are not in this car's catalog; whether the iDrive option alone changes the count is not verified.",
+    "tr": "FEM yanıp sönme sayısı parametreleri (BLINKZYKLEN_ANZAHL_TIPP / PIA_DEFAULT_TIPPBLINKER) bu aracın kataloğunda yok; yalnız iDrive seçeneğinin sayıyı değiştirip değiştirmediği doğrulanmadı."
+   },
+   "sources": [
+    "https://docs.google.com/spreadsheets/d/16O4RKIMekWFCs5jPW3T_7li0yIEvgZfFI0u3l0RmSwU",
+    "https://www.mycarly.com/blog/car-coding/bmw-f30-coding-what-you-can-code/"
+   ]
+  },
+  {
+   "id": "cluster_units",
+   "title": {
+    "en": "Instrument cluster units",
+    "tr": "Gösterge paneli birimleri"
+   },
+   "description": {
+    "en": "Consumption, pressure, power and torque units.",
+    "tr": "Tüketim, basınç, güç ve tork birimleri."
+   },
+   "category": "cluster",
+   "status": "supported",
+   "settings": [
+    {
+     "field": "VERBRAUCH",
+     "module": "0x60",
+     "group": "3008",
+     "label": {
+      "en": "Fuel consumption unit",
+      "tr": "Yakıt tüketimi birimi"
+     },
+     "values": {
+      "00": {
+       "en": "l/100 km",
+       "tr": "l/100 km",
+       "raw": "l_100km"
+      },
+      "01": {
+       "en": "mpg (UK)",
+       "tr": "mpg (İngiltere)",
+       "raw": "mpg_uk"
+      },
+      "02": {
+       "en": "mpg (US)",
+       "tr": "mpg (ABD)",
+       "raw": "mpg_us"
+      },
+      "03": {
+       "en": "km/l",
+       "tr": "km/l",
+       "raw": "km_l"
+      }
+     },
+     "value_format": "enum",
+     "catalog_confidence": "düşük"
+    },
+    {
+     "field": "DRUCK",
+     "module": "0x60",
+     "group": "3008",
+     "label": {
+      "en": "Tyre pressure unit",
+      "tr": "Lastik basıncı birimi"
+     },
+     "values": {
+      "00": {
+       "en": "bar",
+       "tr": "bar",
+       "raw": "bar"
+      },
+      "01": {
+       "en": "kPa",
+       "tr": "kPa",
+       "raw": "kPa"
+      },
+      "02": {
+       "en": "psi",
+       "tr": "psi",
+       "raw": "psi"
+      }
+     },
+     "value_format": "enum",
+     "catalog_confidence": "düşük"
+    },
+    {
+     "field": "LEISTUNG",
+     "module": "0x60",
+     "group": "3008",
+     "label": {
+      "en": "Power unit",
+      "tr": "Güç birimi"
+     },
+     "values": {
+      "01": {
+       "en": "kW",
+       "tr": "kW",
+       "raw": "kW"
+      },
+      "02": {
+       "en": "hp (PS)",
+       "tr": "beygir (PS)",
+       "raw": "PS"
+      }
+     },
+     "value_format": "enum",
+     "catalog_confidence": "düşük"
+    },
+    {
+     "field": "DREHMOMENT",
+     "module": "0x60",
+     "group": "3008",
+     "label": {
+      "en": "Torque unit",
+      "tr": "Tork birimi"
+     },
+     "values": {
+      "01": {
+       "en": "Nm",
+       "tr": "Nm",
+       "raw": "Nm"
+      },
+      "02": {
+       "en": "lb-ft",
+       "tr": "lb-ft",
+       "raw": "lb_ft"
+      },
+      "03": {
+       "en": "kgm",
+       "tr": "kgm",
+       "raw": "kgm"
+      }
+     },
+     "value_format": "enum",
+     "catalog_confidence": "düşük"
+    }
+   ],
+   "confidence_note": {
+    "en": "KOMBI (0x60) match is LOW confidence; most of these units can also be set in iDrive without coding.",
+    "tr": "KOMBI (0x60) eşleşmesi DÜŞÜK güvenlidir; bu birimlerin çoğu kodlama olmadan iDrive'dan da ayarlanabilir."
+   }
+  },
+  {
+   "id": "cluster_warnings",
+   "title": {
+    "en": "Cluster warnings: low fuel and brake lamp",
+    "tr": "Gösterge uyarıları: düşük yakıt ve fren lambası"
+   },
+   "description": {
+    "en": "Second low-fuel warning and the colour of the brake warning lamp.",
+    "tr": "İkinci düşük yakıt uyarısı ve fren uyarı lambasının rengi."
+   },
+   "category": "cluster",
+   "status": "supported",
+   "settings": [
+    {
+     "field": "CC_RW_WARNUNG_2",
+     "module": "0x60",
+     "group": "3000",
+     "label": {
+      "en": "Second low-fuel warning at",
+      "tr": "İkinci düşük yakıt uyarısı"
+     },
+     "values": {
+      "00": {
+       "en": "Off",
+       "tr": "Kapalı",
+       "raw": "inaktiv"
+      },
+      "50": {
+       "en": "At 50 miles range",
+       "tr": "50 mil menzilde",
+       "raw": "50_mls"
+      },
+      "5A": {
+       "en": "At 90 km range",
+       "tr": "90 km menzilde",
+       "raw": "90_km"
+      }
+     },
+     "value_format": "enum",
+     "catalog_confidence": "düşük"
+    },
+    {
+     "field": "TNK_RESERVE_WARNUNG_ENABLE",
+     "module": "0x60",
+     "group": "3005",
+     "label": {
+      "en": "Low-fuel reserve warning",
+      "tr": "Düşük yakıt rezerv uyarısı"
+     },
+     "values": {
+      "00": {
+       "en": "Off",
+       "tr": "Kapalı",
+       "raw": "nicht_aktiv"
+      },
+      "01": {
+       "en": "On",
+       "tr": "Açık",
+       "raw": "aktiv"
+      }
+     },
+     "value_format": "bitfield",
+     "catalog_confidence": "düşük"
+    },
+    {
+     "field": "CC_BREMSWARNL_NUR_ROT",
+     "module": "0x60",
+     "group": "3000",
+     "label": {
+      "en": "Brake warning lamp colour",
+      "tr": "Fren uyarı lambası rengi"
+     },
+     "values": {
+      "00": {
+       "en": "Yellow and red",
+       "tr": "Sarı ve kırmızı",
+       "raw": "gelb_rot"
+      },
+      "01": {
+       "en": "Red only",
+       "tr": "Yalnız kırmızı",
+       "raw": "nur_rot"
+      }
+     },
+     "value_format": "bitfield",
+     "catalog_confidence": "düşük"
+    }
+   ],
+   "confidence_note": {
+    "en": "KOMBI (0x60) match is LOW confidence.",
+    "tr": "KOMBI (0x60) eşleşmesi DÜŞÜK güvenlidir."
+   },
+   "sources": [
+    "https://bimmercode.app/vehicles/f30/"
+   ]
+  },
+  {
+   "id": "side_view_camera",
+   "title": {
+    "en": "Side view camera speed limit",
+    "tr": "Yan görüş kamerası hız sınırı"
+   },
+   "description": {
+    "en": "Speed up to which the side view camera can be used.",
+    "tr": "Yan görüş kamerasının kullanılabildiği en yüksek hız."
+   },
+   "category": "camera",
+   "status": "supported",
+   "settings": [
+    {
+     "field": "SV_Activate_Speed_Limit",
+     "module": "0x06",
+     "group": "3000",
+     "label": {
+      "en": "Can be switched on up to",
+      "tr": "Şu hıza kadar açılabilir"
+     },
+     "values": {
+      "0F": {
+       "en": "15 km/h (factory)",
+       "tr": "15 km/sa (fabrika)",
+       "raw": "initwert"
+      },
+      "FF": {
+       "en": "No speed limit",
+       "tr": "Hız sınırı yok",
+       "raw": null,
+       "unverified": true
+      }
+     },
+     "value_format": "enum",
+     "catalog_confidence": "yüksek"
+    },
+    {
+     "field": "SV_Deactivate_Speed",
+     "module": "0x06",
+     "group": "3000",
+     "label": {
+      "en": "Switches off above",
+      "tr": "Şu hızın üstünde kapanır"
+     },
+     "values": {
+      "0F": {
+       "en": "15 km/h (factory)",
+       "tr": "15 km/sa (fabrika)",
+       "raw": "initwert"
+      },
+      "FF": {
+       "en": "No speed limit",
+       "tr": "Hız sınırı yok",
+       "raw": null,
+       "unverified": true
+      }
+     },
+     "value_format": "enum",
+     "catalog_confidence": "yüksek"
+    }
+   ],
+   "confidence_note": {
+    "en": "Only the factory value is in the catalog; 'No speed limit' (FF) comes from coding guides.",
+    "tr": "Katalogda yalnızca fabrika değeri var; 'Hız sınırı yok' (FF) kodlama rehberlerinden gelir."
+   },
+   "sources": [
+    "https://docs.google.com/spreadsheets/d/1G_C7954Z4094jLdbR0QjqXQYY6w6-rToothcTUPb5Fs",
+    "https://bimmercode.app/vehicles/f30/"
+   ]
+  },
+  {
+   "id": "developer_menu",
+   "title": {
+    "en": "iDrive developer (engineering) menu",
+    "tr": "iDrive geliştirici menüsü"
+   },
+   "description": {
+    "en": "Shows software versions and test pages in iDrive.",
+    "tr": "iDrive'da yazılım sürümlerini ve test sayfalarını gösterir."
+   },
+   "category": "media",
+   "status": "supported",
+   "settings": [
+    {
+     "field": "ENTWICKLER_MENUE",
+     "module": "0x63",
+     "group": "3006",
+     "label": {
+      "en": "Developer menu",
+      "tr": "Geliştirici menüsü"
+     },
+     "values": {
+      "00": {
+       "en": "Off",
+       "tr": "Kapalı",
+       "raw": "nicht_aktiv"
+      },
+      "01": {
+       "en": "On",
+       "tr": "Açık",
+       "raw": "aktiv"
+      }
+     },
+     "value_format": "bitfield",
+     "catalog_confidence": "orta"
+    }
+   ],
+   "confidence_note": {
+    "en": "For experts. Changing settings inside that menu can break iDrive.",
+    "tr": "Uzmanlar içindir. O menüdeki ayarları değiştirmek iDrive'ı bozabilir."
+   },
+   "sources": [
+    "https://docs.google.com/spreadsheets/d/1G_C7954Z4094jLdbR0QjqXQYY6w6-rToothcTUPb5Fs"
+   ]
+  },
+  {
+   "id": "mirror_fold_lock",
+   "title": {
+    "en": "Fold mirrors when locking",
+    "tr": "Kilitleyince aynaları katla"
+   },
+   "description": {
+    "en": "Fold mirrors when locking",
+    "tr": "Kilitleyince aynaları katla"
+   },
+   "category": "mirrors",
+   "status": "not_found",
+   "settings": [],
+   "confidence_note": {
+    "en": "Researched parameter(s): FEM 3110 ASP_BEIKLAPPEN_BEI_KOMFORTSCHLIESSEN. Not present in this car's catalog. Only the iDrive item HU_NBT SETTINGS_AUTOMATIC_EXT_MIRROR_FOLDING exists; the FEM mirror group 3110 is not in this car's catalog.",
+    "tr": "Araştırılan parametre(ler): FEM 3110 ASP_BEIKLAPPEN_BEI_KOMFORTSCHLIESSEN. Bu aracın kataloğunda yok. Yalnızca iDrive öğesi HU_NBT SETTINGS_AUTOMATIC_EXT_MIRROR_FOLDING var; FEM ayna grubu 3110 bu aracın kataloğunda yok."
+   },
+   "sources": [
+    "https://docs.google.com/spreadsheets/d/16O4RKIMekWFCs5jPW3T_7li0yIEvgZfFI0u3l0RmSwU",
+    "https://bimmercode.app/vehicles/f30/"
+   ]
+  },
+  {
+   "id": "mirror_unfold_unlock",
+   "title": {
+    "en": "Unfold mirrors when unlocking",
+    "tr": "Kilit açılınca aynaları aç"
+   },
+   "description": {
+    "en": "Unfold mirrors when unlocking",
+    "tr": "Kilit açılınca aynaları aç"
+   },
+   "category": "mirrors",
+   "status": "not_found",
+   "settings": [],
+   "confidence_note": {
+    "en": "Researched parameter(s): FEM 3110 ASP_AUSKLAPPEN_NACH_KOMFORTSCHLIESSEN. Not present in this car's catalog.",
+    "tr": "Araştırılan parametre(ler): FEM 3110 ASP_AUSKLAPPEN_NACH_KOMFORTSCHLIESSEN. Bu aracın kataloğunda yok."
+   },
+   "sources": [
+    "https://docs.google.com/spreadsheets/d/16O4RKIMekWFCs5jPW3T_7li0yIEvgZfFI0u3l0RmSwU",
+    "https://bimmercode.app/vehicles/f30/"
+   ]
+  },
+  {
+   "id": "mirror_tilt_reverse",
+   "title": {
+    "en": "Passenger mirror tilts down in reverse",
+    "tr": "Geri viteste yolcu aynası aşağı insin"
+   },
+   "description": {
+    "en": "Passenger mirror tilts down in reverse",
+    "tr": "Geri viteste yolcu aynası aşağı insin"
+   },
+   "category": "mirrors",
+   "status": "not_found",
+   "settings": [],
+   "confidence_note": {
+    "en": "Researched parameter(s): FEM 3110 (mirror tilt). Not present in this car's catalog.",
+    "tr": "Araştırılan parametre(ler): FEM 3110 (mirror tilt). Bu aracın kataloğunda yok."
+   },
+   "sources": [
+    "https://docs.google.com/spreadsheets/d/16O4RKIMekWFCs5jPW3T_7li0yIEvgZfFI0u3l0RmSwU",
+    "https://bimmercode.app/vehicles/f30/"
+   ]
+  },
+  {
+   "id": "comfort_close_remote",
+   "title": {
+    "en": "Close windows/sunroof by holding lock on the key",
+    "tr": "Anahtarda kilide basılı tutunca camları/tavanı kapat"
+   },
+   "description": {
+    "en": "Close windows/sunroof by holding lock on the key",
+    "tr": "Anahtarda kilide basılı tutunca camları/tavanı kapat"
+   },
+   "category": "locking",
+   "status": "not_found",
+   "settings": [],
+   "confidence_note": {
+    "en": "Researched parameter(s): FEM 3053 KOMFORTSCHLIESSUNG_FB. Not present in this car's catalog.",
+    "tr": "Araştırılan parametre(ler): FEM 3053 KOMFORTSCHLIESSUNG_FB. Bu aracın kataloğunda yok."
+   },
+   "sources": [
+    "https://docs.google.com/spreadsheets/d/16O4RKIMekWFCs5jPW3T_7li0yIEvgZfFI0u3l0RmSwU",
+    "https://bimmercode.app/vehicles/f30/"
+   ]
+  },
+  {
+   "id": "comfort_close_ca",
+   "title": {
+    "en": "Close windows via Comfort Access door handle",
+    "tr": "Konfor Erişim kapı koluyla camları kapat"
+   },
+   "description": {
+    "en": "Close windows via Comfort Access door handle",
+    "tr": "Konfor Erişim kapı koluyla camları kapat"
+   },
+   "category": "locking",
+   "status": "not_found",
+   "settings": [],
+   "confidence_note": {
+    "en": "Researched parameter(s): FEM 3053 KOMFORTSCHLIESSUNG_PA. Not present in this car's catalog.",
+    "tr": "Araştırılan parametre(ler): FEM 3053 KOMFORTSCHLIESSUNG_PA. Bu aracın kataloğunda yok."
+   },
+   "sources": [
+    "https://docs.google.com/spreadsheets/d/16O4RKIMekWFCs5jPW3T_7li0yIEvgZfFI0u3l0RmSwU",
+    "https://bimmercode.app/vehicles/f30/"
+   ]
+  },
+  {
+   "id": "comfort_open_remote",
+   "title": {
+    "en": "Open windows by holding unlock on the key",
+    "tr": "Anahtarda açmaya basılı tutunca camları aç"
+   },
+   "description": {
+    "en": "Open windows by holding unlock on the key",
+    "tr": "Anahtarda açmaya basılı tutunca camları aç"
+   },
+   "category": "locking",
+   "status": "not_found",
+   "settings": [],
+   "confidence_note": {
+    "en": "Researched parameter(s): FEM 3053 KOMFORTOEFFNUNG_FB. Not present in this car's catalog. Only the iDrive item HU_NBT COMFORT_OPENING exists.",
+    "tr": "Araştırılan parametre(ler): FEM 3053 KOMFORTOEFFNUNG_FB. Bu aracın kataloğunda yok. Yalnızca iDrive öğesi HU_NBT COMFORT_OPENING var."
+   },
+   "sources": [
+    "https://docs.google.com/spreadsheets/d/16O4RKIMekWFCs5jPW3T_7li0yIEvgZfFI0u3l0RmSwU",
+    "https://bimmercode.app/vehicles/f30/"
+   ]
+  },
+  {
+   "id": "blink_count",
+   "title": {
+    "en": "One-touch turn signal flash count (3 → 5)",
+    "tr": "Tek dokunuş sinyal sayısı (3 → 5)"
+   },
+   "description": {
+    "en": "One-touch turn signal flash count (3 → 5)",
+    "tr": "Tek dokunuş sinyal sayısı (3 → 5)"
+   },
+   "category": "lighting",
+   "status": "not_found",
+   "settings": [],
+   "confidence_note": {
+    "en": "Researched parameter(s): FEM 3060 BLINKZYKLEN_ANZAHL_TIPP, FEM 3064 PIA_DEFAULT_TIPPBLINKER. Not present in this car's catalog. See 'Comfort turn signal: 5-flash option in iDrive'.",
+    "tr": "Araştırılan parametre(ler): FEM 3060 BLINKZYKLEN_ANZAHL_TIPP, FEM 3064 PIA_DEFAULT_TIPPBLINKER. Bu aracın kataloğunda yok. 'Konfor sinyali: iDrive'da 5 yanıp sönme seçeneği' kartına bakın."
+   },
+   "sources": [
+    "https://docs.google.com/spreadsheets/d/16O4RKIMekWFCs5jPW3T_7li0yIEvgZfFI0u3l0RmSwU",
+    "https://bimmercode.app/vehicles/f30/"
+   ]
+  },
+  {
+   "id": "auto_unlock_ignition_off",
+   "title": {
+    "en": "Unlock all doors when the ignition is switched off",
+    "tr": "Kontak kapanınca tüm kapıların kilidini aç"
+   },
+   "description": {
+    "en": "Unlock all doors when the ignition is switched off",
+    "tr": "Kontak kapanınca tüm kapıların kilidini aç"
+   },
+   "category": "locking",
+   "status": "not_found",
+   "settings": [],
+   "confidence_note": {
+    "en": "Researched parameter(s): FEM 3040 CLM_UNLOCK_KL15OFF_AFTER_PIA_AUTO_LOCK. Not present in this car's catalog.",
+    "tr": "Araştırılan parametre(ler): FEM 3040 CLM_UNLOCK_KL15OFF_AFTER_PIA_AUTO_LOCK. Bu aracın kataloğunda yok."
+   },
+   "sources": [
+    "https://docs.google.com/spreadsheets/d/16O4RKIMekWFCs5jPW3T_7li0yIEvgZfFI0u3l0RmSwU",
+    "https://bimmercode.app/vehicles/f30/"
+   ]
+  },
+  {
+   "id": "fogs_with_high_beam",
+   "title": {
+    "en": "Fog lights stay on with high beam",
+    "tr": "Uzun farla sis farları yanık kalsın"
+   },
+   "description": {
+    "en": "Fog lights stay on with high beam",
+    "tr": "Uzun farla sis farları yanık kalsın"
+   },
+   "category": "lighting",
+   "status": "not_found",
+   "settings": [],
+   "confidence_note": {
+    "en": "Researched parameter(s): FEM 3060 NSW_AUS_BEI_FL. Not present in this car's catalog.",
+    "tr": "Araştırılan parametre(ler): FEM 3060 NSW_AUS_BEI_FL. Bu aracın kataloğunda yok."
+   },
+   "sources": [
+    "https://docs.google.com/spreadsheets/d/16O4RKIMekWFCs5jPW3T_7li0yIEvgZfFI0u3l0RmSwU",
+    "https://bimmercode.app/vehicles/f30/"
+   ]
+  },
+  {
+   "id": "door_handle_lights_reverse",
+   "title": {
+    "en": "Door handle lights on in reverse",
+    "tr": "Geri viteste kapı kolu ışıkları"
+   },
+   "description": {
+    "en": "Door handle lights on in reverse",
+    "tr": "Geri viteste kapı kolu ışıkları"
+   },
+   "category": "lighting",
+   "status": "not_found",
+   "settings": [],
+   "confidence_note": {
+    "en": "Researched parameter(s): FEM 3070 OVT_BEI_RUECKFAHRLICHT. Not present in this car's catalog.",
+    "tr": "Araştırılan parametre(ler): FEM 3070 OVT_BEI_RUECKFAHRLICHT. Bu aracın kataloğunda yok."
+   },
+   "sources": [
+    "https://docs.google.com/spreadsheets/d/16O4RKIMekWFCs5jPW3T_7li0yIEvgZfFI0u3l0RmSwU",
+    "https://bimmercode.app/vehicles/f30/"
+   ]
+  },
+  {
+   "id": "ambient_brightness",
+   "title": {
+    "en": "Ambient light brightness / independent of cluster dimming",
+    "tr": "Ambiyans parlaklığı / gösterge kısmasından bağımsız"
+   },
+   "description": {
+    "en": "Ambient light brightness / independent of cluster dimming",
+    "tr": "Ambiyans parlaklığı / gösterge kısmasından bağımsız"
+   },
+   "category": "lighting",
+   "status": "not_found",
+   "settings": [],
+   "confidence_note": {
+    "en": "Researched parameter(s): FEM 3070 Ambiente_Helligkeit, Ambiente_Nachfuehrung. Not present in this car's catalog.",
+    "tr": "Araştırılan parametre(ler): FEM 3070 Ambiente_Helligkeit, Ambiente_Nachfuehrung. Bu aracın kataloğunda yok."
+   },
+   "sources": [
+    "https://docs.google.com/spreadsheets/d/16O4RKIMekWFCs5jPW3T_7li0yIEvgZfFI0u3l0RmSwU",
+    "https://bimmercode.app/vehicles/f30/"
+   ]
+  },
+  {
+   "id": "welcome_light_timing",
+   "title": {
+    "en": "Welcome light duration and brightness",
+    "tr": "Karşılama ışığı süresi ve parlaklığı"
+   },
+   "description": {
+    "en": "Welcome light duration and brightness",
+    "tr": "Karşılama ışığı süresi ve parlaklığı"
+   },
+   "category": "lighting",
+   "status": "not_found",
+   "settings": [],
+   "confidence_note": {
+    "en": "Researched parameter(s): FEM 3070 IB_Einschalt_begr_lok/ulok, WL_HELLIGKEIT. Not present in this car's catalog.",
+    "tr": "Araştırılan parametre(ler): FEM 3070 IB_Einschalt_begr_lok/ulok, WL_HELLIGKEIT. Bu aracın kataloğunda yok."
+   },
+   "sources": [
+    "https://docs.google.com/spreadsheets/d/16O4RKIMekWFCs5jPW3T_7li0yIEvgZfFI0u3l0RmSwU",
+    "https://bimmercode.app/vehicles/f30/"
+   ]
+  },
+  {
+   "id": "kombi_digital_speed",
+   "title": {
+    "en": "Digital speed in the on-board computer (cluster side)",
+    "tr": "Yol bilgisayarında dijital hız (gösterge tarafı)"
+   },
+   "description": {
+    "en": "Digital speed in the on-board computer (cluster side)",
+    "tr": "Yol bilgisayarında dijital hız (gösterge tarafı)"
+   },
+   "category": "cluster",
+   "status": "not_found",
+   "settings": [],
+   "confidence_note": {
+    "en": "Researched parameter(s): KOMBI 3000 BC_Digital_V. Not present in this car's catalog. See 'Digital speed display' for the head-unit side.",
+    "tr": "Araştırılan parametre(ler): KOMBI 3000 BC_Digital_V. Bu aracın kataloğunda yok. Ana ünite tarafı için 'Dijital hız göstergesi' kartına bakın."
+   },
+   "sources": [
+    "https://docs.google.com/spreadsheets/d/16O4RKIMekWFCs5jPW3T_7li0yIEvgZfFI0u3l0RmSwU",
+    "https://bimmercode.app/vehicles/f30/"
+   ]
+  },
+  {
+   "id": "needle_sweep",
+   "title": {
+    "en": "Gauge needle sweep at start",
+    "tr": "Çalıştırmada ibre taraması"
+   },
+   "description": {
+    "en": "Gauge needle sweep at start",
+    "tr": "Çalıştırmada ibre taraması"
+   },
+   "category": "cluster",
+   "status": "not_found",
+   "settings": [],
+   "confidence_note": {
+    "en": "Researched parameter(s): KOMBI (needle sweep). Not present in this car's catalog.",
+    "tr": "Araştırılan parametre(ler): KOMBI (needle sweep). Bu aracın kataloğunda yok."
+   },
+   "sources": [
+    "https://docs.google.com/spreadsheets/d/16O4RKIMekWFCs5jPW3T_7li0yIEvgZfFI0u3l0RmSwU",
+    "https://bimmercode.app/vehicles/f30/"
+   ]
+  },
+  {
+   "id": "seatbelt_chime",
+   "title": {
+    "en": "Seat belt reminder chime / duration",
+    "tr": "Emniyet kemeri uyarı sesi / süresi"
+   },
+   "description": {
+    "en": "Seat belt reminder chime / duration",
+    "tr": "Emniyet kemeri uyarı sesi / süresi"
+   },
+   "category": "safety",
+   "status": "not_found",
+   "settings": [],
+   "confidence_note": {
+    "en": "Researched parameter(s): ACSM 3000 SBR_*, 3001 Gwf_SBR_Warndauer. Not present in this car's catalog. This car's ACSM catalog only has crash parameter blobs, no seat-belt fields.",
+    "tr": "Araştırılan parametre(ler): ACSM 3000 SBR_*, 3001 Gwf_SBR_Warndauer. Bu aracın kataloğunda yok. Bu aracın ACSM kataloğunda yalnızca çarpışma parametre blokları var, emniyet kemeri alanı yok."
+   },
+   "sources": [
+    "https://docs.google.com/spreadsheets/d/16O4RKIMekWFCs5jPW3T_7li0yIEvgZfFI0u3l0RmSwU",
+    "https://bimmercode.app/vehicles/f30/"
+   ]
+  },
+  {
+   "id": "pdc_camera_speed",
+   "title": {
+    "en": "PDC / rear camera switch-off speed and distance",
+    "tr": "PDC / geri kamera kapanma hızı ve mesafesi"
+   },
+   "description": {
+    "en": "PDC / rear camera switch-off speed and distance",
+    "tr": "PDC / geri kamera kapanma hızı ve mesafesi"
+   },
+   "category": "camera",
+   "status": "not_found",
+   "settings": [],
+   "confidence_note": {
+    "en": "Researched parameter(s): REM/PMA 3201 CUT_OFF_SPEED, 3203 V_SCHWELLE_*. Not present in this car's catalog.",
+    "tr": "Araştırılan parametre(ler): REM/PMA 3201 CUT_OFF_SPEED, 3203 V_SCHWELLE_*. Bu aracın kataloğunda yok."
+   },
+   "sources": [
+    "https://docs.google.com/spreadsheets/d/16O4RKIMekWFCs5jPW3T_7li0yIEvgZfFI0u3l0RmSwU",
+    "https://bimmercode.app/vehicles/f30/"
+   ]
+  },
+  {
+   "id": "eco_pro_default",
+   "title": {
+    "en": "Always start in ECO PRO",
+    "tr": "Hep ECO PRO ile başla"
+   },
+   "description": {
+    "en": "Always start in ECO PRO",
+    "tr": "Hep ECO PRO ile başla"
+   },
+   "category": "driving",
+   "status": "not_found",
+   "settings": [],
+   "confidence_note": {
+    "en": "Researched parameter(s): ICM 3000 ICMKOD_B_INITECO. Not present in this car's catalog.",
+    "tr": "Araştırılan parametre(ler): ICM 3000 ICMKOD_B_INITECO. Bu aracın kataloğunda yok."
+   },
+   "sources": [
+    "https://docs.google.com/spreadsheets/d/16O4RKIMekWFCs5jPW3T_7li0yIEvgZfFI0u3l0RmSwU",
+    "https://bimmercode.app/vehicles/f30/"
+   ]
+  },
+  {
+   "id": "trunk_close_remote",
+   "title": {
+    "en": "Close the boot lid with the key",
+    "tr": "Anahtarla bagajı kapat"
+   },
+   "description": {
+    "en": "Close the boot lid with the key",
+    "tr": "Anahtarla bagajı kapat"
+   },
+   "category": "doors",
+   "status": "not_found",
+   "settings": [],
+   "confidence_note": {
+    "en": "Researched parameter(s): HKFM 3010 SCH_FBD, TASTER_FBD. Not present in this car's catalog. The boot-lid module (HKFM) was not read from this car.",
+    "tr": "Araştırılan parametre(ler): HKFM 3010 SCH_FBD, TASTER_FBD. Bu aracın kataloğunda yok. Bagaj kapağı modülü (HKFM) bu araçtan okunmadı."
+   },
+   "sources": [
+    "https://docs.google.com/spreadsheets/d/16O4RKIMekWFCs5jPW3T_7li0yIEvgZfFI0u3l0RmSwU",
+    "https://bimmercode.app/vehicles/f30/"
+   ]
+  },
+  {
+   "id": "kombi_logo_colour",
+   "title": {
+    "en": "Cluster start logo / background colour",
+    "tr": "Gösterge açılış logosu / arka plan rengi"
+   },
+   "description": {
+    "en": "Cluster start logo / background colour",
+    "tr": "Gösterge açılış logosu / arka plan rengi"
+   },
+   "category": "cluster",
+   "status": "not_found",
+   "settings": [],
+   "confidence_note": {
+    "en": "Researched parameter(s): KOMBI 3000 BMW_LOGO, 3001 HINTERGRUND_FARBE_*. Not present in this car's catalog.",
+    "tr": "Araştırılan parametre(ler): KOMBI 3000 BMW_LOGO, 3001 HINTERGRUND_FARBE_*. Bu aracın kataloğunda yok."
+   },
+   "sources": [
+    "https://docs.google.com/spreadsheets/d/16O4RKIMekWFCs5jPW3T_7li0yIEvgZfFI0u3l0RmSwU",
+    "https://bimmercode.app/vehicles/f30/"
+   ]
+  }
+ ]
+}

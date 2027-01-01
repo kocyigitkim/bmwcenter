@@ -1,0 +1,41 @@
+name: BMWWorkshop
+options:
+  deploymentTarget:
+    macOS: "14.0"
+packages:
+  WorkshopKit:
+    path: WorkshopKit
+targets:
+  BMWWorkshop:
+    type: application
+    platform: macOS
+    sources: [BMWWorkshop]
+    dependencies:
+      - package: WorkshopKit
+        product: WorkshopKit
+      - package: WorkshopKit
+        product: ECUSimCore
+    info:
+      path: BMWWorkshop/Info.plist
+      properties:
+        CFBundleDisplayName: BMW Workshop
+        NSBluetoothAlwaysUsageDescription: Used to connect to Bluetooth OBD adapters.
+        NSLocalNetworkUsageDescription: Used to connect to ENET cables and Wi-Fi OBD adapters.
+    entitlements:
+      path: BMWWorkshop/BMWWorkshop.entitlements
+      properties:
+        com.apple.security.device.bluetooth: true
+        com.apple.security.device.serial: true
+        com.apple.security.network.client: true
+        com.apple.security.network.server: true
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: local.bmwworkshop
+        SWIFT_VERSION: "6.0"
+        CODE_SIGN_IDENTITY: "-"
+        CODE_SIGN_STYLE: Manual
+schemes:
+  BMWWorkshop:
+    build:
+      targets:
+        BMWWorkshop: all

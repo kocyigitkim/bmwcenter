@@ -6,6 +6,7 @@ import { isEngineRunning, type VehicleSnapshot } from "../obd/vehicleSnapshot";
 import { warmupTargetC } from "../vehicle/vehicleProfile";
 import type { CareCue, CareContext } from "./careTypes";
 import type { CareFeature } from "./careFeature";
+import { activeVehicleId } from "../vehicle/useGarage";
 
 /** Distance a car must actually cover before "still not warm" means anything — a long
  * stationary idle warms slowly on any healthy engine, so time alone is not evidence. */
@@ -27,7 +28,7 @@ class ThermostatWatch implements CareFeature {
   private highwayCoolSince: number | undefined;
   private lastCoolant: number | undefined;
   private spikeWatchStart: number | undefined;
-  private plateauSamples: Array<{ t: number; c: number }> = [];
+  private spikeWatchBaseC: number | undefined;
   private movingMs = 0;
   private movingDistanceKm = 0;
   private slowWarmupAnnounced = false;
@@ -82,7 +83,7 @@ class ThermostatWatch implements CareFeature {
           severity: "protective",
         });
         db.insert(protectionEvents)
-          .values({ id: `pe_${now}_${Math.random().toString(36).slice(2, 6)}`, type: "thermostat", severity: "alarm", t: now, value: coolant, thresholdUsed: warmupTarget })
+          .values({ vehicleId: activeVehicleId() ?? null, id: `pe_${now}_${Math.random().toString(36).slice(2, 6)}`, type: "thermostat", severity: "alarm", t: now, value: coolant, thresholdUsed: warmupTarget })
           .catch(() => undefined);
       }
 
@@ -123,29 +124,28 @@ class ThermostatWatch implements CareFeature {
     if (this.warmupDone) {
       if (this.lastCoolant != null && coolant - this.lastCoolant > 2 && this.spikeWatchStart == null) {
         this.spikeWatchStart = now;
+        this.spikeWatchBaseC = this.lastCoolant;
       }
       if (this.spikeWatchStart != null) {
-        const first = this.plateauSamples[0]?.c;
-        if (first != null && now - this.spikeWatchStart <= 60_000 && coolant - first >= 12 && speed >= 5) {
+        const base = this.spikeWatchBaseC;
+        if (base != null && now - this.spikeWatchStart <= 60_000 && coolant - base >= 12 && speed >= 5) {
           cues.push({ id: "thermostat.closed", text: "Coolant temperature spiked suddenly — thermostat may be stuck closed.", severity: "protective" });
           db.insert(protectionEvents)
-            .values({ id: `pe_${now}_${Math.random().toString(36).slice(2, 6)}`, type: "thermostat", severity: "alarm", t: now, value: coolant, thresholdUsed: 12 })
+            .values({ vehicleId: activeVehicleId() ?? null, id: `pe_${now}_${Math.random().toString(36).slice(2, 6)}`, type: "thermostat", severity: "alarm", t: now, value: coolant, thresholdUsed: 12 })
             .catch(() => undefined);
           this.spikeWatchStart = undefined;
+          this.spikeWatchBaseC = undefined;
         } else if (now - this.spikeWatchStart > 60_000) {
           this.spikeWatchStart = undefined;
+          this.spikeWatchBaseC = undefined;
         }
       }
     }
 
-    this.plateauSamples.push({ t: now, c: coolant });
-    this.plateauSamples = this.plateauSamples.filter((s) => now - s.t <= 180_000);
-    if (speed > 50 && this.plateauSamples.length > 1) {
-      const vals = this.plateauSamples.map((s) => s.c);
-      if (Math.max(...vals) - Math.min(...vals) >= 7) {
-        cues.push({ id: "thermostat.plateau", text: "Coolant temperature is bouncing around at speed.", severity: "coach" });
-      }
-    }
+    // A single large drop at speed is normal on some performance engines when
+    // the thermostat/map opens under sustained load. Do not diagnose a fault
+    // from the range alone; the overheat watchdog separately detects repeated
+    // oscillation and actual overheating.
 
     this.lastCoolant = coolant;
     return cues;
@@ -160,7 +160,7 @@ class ThermostatWatch implements CareFeature {
     this.highwayCoolSince = undefined;
     this.lastCoolant = undefined;
     this.spikeWatchStart = undefined;
-    this.plateauSamples = [];
+    this.spikeWatchBaseC = undefined;
     this.movingMs = 0;
     this.movingDistanceKm = 0;
     this.slowWarmupAnnounced = false;

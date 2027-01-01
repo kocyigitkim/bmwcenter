@@ -1,0 +1,22 @@
+{
+  "format": 1,
+  "name": "ecusim sample",
+  "note": "Matches the simulator's coding blocks only. Not valid for a real car. ecu, did, mask and values are hex.",
+  "entries": [
+    { "id": "welcome-lights", "label": { "en": "Welcome lights", "tr": "Karşılama ışıkları" },
+      "ecu": "40", "cafd": "00000F35", "version": "7.1.0", "did": "3000", "offset": 0, "mask": "01",
+      "values": [ { "label": { "en": "Off", "tr": "Kapalı" }, "value": "00" }, { "label": { "en": "On", "tr": "Açık" }, "value": "01" } ] },
+    { "id": "follow-me-home", "label": { "en": "Follow-me-home time", "tr": "Eve kadar aydınlatma süresi" },
+      "ecu": "40", "cafd": "00000F35", "version": "7.1.0", "did": "3000", "offset": 2, "mask": "FF", "routine": "0F01",
+      "values": [ { "label": { "en": "20 s", "tr": "20 sn" }, "value": "14" }, { "label": { "en": "50 s", "tr": "50 sn" }, "value": "32" }, { "label": { "en": "90 s", "tr": "90 sn" }, "value": "5A" } ] },
+    { "id": "comfort-blink", "label": { "en": "Comfort blink count", "tr": "Konfor sinyal sayısı" },
+      "ecu": "40", "cafd": "00000F35", "version": "7.1.0", "did": "3001", "offset": 1, "mask": "07",
+      "values": [ { "label": { "en": "3", "tr": "3" }, "value": "03" }, { "label": { "en": "5", "tr": "5" }, "value": "05" } ] },
+    { "id": "digital-speed", "label": { "en": "Digital speed display", "tr": "Dijital hız göstergesi" },
+      "ecu": "60", "cafd": "00000C61", "version": "7.1.0", "did": "3000", "offset": 1, "mask": "02",
+      "values": [ { "label": { "en": "Off", "tr": "Kapalı" }, "value": "00" }, { "label": { "en": "On", "tr": "Açık" }, "value": "02" } ] },
+    { "id": "skip-disclaimer", "label": { "en": "Startup disclaimer", "tr": "Açılış uyarı ekranı" },
+      "ecu": "63", "cafd": "00000D77", "version": "7.1.0", "did": "3000", "offset": 0, "mask": "80",
+      "values": [ { "label": { "en": "Shown", "tr": "Gösterilir" }, "value": "00" }, { "label": { "en": "Skipped", "tr": "Atlanır" }, "value": "80" } ] }
+  ]
+}

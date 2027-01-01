@@ -11,6 +11,7 @@ import {
 } from "../vehicle/vehicleProfile";
 import type { CareCue, CareContext } from "./careTypes";
 import type { CareFeature } from "./careFeature";
+import { activeVehicleId } from "../vehicle/useGarage";
 
 /** Coolant overheat watchdog. Thresholds come from the resolved
  * `VehicleDiagnosticProfile`, so an 82 °C-thermostat diesel alarms far earlier than a
@@ -162,7 +163,7 @@ class OverheatWatchdog implements CareFeature {
 
   private log(severity: string, value: number, threshold: number) {
     db.insert(protectionEvents)
-      .values({ id: `pe_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, type: "overheat", severity, t: Date.now(), value, thresholdUsed: threshold })
+      .values({ vehicleId: activeVehicleId() ?? null, id: `pe_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, type: "overheat", severity, t: Date.now(), value, thresholdUsed: threshold })
       .catch(() => undefined);
   }
 }

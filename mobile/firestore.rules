@@ -1,0 +1,55 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isOwner(uid) {
+      return request.auth != null && request.auth.uid == uid;
+    }
+
+    match /users/{uid} {
+      allow read, write: if isOwner(uid);
+
+      match /settings/{docId} {
+        allow read, write: if isOwner(uid);
+      }
+
+      match /vehicles/{vehicleId} {
+        allow read, write: if isOwner(uid);
+      }
+
+      match /vehicles/{vehicleId}/{collection}/{docId} {
+        allow read, write: if isOwner(uid)
+          && collection in [
+            'trips', 'refuels', 'maintenanceItems', 'maintenanceLedger',
+            'dtcRecords', 'protectionEvents', 'thermalEvents', 'crankRecords',
+            'accelRecords', 'calibrationSamples', 'baselineMetrics'
+          ];
+      }
+
+      match /vehicles/{vehicleId}/trips/{tripId}/{collection}/{docId} {
+        allow read, write: if isOwner(uid)
+          && collection in ['samples', 'diagnosticEvents', 'drivingEvents'];
+      }
+
+      match /{collection}/{docId} {
+        allow read, write: if isOwner(uid)
+          && collection in [
+            'challengeProgress', 'badgeAwards', 'streakState', 'cloudSync'
+          ];
+      }
+
+      match /cloudBackups/{backupId} {
+        allow read, write: if isOwner(uid);
+
+        match /chunks/{chunkId} {
+          allow read, write: if isOwner(uid);
+        }
+      }
+    }
+
+    match /fuelPricePoints/{docId} {
+      allow read: if request.auth != null;
+      allow write: if false;
+    }
+  }
+}

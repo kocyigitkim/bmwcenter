@@ -1,3 +1,4 @@
+import { isSimulated } from "../session/scope";
 import { create } from "zustand";
 import * as Notifications from "expo-notifications";
 import i18n from "@/i18n";
@@ -8,12 +9,15 @@ import type { VehicleSnapshot, DTC } from "../obd/vehicleSnapshot";
 import type { ActiveAlert } from "./alertTypes";
 
 Notifications.setNotificationHandler({
-  handleNotification: async () => ({
-    shouldShowBanner: true,
-    shouldShowList: true,
-    shouldPlaySound: true,
-    shouldSetBadge: false,
-  }),
+  handleNotification: async () => {
+    const settings = useAppSettings.getState();
+    return {
+      shouldShowBanner: settings.enableAlerts,
+      shouldShowList: settings.enableAlerts,
+      shouldPlaySound: settings.enableAlerts && settings.spokenAlerts,
+      shouldSetBadge: false,
+    };
+  },
 });
 
 interface AlertEngineState {
@@ -46,13 +50,15 @@ async function ensureNotificationPermission(): Promise<void> {
 }
 
 function postLocalNotification(title: string, body: string) {
+  if (isSimulated()) return; // simulated readings are shown on screen only
   ensureNotificationPermission()
-    .then(() =>
-      Notifications.scheduleNotificationAsync({
+    .then(() => {
+      if (!useAppSettings.getState().enableAlerts) return;
+      return Notifications.scheduleNotificationAsync({
         content: { title, body, sound: "default" },
         trigger: null,
-      })
-    )
+      });
+    })
     .catch(() => undefined);
 }
 
@@ -110,7 +116,7 @@ export const useAlertEngine = create<AlertEngineState>((set, get) => ({
   evaluate: (snapshot, now = Date.now()) => {
     const settings = useAppSettings.getState();
     if (!settings.enableAlerts) {
-      set({ activeAlerts: [] });
+      set({ activeAlerts: [], stickyAlerts: [], newDTCFlag: false });
       return;
     }
 

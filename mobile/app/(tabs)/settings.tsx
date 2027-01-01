@@ -1,11 +1,12 @@
 import React, { useState } from "react";
-import { View, Text, ScrollView, StyleSheet, TextInput, Switch, Pressable, ActivityIndicator, Alert } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Screen, Section, ListRow, SwitchRow, ChipGroup as SegmentRow, Hint, Divided, InputRow, DangerButton, PrimaryButton, SecondaryButton, EmptyState } from "@/components/ui";
+import { useVehicleProfile } from "@/core/vehicle/useVehicleProfile";
+import * as CM from "@/core/dashboard/clusterMath";
+import { ActivityIndicator, Alert } from "react-native";
 import { useTranslation } from "react-i18next";
 import { useRouter } from "expo-router";
-import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useTheme } from "@/design/theme";
-import { DSSpace, DSRadius, brandPrimary } from "@/design/tokens";
+import { DSSpace } from "@/design/tokens";
 import {
   useAppSettings,
   type ConsumptionUnit,
@@ -23,17 +24,17 @@ import { Formatters } from "@/design/formatters";
 import { tripNotification } from "@/core/notifications/tripNotification";
 import { applyBackup, exportBackup, pickBackup, type RestoreOutcome } from "@/core/backup/backupService";
 import { describeBackup } from "@/core/backup/backupFormat";
+import { setSimulatedAdapter, legacySimulatedDataRemovable, removeLegacySimulatedData } from "@/core/session/simulation";
+import { disableAppAlertsImmediately, stopSpokenAlertOutput } from "@/core/alerts/alertControls";
 
 export default function SettingsScreen() {
   const { t, i18n } = useTranslation();
   const { colors } = useTheme();
-  const insets = useSafeAreaInsets();
   const router = useRouter();
   const settings = useAppSettings();
 
   return (
-    <ScrollView style={{ backgroundColor: colors.canvas }} contentContainerStyle={{ paddingTop: insets.top + DSSpace.s4, paddingBottom: DSSpace.s8 }}>
-      <Text style={[styles.title, { color: colors.contentPrimary }]}>{t("settings.title")}</Text>
+    <Screen tab title={t("settings.title")}>
 
       <Section title={t("settings.connection")}>
         <SwitchRow label={t("settings.autoConnect")} value={settings.autoConnectOnLaunch} onValueChange={(v) => settings.set("autoConnectOnLaunch", v)} />
@@ -46,24 +47,43 @@ export default function SettingsScreen() {
             if (v) tripNotification.requestPermissions().catch(() => undefined);
           }}
         />
-        <SwitchRow label={t("settings.useMockAdapter")} value={settings.useMockAdapter} onValueChange={(v) => settings.set("useMockAdapter", v)} />
-        <View style={styles.row}>
-          <Text style={{ color: colors.contentSecondary, flex: 1, fontSize: 12 }}>
-            {settings.lastAdapterId
-              ? t("settings.rememberedAdapter", { name: settings.lastAdapterName ?? settings.lastAdapterId })
-              : t("settings.noRememberedAdapter")}
-          </Text>
-          {settings.lastAdapterId != null && (
-            <Pressable
+        <SwitchRow label={t("settings.useMockAdapter")} value={settings.useMockAdapter} onValueChange={(v) => setSimulatedAdapter(v).catch(() => undefined)} />
+        <Hint>{t("settings.useMockAdapterHint")}</Hint>
+        {legacySimulatedDataRemovable() && (
+          <ListRow
+            icon="delete-sweep-outline"
+            title={t("settings.simCleanup.title")}
+            onPress={() =>
+              Alert.alert(t("settings.simCleanup.title"), t("settings.simCleanup.body"), [
+                { text: t("common.cancel"), style: "cancel" },
+                {
+                  text: t("settings.simCleanup.confirm"),
+                  style: "destructive",
+                  onPress: () => {
+                    removeLegacySimulatedData();
+                    Alert.alert(t("settings.simCleanup.done"));
+                    router.push("/garage");
+                  },
+                },
+              ])
+            }
+          />
+        )}
+        <ListRow
+          title={settings.lastAdapterId
+            ? t("settings.rememberedAdapter", { name: settings.lastAdapterName ?? settings.lastAdapterId })
+            : t("settings.noRememberedAdapter")}
+          trailing={settings.lastAdapterId != null ? (
+            <SecondaryButton
+              size="sm"
+              label={t("settings.forgetAdapter")}
               onPress={() => {
                 settings.set("lastAdapterId", null);
                 settings.set("lastAdapterName", null);
               }}
-            >
-              <Text style={{ color: brandPrimary, fontWeight: "600", fontSize: 12 }}>{t("settings.forgetAdapter")}</Text>
-            </Pressable>
-          )}
-        </View>
+            />
+          ) : undefined}
+        />
       </Section>
 
       <Section title={t("settings.units")}>
@@ -120,35 +140,18 @@ export default function SettingsScreen() {
       </Section>
 
       <Section title="">
-        <Pressable onPress={() => router.push("/calibration")} style={styles.navRow}>
-          <MaterialCommunityIcons name="tune-variant" size={20} color={brandPrimary} />
-          <Text style={{ color: colors.contentPrimary, marginLeft: DSSpace.s3, flex: 1 }}>{t("settings.calibration")}</Text>
-          <MaterialCommunityIcons name="chevron-right" size={18} color={colors.contentTertiary} />
-        </Pressable>
-        <Pressable onPress={() => router.push("/garage")} style={styles.navRow}>
-          <MaterialCommunityIcons name="garage" size={20} color={brandPrimary} />
-          <Text style={{ color: colors.contentPrimary, marginLeft: DSSpace.s3, flex: 1 }}>{t("garage.title")}</Text>
-          <MaterialCommunityIcons name="chevron-right" size={18} color={colors.contentTertiary} />
-        </Pressable>
-        <Pressable onPress={() => router.push("/vehicle-profile")} style={styles.navRow}>
-          <MaterialCommunityIcons name="car-cog" size={20} color={brandPrimary} />
-          <Text style={{ color: colors.contentPrimary, marginLeft: DSSpace.s3, flex: 1 }}>{t("settings.vehicleProfile")}</Text>
-          <MaterialCommunityIcons name="chevron-right" size={18} color={colors.contentTertiary} />
-        </Pressable>
-        <Pressable onPress={() => router.push("/dtc-catalog")} style={styles.navRow}>
-          <MaterialCommunityIcons name="book-search" size={20} color={brandPrimary} />
-          <Text style={{ color: colors.contentPrimary, marginLeft: DSSpace.s3, flex: 1 }}>{t("settings.dtcCatalog")}</Text>
-          <MaterialCommunityIcons name="chevron-right" size={18} color={colors.contentTertiary} />
-        </Pressable>
-        <Pressable onPress={() => router.push("/capability-scan")} style={styles.navRow}>
-          <MaterialCommunityIcons name="clipboard-check-outline" size={20} color={brandPrimary} />
-          <Text style={{ color: colors.contentPrimary, marginLeft: DSSpace.s3, flex: 1 }}>{t("settings.capabilities")}</Text>
-          <MaterialCommunityIcons name="chevron-right" size={18} color={colors.contentTertiary} />
-        </Pressable>
+        <ListRow icon="tune-variant" title={t("settings.calibration")} onPress={() => router.push("/calibration")} />
+        <ListRow icon="garage" title={t("garage.title")} onPress={() => router.push("/garage")} />
+        <ListRow icon="car-cog" title={t("settings.vehicleProfile")} onPress={() => router.push("/vehicle-profile")} />
+        <ListRow icon="book-search" title={t("settings.dtcCatalog")} onPress={() => router.push("/dtc-catalog")} />
+        <ListRow icon="code-braces" title={t("settings.mode22Raw")} onPress={() => router.push("/mode22-raw")} />
+        <ListRow icon="clipboard-check-outline" title={t("settings.capabilities")} onPress={() => router.push("/capability-scan")} />
       </Section>
 
+      <GaugeSettingsSection />
+
       <Section title={t("settings.aboutVehicle")}>
-        <TextRow
+        <InputRow
           label={t("settings.tankCapacity")}
           value={String(settings.tankCapacityL)}
           onChangeText={(v) => {
@@ -157,9 +160,9 @@ export default function SettingsScreen() {
           }}
           keyboardType="decimal-pad"
         />
-        <ReadOnlyRow label={t("settings.pricePerLiterManual")} value={Formatters.currency(settings.pricePerLiter, settings.currencyCode)} />
-        <Text style={[styles.hint, { color: colors.contentTertiary }]}>{t("settings.pricePerLiterHint")}</Text>
-        <TextRow label={t("settings.currency")} value={settings.currencyCode} onChangeText={(v) => settings.set("currencyCode", v.toUpperCase())} />
+        <ListRow title={t("settings.pricePerLiterManual")} value={Formatters.currency(settings.pricePerLiter, settings.currencyCode)} />
+        <Hint>{t("settings.pricePerLiterHint")}</Hint>
+        <InputRow label={t("settings.currency")} value={settings.currencyCode} onChangeText={(v) => settings.set("currencyCode", v.toUpperCase())} />
         <SegmentRow<FuelType>
           label={t("settings.fuelType")}
           value={settings.fuelType}
@@ -178,8 +181,28 @@ export default function SettingsScreen() {
 
       <Section title={t("settings.vehicle")}>
         <SwitchRow label={t("settings.autoRecordTrips")} value={settings.autoRecordTrips} onValueChange={(v) => settings.set("autoRecordTrips", v)} />
-        <SwitchRow label={t("settings.enableAlerts")} value={settings.enableAlerts} onValueChange={(v) => settings.set("enableAlerts", v)} />
-        <SwitchRow label={t("settings.spokenAlerts")} value={settings.spokenAlerts} onValueChange={(v) => settings.set("spokenAlerts", v)} />
+        <SwitchRow
+          label={t("settings.enableAlerts")}
+          value={settings.enableAlerts}
+          onValueChange={(v) => {
+            settings.set("enableAlerts", v);
+            if (!v) disableAppAlertsImmediately();
+          }}
+        />
+        <SwitchRow
+          label={t("settings.spokenAlerts")}
+          value={settings.spokenAlerts}
+          onValueChange={(v) => {
+            settings.set("spokenAlerts", v);
+            if (!v) stopSpokenAlertOutput();
+          }}
+        />
+      </Section>
+
+      <Section title={t("driveMode.title")}>
+        <ListRow icon="steering" title={t("driveMode.open")} onPress={() => router.push("/drive-mode")} />
+        <SwitchRow label={t("driveMode.autoOpen")} value={settings.driveModeAutoOpen} onValueChange={(v) => settings.set("driveModeAutoOpen", v)} />
+        <Hint>{t("driveMode.autoOpenHint")}</Hint>
       </Section>
 
       <Section title={t("settings.care.protection")}>
@@ -241,40 +264,30 @@ export default function SettingsScreen() {
       </Section>
 
       <Section title={t("widget.title")}>
-        <Pressable onPress={() => router.push("/widgets")} style={styles.navRow}>
-          <MaterialCommunityIcons name="widgets-outline" size={20} color={brandPrimary} />
-          <View style={{ flex: 1, marginLeft: DSSpace.s3 }}>
-            <Text style={{ color: colors.contentPrimary }}>{t("widget.title")}</Text>
-            <Text style={{ color: colors.contentTertiary, fontSize: 11 }}>{t("widget.settingsHint")}</Text>
-          </View>
-          <MaterialCommunityIcons name="chevron-right" size={18} color={colors.contentTertiary} />
-        </Pressable>
+        <ListRow icon="widgets-outline" title={t("widget.title")} subtitle={t("widget.settingsHint")} onPress={() => router.push("/widgets")} />
       </Section>
 
       <Section title={t("backup.section")}>
         <BackupRows />
       </Section>
 
-      <Section title="">
-        <Pressable
+      <Section title={t("cloud.title")}>
+        <ListRow icon="cloud-sync-outline" title={t("cloud.open")} subtitle={t("cloud.intro")} onPress={() => router.push("/cloud-sync")} />
+      </Section>
+
+      <Section>
+        <ListRow
+          icon="file-delimited-outline"
+          title={t("settings.exportAllCSV")}
           onPress={async () => {
             const all = await tripRepository.trips({ start: 0, end: Date.now() });
             const uri = await exportTripsCSV(all);
             if (uri && (await Sharing.isAvailableAsync())) await Sharing.shareAsync(uri);
           }}
-          style={styles.navRow}
-        >
-          <MaterialCommunityIcons name="file-delimited-outline" size={20} color={brandPrimary} />
-          <Text style={{ color: colors.contentPrimary, marginLeft: DSSpace.s3, flex: 1 }}>{t("settings.exportAllCSV")}</Text>
-        </Pressable>
-        <Pressable
-          onPress={() => tripRepository.deleteAll()}
-          style={[styles.dangerRow, { backgroundColor: colors.surface1 }]}
-        >
-          <Text style={{ color: colors.semCritical, fontWeight: "600" }}>{t("settings.resetData")}</Text>
-        </Pressable>
+        />
       </Section>
-    </ScrollView>
+      <DangerButton label={t("settings.resetData")} onPress={() => tripRepository.deleteAll()} />
+    </Screen>
   );
 }
 
@@ -358,24 +371,22 @@ function BackupRows() {
   };
 
   return (
-    <>
-      <Pressable onPress={runExport} disabled={busy != null} style={styles.navRow}>
-        <MaterialCommunityIcons name="content-save-outline" size={20} color={brandPrimary} />
-        <View style={{ flex: 1, marginLeft: DSSpace.s3 }}>
-          <Text style={{ color: colors.contentPrimary }}>{t("backup.export")}</Text>
-          <Text style={{ color: colors.contentTertiary, fontSize: 11 }}>{t("backup.exportHint")}</Text>
-        </View>
-        {busy === "export" && <ActivityIndicator size="small" />}
-      </Pressable>
-      <Pressable onPress={runRestore} disabled={busy != null} style={styles.navRow}>
-        <MaterialCommunityIcons name="backup-restore" size={20} color={brandPrimary} />
-        <View style={{ flex: 1, marginLeft: DSSpace.s3 }}>
-          <Text style={{ color: colors.contentPrimary }}>{t("backup.restore")}</Text>
-          <Text style={{ color: colors.contentTertiary, fontSize: 11 }}>{t("backup.restoreHint")}</Text>
-        </View>
-        {busy === "restore" && <ActivityIndicator size="small" />}
-      </Pressable>
-    </>
+    <Divided>
+      <ListRow
+        icon="content-save-outline"
+        title={t("backup.export")}
+        subtitle={t("backup.exportHint")}
+        onPress={runExport}
+        trailing={busy === "export" ? <ActivityIndicator size="small" color={colors.accent} /> : undefined}
+      />
+      <ListRow
+        icon="backup-restore"
+        title={t("backup.restore")}
+        subtitle={t("backup.restoreHint")}
+        onPress={runRestore}
+        trailing={busy === "restore" ? <ActivityIndicator size="small" color={colors.accent} /> : undefined}
+      />
+    </Divided>
   );
 }
 
@@ -401,129 +412,71 @@ function LiveFuelPricesSection() {
   ];
 
   return (
-    <View>
+    <Divided>
       {rows.map((row) => (
-        <View key={row.type} style={styles.row}>
-          <Text style={{ color: colors.contentPrimary, flex: 1 }}>{t(`fuelType.${row.type}`)}</Text>
-          <Text style={{ color: colors.contentSecondary }}>
-            {row.value != null ? Formatters.currency(row.value, prices.currencyCode ?? "TRY") : t("settings.fuelPrices.none")}
-          </Text>
-        </View>
+        <ListRow
+          key={row.type}
+          title={t(`fuelType.${row.type}`)}
+          value={row.value != null ? Formatters.currency(row.value, prices.currencyCode ?? "TRY") : t("settings.fuelPrices.none")}
+        />
       ))}
-      <View style={[styles.row, { justifyContent: "space-between" }]}>
-        <Text style={{ color: colors.contentTertiary, fontSize: 12, flex: 1 }}>
-          {prices.lastFetchedAt
-            ? t("settings.fuelPrices.updated", { time: new Date(prices.lastFetchedAt).toLocaleString() })
-            : t("settings.fuelPrices.neverUpdated")}
-        </Text>
-        <Pressable onPress={refresh} disabled={refreshing} hitSlop={8}>
-          {refreshing ? <ActivityIndicator size="small" /> : <MaterialCommunityIcons name="refresh" size={18} color={brandPrimary} />}
-        </Pressable>
-      </View>
-      <Text style={{ color: colors.contentTertiary, fontSize: 10, paddingHorizontal: DSSpace.s3, paddingBottom: DSSpace.s2 }}>
-        {t("settings.fuelPrices.attribution")}
-      </Text>
-    </View>
-  );
-}
-
-function ReadOnlyRow({ label, value }: { label: string; value: string }) {
-  const { colors } = useTheme();
-  return (
-    <View style={styles.row}>
-      <Text style={{ color: colors.contentPrimary, flex: 1 }}>{label}</Text>
-      <Text style={{ color: colors.contentSecondary, fontWeight: "600" }}>{value}</Text>
-    </View>
-  );
-}
-
-function Section({ title, children }: { title: string; children: React.ReactNode }) {
-  const { colors } = useTheme();
-  return (
-    <View style={{ marginBottom: DSSpace.s5 }}>
-      {title ? <Text style={[styles.sectionTitle, { color: colors.contentSecondary }]}>{title}</Text> : null}
-      <View style={[styles.sectionCard, { backgroundColor: colors.surface1 }]}>{children}</View>
-    </View>
-  );
-}
-
-function SwitchRow({ label, value, onValueChange }: { label: string; value: boolean; onValueChange: (v: boolean) => void }) {
-  const { colors } = useTheme();
-  return (
-    <View style={styles.row}>
-      <Text style={{ color: colors.contentPrimary, flex: 1 }}>{label}</Text>
-      <Switch value={value} onValueChange={onValueChange} />
-    </View>
-  );
-}
-
-function TextRow({
-  label,
-  value,
-  onChangeText,
-  keyboardType,
-}: {
-  label: string;
-  value: string;
-  onChangeText: (v: string) => void;
-  keyboardType?: "default" | "decimal-pad";
-}) {
-  const { colors } = useTheme();
-  return (
-    <View style={styles.row}>
-      <Text style={{ color: colors.contentPrimary, flex: 1 }}>{label}</Text>
-      <TextInput
-        value={value}
-        onChangeText={onChangeText}
-        keyboardType={keyboardType}
-        style={{ color: colors.contentPrimary, textAlign: "right", minWidth: 80 }}
+      <ListRow
+        title={prices.lastFetchedAt
+          ? t("settings.fuelPrices.updated", { time: new Date(prices.lastFetchedAt).toLocaleString() })
+          : t("settings.fuelPrices.neverUpdated")}
+        onPress={refresh}
+        icon="refresh"
+        trailing={refreshing ? <ActivityIndicator size="small" color={colors.accent} /> : undefined}
       />
-    </View>
+      <Hint>{t("settings.fuelPrices.attribution")}</Hint>
+    </Divided>
   );
 }
 
-function SegmentRow<T extends string>({
-  label,
-  value,
-  options,
-  onChange,
-}: {
-  label: string;
-  value: T;
-  options: Array<{ value: T; label: string }>;
-  onChange: (v: T) => void;
-}) {
-  const { colors } = useTheme();
+/** Per-vehicle dial limits. 0 means "use the vehicle profile default". */
+function GaugeSettingsSection() {
+  const { t } = useTranslation();
+  const settings = useAppSettings();
+  const profile = useVehicleProfile();
+  const imperial = settings.unitSystem === "imperial";
+  const dial = CM.dialOverrides(settings);
+  const rpmMax = CM.rpmScale(profile.redlineRpm, dial).max;
+  const none = { value: 0, label: t("settings.gauges.default") };
+  const rpmText = (n: number) => String(n);
+  const redlineChoices = CM.redlineOptions(rpmMax);
+  const custom = dial.speedMaxKmh != null || dial.rpmMax != null || dial.redlineRpm != null;
   return (
-    <View style={[styles.row, { flexDirection: "column", alignItems: "stretch" }]}>
-      <Text style={{ color: colors.contentPrimary, marginBottom: 6 }}>{label}</Text>
-      <View style={{ flexDirection: "row", gap: 6 }}>
-        {options.map((opt) => (
-          <Pressable
-            key={opt.value}
-            onPress={() => onChange(opt.value)}
-            style={[
-              styles.segmentChip,
-              { backgroundColor: opt.value === value ? brandPrimary : colors.surface2 },
-            ]}
-          >
-            <Text style={{ color: opt.value === value ? "#fff" : colors.contentPrimary, fontSize: 12, fontWeight: "600" }}>
-              {opt.label}
-            </Text>
-          </Pressable>
-        ))}
-      </View>
-    </View>
+    <Section title={t("settings.gauges")}>
+      <SegmentRow<number>
+        label={`${t("settings.gauges.speedMax")} (${imperial ? "mph" : "km/h"})`}
+        value={dial.speedMaxKmh ?? 0}
+        options={[none, ...CM.SPEED_MAX_OPTIONS_KMH.map((k) => ({ value: k, label: String(CM.speedMaxDisplay(k, settings.unitSystem)) }))]}
+        onChange={(v) => settings.set("dialSpeedMaxKmh", v)}
+      />
+      <SegmentRow<number>
+        label={`${t("settings.gauges.rpmMax")} (${t("unit.rpm")})`}
+        value={dial.rpmMax ?? 0}
+        options={[none, ...CM.RPM_MAX_OPTIONS.map((r) => ({ value: r, label: rpmText(r) }))]}
+        onChange={(v) => settings.set("dialRpmMax", v)}
+      />
+      <SegmentRow<number>
+        label={`${t("settings.gauges.redline")} (${t("unit.rpm")})`}
+        value={dial.redlineRpm ?? 0}
+        options={[none, ...redlineChoices.map((r) => ({ value: r, label: rpmText(r) }))]}
+        onChange={(v) => settings.set("dialRedlineRpm", v)}
+      />
+      <Hint>{t("settings.gauges.hint")}</Hint>
+      {custom && (
+        <ListRow
+          icon="restore"
+          title={t("settings.gauges.reset")}
+          onPress={() => {
+            settings.set("dialSpeedMaxKmh", 0);
+            settings.set("dialRpmMax", 0);
+            settings.set("dialRedlineRpm", 0);
+          }}
+        />
+      )}
+    </Section>
   );
 }
-
-const styles = StyleSheet.create({
-  title: { fontSize: 28, fontWeight: "700", paddingHorizontal: DSSpace.screenEdge, marginBottom: DSSpace.s4 },
-  sectionTitle: { fontSize: 12, fontWeight: "600", textTransform: "uppercase", paddingHorizontal: DSSpace.screenEdge + DSSpace.s1, marginBottom: DSSpace.s2 },
-  sectionCard: { marginHorizontal: DSSpace.screenEdge, borderRadius: DSRadius.card, padding: DSSpace.s2 },
-  hint: { fontSize: 11, paddingHorizontal: DSSpace.s3, paddingBottom: DSSpace.s2 },
-  row: { flexDirection: "row", alignItems: "center", paddingHorizontal: DSSpace.s3, paddingVertical: DSSpace.s3 },
-  segmentChip: { paddingHorizontal: 10, paddingVertical: 6, borderRadius: 999 },
-  dangerRow: { marginHorizontal: DSSpace.screenEdge, padding: DSSpace.cardPadding, borderRadius: DSRadius.card, alignItems: "center" },
-  navRow: { flexDirection: "row", alignItems: "center", paddingHorizontal: DSSpace.s3, paddingVertical: DSSpace.s3 },
-});

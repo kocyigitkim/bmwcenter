@@ -1,8 +1,9 @@
 import React, { useEffect, useState } from "react";
-import { View, Text, Modal, TextInput, Pressable, StyleSheet, Switch } from "react-native";
+import { View, Text, TextInput, StyleSheet } from "react-native";
+import { SheetModal, AccentSwitch, PrimaryButton, SecondaryButton } from "@/components/ui";
 import { useTranslation } from "react-i18next";
 import { useTheme } from "@/design/theme";
-import { DSSpace, DSRadius, brandPrimary } from "@/design/tokens";
+import { DSSpace, ITALIC_NUM } from "@/design/tokens";
 import { useEffectivePricePerLiter } from "@/core/fuel/effectivePrice";
 import type { RefuelEntry } from "@/core/storage/models";
 
@@ -53,10 +54,9 @@ export function AddRefuelSheet({ visible, onClose, onSubmit }: Props) {
   };
 
   return (
-    <Modal visible={visible} animationType="slide" transparent onRequestClose={onClose}>
-      <View style={styles.backdrop}>
-        <View style={[styles.sheet, { backgroundColor: colors.surface1 }]}>
-          <Text style={[styles.title, { color: colors.contentPrimary }]}>{t("fuel.addRefuel")}</Text>
+    <SheetModal visible={visible} onClose={onClose}>
+      <View>
+          <Text style={[styles.title, ITALIC_NUM, { color: colors.contentPrimary }]}>{t("fuel.addRefuel")}</Text>
 
           <Field label={t("unit.liter")}>
             <TextInput
@@ -65,7 +65,8 @@ export function AddRefuelSheet({ visible, onClose, onSubmit }: Props) {
               keyboardType="decimal-pad"
               placeholder="0.00"
               placeholderTextColor={colors.contentTertiary}
-              style={[styles.input, { color: colors.contentPrimary, borderColor: colors.hairline }]}
+              selectionColor={colors.accent}
+              style={[styles.input, { color: colors.contentPrimary, borderColor: colors.glassEdge, backgroundColor: colors.surface2 }]}
             />
           </Field>
 
@@ -75,7 +76,8 @@ export function AddRefuelSheet({ visible, onClose, onSubmit }: Props) {
               onChangeText={setPricePerLiter}
               keyboardType="decimal-pad"
               placeholderTextColor={colors.contentTertiary}
-              style={[styles.input, { color: colors.contentPrimary, borderColor: colors.hairline }]}
+              selectionColor={colors.accent}
+              style={[styles.input, { color: colors.contentPrimary, borderColor: colors.glassEdge, backgroundColor: colors.surface2 }]}
             />
           </Field>
 
@@ -84,7 +86,8 @@ export function AddRefuelSheet({ visible, onClose, onSubmit }: Props) {
               value={stationName}
               onChangeText={setStationName}
               placeholderTextColor={colors.contentTertiary}
-              style={[styles.input, { color: colors.contentPrimary, borderColor: colors.hairline }]}
+              selectionColor={colors.accent}
+              style={[styles.input, { color: colors.contentPrimary, borderColor: colors.glassEdge, backgroundColor: colors.surface2 }]}
             />
           </Field>
 
@@ -94,7 +97,8 @@ export function AddRefuelSheet({ visible, onClose, onSubmit }: Props) {
               onChangeText={setOdometerKm}
               keyboardType="decimal-pad"
               placeholderTextColor={colors.contentTertiary}
-              style={[styles.input, { color: colors.contentPrimary, borderColor: colors.hairline }]}
+              selectionColor={colors.accent}
+              style={[styles.input, { color: colors.contentPrimary, borderColor: colors.glassEdge, backgroundColor: colors.surface2 }]}
             />
           </Field>
 
@@ -103,30 +107,22 @@ export function AddRefuelSheet({ visible, onClose, onSubmit }: Props) {
               value={note}
               onChangeText={setNote}
               placeholderTextColor={colors.contentTertiary}
-              style={[styles.input, { color: colors.contentPrimary, borderColor: colors.hairline }]}
+              selectionColor={colors.accent}
+              style={[styles.input, { color: colors.contentPrimary, borderColor: colors.glassEdge, backgroundColor: colors.surface2 }]}
             />
           </Field>
 
           <View style={styles.switchRow}>
             <Text style={{ color: colors.contentPrimary }}>{t("fuel.fullTank")}</Text>
-            <Switch value={isFullTank} onValueChange={setIsFullTank} />
+            <AccentSwitch value={isFullTank} onValueChange={setIsFullTank} />
           </View>
 
           <View style={styles.buttonRow}>
-            <Pressable onPress={onClose} style={[styles.button, { backgroundColor: colors.surface2 }]}>
-              <Text style={{ color: colors.contentPrimary, fontWeight: "600" }}>{t("common.cancel")}</Text>
-            </Pressable>
-            <Pressable
-              onPress={submit}
-              disabled={!valid}
-              style={[styles.button, { backgroundColor: brandPrimary, opacity: valid ? 1 : 0.5 }]}
-            >
-              <Text style={{ color: "#fff", fontWeight: "600" }}>{t("fuel.addRefuel")}</Text>
-            </Pressable>
+            <SecondaryButton label={t("common.cancel")} onPress={onClose} style={{ flex: 1 }} />
+            <PrimaryButton label={t("fuel.addRefuel")} onPress={submit} disabled={!valid} style={{ flex: 1 }} />
           </View>
-        </View>
       </View>
-    </Modal>
+    </SheetModal>
   );
 }
 
@@ -141,11 +137,8 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 }
 
 const styles = StyleSheet.create({
-  backdrop: { flex: 1, backgroundColor: "rgba(0,0,0,0.4)", justifyContent: "flex-end" },
-  sheet: { padding: DSSpace.cardPadding, borderTopLeftRadius: DSRadius.card, borderTopRightRadius: DSRadius.card, paddingBottom: 32 },
-  title: { fontSize: 20, fontWeight: "700", marginBottom: DSSpace.s4 },
-  input: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 12, padding: 12, fontSize: 16 },
+  title: { fontSize: 22, marginBottom: DSSpace.s4 },
+  input: { borderWidth: 1, borderRadius: 14, padding: 12, fontSize: 16 },
   switchRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: DSSpace.s4 },
   buttonRow: { flexDirection: "row", gap: DSSpace.s3 },
-  button: { flex: 1, padding: 14, borderRadius: 12, alignItems: "center" },
 });

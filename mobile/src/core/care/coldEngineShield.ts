@@ -4,6 +4,7 @@ import { boostKpa, type VehicleSnapshot } from "../obd/vehicleSnapshot";
 import { estimateOilTempC } from "./oilTempEstimator";
 import type { CareCue, CareContext } from "./careTypes";
 import type { CareFeature } from "./careFeature";
+import { activeVehicleId } from "../vehicle/useGarage";
 
 const REDLINE_RPM = 6500;
 
@@ -117,7 +118,7 @@ class ColdEngineShield implements CareFeature {
 
   private log(value: number, threshold: number) {
     db.insert(protectionEvents)
-      .values({ id: `pe_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, type: "coldRev", severity: "alarm", t: Date.now(), value, thresholdUsed: threshold })
+      .values({ vehicleId: activeVehicleId() ?? null, id: `pe_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`, type: "coldRev", severity: "alarm", t: Date.now(), value, thresholdUsed: threshold })
       .catch(() => undefined);
   }
 }

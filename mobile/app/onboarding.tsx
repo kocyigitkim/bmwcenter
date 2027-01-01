@@ -10,15 +10,17 @@ import {
   KeyboardAvoidingView,
   Platform,
 } from "react-native";
+import { AmbientBackground, GlassCard, ChipGroup, PrimaryButton, SecondaryButton } from "@/components/ui";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useTranslation } from "react-i18next";
 import { useRouter } from "expo-router";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useTheme } from "@/design/theme";
-import { DSSpace, DSRadius, brandPrimary, withAlpha } from "@/design/tokens";
+import { DSSpace, DSRadius, withAlpha } from "@/design/tokens";
 import { useAppSettings, type FuelType } from "@/core/settings/appSettings";
 import { useOBDStore } from "@/core/obd/obdService";
 import { useGarage } from "@/core/vehicle/useGarage";
+import { setOdometerReading } from "@/core/vehicle/liveOdometer";
 import { vehicleRepository, displayedOdometerKm } from "@/core/vehicle/vehicleRepository";
 import { VehiclePickerSheet } from "@/components/VehiclePickerSheet";
 import { ONBOARDING_STEPS, clampStep, isLastStep, stepAt } from "@/core/onboarding/onboardingState";
@@ -55,6 +57,7 @@ export default function OnboardingScreen() {
       behavior={Platform.OS === "ios" ? "padding" : undefined}
       style={{ flex: 1, backgroundColor: colors.canvas }}
     >
+      <AmbientBackground />
       <View style={{ paddingTop: insets.top + DSSpace.s4, paddingHorizontal: DSSpace.screenEdge }}>
         <View style={styles.progressRow}>
           {ONBOARDING_STEPS.map((_, i) => (
@@ -63,7 +66,7 @@ export default function OnboardingScreen() {
               style={[
                 styles.progressPip,
                 {
-                  backgroundColor: i <= index ? brandPrimary : colors.surface2,
+                  backgroundColor: i <= index ? colors.accent : colors.surface3,
                   flex: i === index ? 2 : 1,
                 },
               ]}
@@ -96,19 +99,8 @@ export default function OnboardingScreen() {
           { paddingBottom: insets.bottom + DSSpace.s4, borderTopColor: colors.hairline },
         ]}
       >
-        <Pressable onPress={index === 0 ? finish : () => go(index - 1)} hitSlop={8}>
-          <Text style={{ color: colors.contentSecondary, fontWeight: "600" }}>
-            {index === 0 ? t("onboarding.skipAll") : t("onboarding.back")}
-          </Text>
-        </Pressable>
-        <Pressable
-          onPress={isLastStep(index) ? finish : () => go(index + 1)}
-          style={[styles.primaryButton, { backgroundColor: brandPrimary }]}
-        >
-          <Text style={{ color: "#FFFFFF", fontWeight: "700", fontSize: 15 }}>
-            {isLastStep(index) ? t("onboarding.finish") : t("onboarding.next")}
-          </Text>
-        </Pressable>
+        <SecondaryButton size="sm" label={index === 0 ? t("onboarding.skipAll") : t("onboarding.back")} onPress={index === 0 ? finish : () => go(index - 1)} />
+        <PrimaryButton label={isLastStep(index) ? t("onboarding.finish") : t("onboarding.next")} onPress={isLastStep(index) ? finish : () => go(index + 1)} />
       </View>
     </KeyboardAvoidingView>
   );
@@ -118,8 +110,8 @@ function StepHeader({ icon, title, body }: { icon: IconName; title: string; body
   const { colors } = useTheme();
   return (
     <View style={{ marginBottom: DSSpace.s5 }}>
-      <View style={[styles.stepIcon, { backgroundColor: withAlpha(brandPrimary, 0.14) }]}>
-        <MaterialCommunityIcons name={icon} size={26} color={brandPrimary} />
+      <View style={[styles.stepIcon, { backgroundColor: withAlpha(colors.accent, 0.14) }]}>
+        <MaterialCommunityIcons name={icon} size={26} color={colors.accent} />
       </View>
       <Text style={[styles.stepTitle, { color: colors.contentPrimary }]}>{title}</Text>
       <Text style={{ color: colors.contentSecondary, fontSize: 14, lineHeight: 21 }}>{body}</Text>
@@ -141,25 +133,11 @@ function WelcomeStep() {
     <>
       <StepHeader icon="car-connected" title={t("onboarding.welcome.title")} body={t("onboarding.welcome.body")} />
       <Text style={[styles.fieldLabel, { color: colors.contentSecondary }]}>{t("settings.language")}</Text>
-      <View style={styles.segment}>
-        {languages.map((lang) => {
-          const active = (settings.languageCode || i18n.language).startsWith(lang.code);
-          return (
-            <Pressable
-              key={lang.code}
-              onPress={() => settings.set("languageCode", lang.code)}
-              style={[
-                styles.segmentItem,
-                { backgroundColor: active ? brandPrimary : colors.surface1 },
-              ]}
-            >
-              <Text style={{ color: active ? "#FFFFFF" : colors.contentPrimary, fontWeight: "600" }}>
-                {lang.label}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </View>
+      <ChipGroup
+        value={(languages.find((l) => (settings.languageCode || i18n.language).startsWith(l.code)) ?? languages[0]!).code}
+        options={languages.map((l) => ({ value: l.code, label: l.label }))}
+        onChange={(code) => settings.set("languageCode", code)}
+      />
       <Text style={[styles.note, { color: colors.contentTertiary }]}>{t("onboarding.welcome.privacy")}</Text>
     </>
   );
@@ -180,24 +158,19 @@ function AdapterStep() {
     <>
       <StepHeader icon="bluetooth" title={t("onboarding.adapter.title")} body={t("onboarding.adapter.body")} />
 
-      <Pressable
-        onPress={() => autoConnect()}
-        disabled={working || connected}
-        style={[
-          styles.actionCard,
-          { backgroundColor: colors.surface1, opacity: working ? 0.7 : 1 },
-        ]}
-      >
+      <GlassCard onPress={working || connected ? undefined : () => autoConnect()} style={{ opacity: working ? 0.7 : 1, marginTop: DSSpace.s3 }}>
+<View style={styles.actionCard}>
         <MaterialCommunityIcons
           name={connected ? "check-circle" : "bluetooth-connect"}
           size={22}
-          color={connected ? colors.semNominal : brandPrimary}
+          color={connected ? colors.semNominal : colors.accent}
         />
         <Text style={{ color: colors.contentPrimary, flex: 1, marginLeft: DSSpace.s3, fontWeight: "600" }}>
           {connected ? t("connection.connected") : t("onboarding.adapter.search")}
         </Text>
-        {working && <ActivityIndicator size="small" />}
-      </Pressable>
+        {working && <ActivityIndicator size="small" color={colors.accent} />}
+      </View>
+      </GlassCard>
 
       {connection.status === "error" && (
         <Text style={[styles.note, { color: colors.semAttention }]}>
@@ -209,16 +182,12 @@ function AdapterStep() {
 
       {!connected &&
         devices.map((device) => (
-          <Pressable
-            key={device.id}
-            onPress={() => connect(device.id)}
-            style={[styles.actionCard, { backgroundColor: colors.surface1 }]}
-          >
-            <MaterialCommunityIcons name="bluetooth" size={20} color={brandPrimary} />
-            <Text style={{ color: colors.contentPrimary, marginLeft: DSSpace.s3 }}>
-              {device.name ?? device.id}
-            </Text>
-          </Pressable>
+          <GlassCard style={{ marginTop: DSSpace.s3 }} key={device.id} onPress={() => connect(device.id)}>
+            <View style={styles.actionCard}>
+              <MaterialCommunityIcons name="bluetooth" size={20} color={colors.accent} />
+              <Text style={{ color: colors.contentPrimary, marginLeft: DSSpace.s3 }}>{device.name ?? device.id}</Text>
+            </View>
+          </GlassCard>
         ))}
 
       <Text style={[styles.note, { color: colors.contentTertiary }]}>{t("onboarding.adapter.skipHint")}</Text>
@@ -258,18 +227,17 @@ function VehicleStep() {
 
       <Text style={[styles.fieldLabel, { color: colors.contentSecondary }]}>{t("onboarding.vehicle.name")}</Text>
       <TextInput
+        selectionColor={colors.accent}
         defaultValue={settings.vehicleName}
         onChangeText={rename}
         placeholder={t("onboarding.vehicle.namePlaceholder")}
         placeholderTextColor={colors.contentTertiary}
-        style={[styles.input, { backgroundColor: colors.surface1, color: colors.contentPrimary }]}
+        style={[styles.input, { backgroundColor: colors.surface2, borderColor: colors.glassEdge, borderWidth: 1, color: colors.contentPrimary }]}
       />
 
-      <Pressable
-        onPress={() => setPicking(true)}
-        style={[styles.actionCard, { backgroundColor: colors.surface1 }]}
-      >
-        <MaterialCommunityIcons name="car-select" size={20} color={brandPrimary} />
+      <GlassCard style={{ marginTop: DSSpace.s3 }} onPress={() => setPicking(true)}>
+      <View style={styles.actionCard}>
+        <MaterialCommunityIcons name="car-select" size={20} color={colors.accent} />
         <View style={{ flex: 1, marginLeft: DSSpace.s3 }}>
           <Text style={{ color: colors.contentPrimary, fontWeight: "600" }}>
             {t("onboarding.vehicle.pickModel")}
@@ -281,25 +249,15 @@ function VehicleStep() {
           </Text>
         </View>
         <MaterialCommunityIcons name="chevron-right" size={18} color={colors.contentTertiary} />
-      </Pressable>
+      </View>
+      </GlassCard>
 
       <Text style={[styles.fieldLabel, { color: colors.contentSecondary }]}>{t("settings.fuelType")}</Text>
-      <View style={styles.segment}>
-        {(["gasoline", "diesel", "lpg"] as FuelType[]).map((fuel) => {
-          const active2 = settings.fuelType === fuel;
-          return (
-            <Pressable
-              key={fuel}
-              onPress={() => setFuel(fuel)}
-              style={[styles.segmentItem, { backgroundColor: active2 ? brandPrimary : colors.surface1 }]}
-            >
-              <Text style={{ color: active2 ? "#FFFFFF" : colors.contentPrimary, fontWeight: "600" }}>
-                {t(`fuelType.${fuel}`)}
-              </Text>
-            </Pressable>
-          );
-        })}
-      </View>
+      <ChipGroup<FuelType>
+        value={settings.fuelType}
+        options={(["gasoline", "diesel", "lpg"] as FuelType[]).map((f) => ({ value: f, label: t(`fuelType.${f}`) }))}
+        onChange={setFuel}
+      />
 
       {picking && (
         <VehiclePickerSheet
@@ -347,8 +305,7 @@ function OdometerStep() {
     if (!active || !Number.isFinite(entered)) return;
     // Stored as an offset so recorded distance keeps adding on top of the
     // reading the user typed, rather than replacing it.
-    vehicleRepository
-      .update(active.id, { odometerOffsetKm: entered - active.odometerKm })
+    setOdometerReading(active.id, entered)
       .then(() => load())
       .catch(() => undefined);
   };
@@ -362,7 +319,7 @@ function OdometerStep() {
         keyboardType="numeric"
         placeholder="0"
         placeholderTextColor={colors.contentTertiary}
-        style={[styles.input, { backgroundColor: colors.surface1, color: colors.contentPrimary, fontSize: 22 }]}
+        style={[styles.input, { backgroundColor: colors.surface2, borderColor: colors.glassEdge, borderWidth: 1, color: colors.contentPrimary, fontSize: 22 }]}
       />
       <Text style={[styles.note, { color: colors.contentTertiary }]}>{t("onboarding.odometer.hint")}</Text>
     </>
@@ -387,12 +344,14 @@ function CalibrationStep() {
         body={t("onboarding.calibration.body")}
       />
       {points.map((point) => (
-        <View key={point.key} style={[styles.actionCard, { backgroundColor: colors.surface1 }]}>
-          <MaterialCommunityIcons name={point.icon} size={20} color={brandPrimary} />
-          <Text style={{ color: colors.contentSecondary, flex: 1, marginLeft: DSSpace.s3, fontSize: 13, lineHeight: 19 }}>
-            {t(point.key)}
-          </Text>
-        </View>
+        <GlassCard key={point.key} style={{ marginTop: DSSpace.s3 }}>
+          <View style={styles.actionCard}>
+            <MaterialCommunityIcons name={point.icon} size={20} color={colors.accent} />
+            <Text style={{ color: colors.contentSecondary, flex: 1, marginLeft: DSSpace.s3, fontSize: 13, lineHeight: 19 }}>
+              {t(point.key)}
+            </Text>
+          </View>
+        </GlassCard>
       ))}
     </>
   );
@@ -409,7 +368,7 @@ const styles = StyleSheet.create({
     justifyContent: "center",
     marginBottom: DSSpace.s4,
   },
-  stepTitle: { fontSize: 26, fontWeight: "800", marginBottom: DSSpace.s2, letterSpacing: -0.4 },
+  stepTitle: { fontSize: 26, fontWeight: "800", fontStyle: "italic", marginBottom: DSSpace.s2, letterSpacing: -0.4 },
   fieldLabel: { fontSize: 13, fontWeight: "600", marginBottom: DSSpace.s2, marginTop: DSSpace.s4 },
   segment: { flexDirection: "row", gap: DSSpace.s2 },
   segmentItem: {
@@ -424,13 +383,7 @@ const styles = StyleSheet.create({
     paddingVertical: 14,
     fontSize: 16,
   },
-  actionCard: {
-    flexDirection: "row",
-    alignItems: "center",
-    padding: DSSpace.cardPadding,
-    borderRadius: DSRadius.card,
-    marginTop: DSSpace.s3,
-  },
+  actionCard: { flexDirection: "row", alignItems: "center" },
   note: { fontSize: 12, lineHeight: 18, marginTop: DSSpace.s4 },
   footer: {
     flexDirection: "row",

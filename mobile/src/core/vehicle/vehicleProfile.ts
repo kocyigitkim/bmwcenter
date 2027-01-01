@@ -99,6 +99,8 @@ export interface VehicleDiagnosticProfile {
   dcdcConverter: boolean;
 
   pidPack: VehiclePlatform;
+  /** Mode 22 addressing this vehicle is known to need; unset means try physical, then BMW extended. */
+  mode22Addressing?: "physical" | "bmwExt";
   flags: Set<string>;
 }
 

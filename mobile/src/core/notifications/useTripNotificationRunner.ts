@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { isSimulated } from "../session/scope";
 import { useTripRecorder } from "../trip/tripRecorder";
 import { useOBDStore } from "../obd/obdService";
 import { useAppSettings } from "../settings/appSettings";
@@ -17,7 +18,7 @@ export function useTripNotificationRunner(): void {
   const pricePerLiter = useEffectivePricePerLiter();
 
   const active = state.kind === "recording" || state.kind === "paused";
-  const enabled = settings.liveTripNotification;
+  const enabled = settings.liveTripNotification && !isSimulated(); // never show a simulated trip in a notification
 
   // Coarse values so the effect runs on meaningful changes, not every snapshot.
   const distanceKey = Math.round(live.distanceKm * 10);

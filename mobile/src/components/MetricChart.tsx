@@ -47,7 +47,7 @@ export function MetricChart({ samples, color, height = 200, formatValue, emptyTe
   return (
     <View
       onLayout={onLayout}
-      style={{ height, borderRadius: 14, overflow: "hidden", backgroundColor: colors.surface2 }}
+      style={{ height, borderRadius: 14, overflow: "hidden", backgroundColor: colors.glassBottom, borderWidth: 1, borderColor: colors.glassEdge }}
       onStartShouldSetResponder={() => true}
       onMoveShouldSetResponder={() => true}
       onResponderGrant={track}
@@ -82,7 +82,7 @@ export function MetricChart({ samples, color, height = 200, formatValue, emptyTe
                 pointerEvents="none"
                 style={[
                   styles.scrubDot,
-                  { left: scrubbed.x - 4, top: scrubbed.y - 4, backgroundColor: color, borderColor: colors.surface1 },
+                  { left: scrubbed.x - 4, top: scrubbed.y - 4, backgroundColor: color, borderColor: colors.canvas },
                 ]}
               />
               <View
@@ -90,7 +90,7 @@ export function MetricChart({ samples, color, height = 200, formatValue, emptyTe
                 style={[
                   styles.scrubLabel,
                   {
-                    backgroundColor: colors.surface1,
+                    backgroundColor: colors.glassTop,
                     // Keep the readout inside the chart at either edge.
                     left: Math.min(Math.max(scrubbed.x - 40, 4), Math.max(width - 84, 4)),
                   },

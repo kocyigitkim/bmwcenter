@@ -14,6 +14,7 @@ import i18n from "@/i18n";
 import { resolveDesign, type WidgetPayload } from "./widgetDesign";
 import { gatherWidgetData } from "./widgetDataSource";
 import { useWidgetSlots, WIDGET_SLOTS, type WidgetSlot } from "./widgetSlots";
+import { isSimulated } from "../session/scope";
 
 const FILE_NAME = "quickcar-widget.json";
 /** The widgets refresh on their own half-hourly schedule; writing faster is
@@ -35,6 +36,7 @@ let lastWriteAt = 0;
 let writing = false;
 
 export async function publishWidgetState(now = Date.now(), force = false): Promise<void> {
+  if (isSimulated()) return;
   // iOS widgets need an app extension and a shared container, neither of which
   // exists here. Pretending otherwise would just burn writes.
   if (Platform.OS !== "android") return;

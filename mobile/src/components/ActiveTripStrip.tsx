@@ -3,7 +3,8 @@ import { View, Text, StyleSheet } from "react-native";
 import { useTranslation } from "react-i18next";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useTheme } from "@/design/theme";
-import { DSSpace, DSRadius, brandPrimary } from "@/design/tokens";
+import { DSSpace, ITALIC_NUM } from "@/design/tokens";
+import { GlassCard } from "@/components/ui";
 import { Formatters } from "@/design/formatters";
 import { useAppSettings } from "@/core/settings/appSettings";
 import { useEffectivePricePerLiter } from "@/core/fuel/effectivePrice";
@@ -32,7 +33,8 @@ export function ActiveTripStrip() {
   const isPaused = state.kind === "paused";
 
   return (
-    <View style={[styles.container, { backgroundColor: colors.surface1, borderColor: colors.hairline }]}>
+    <View style={styles.container}>
+      <GlassCard glow={!isPaused} glowColor={colors.semNominal} padding={14}>
       <View style={styles.header}>
         <MaterialCommunityIcons
           name={isPaused ? "pause-circle" : "record-circle"}
@@ -42,7 +44,7 @@ export function ActiveTripStrip() {
         <Text style={[styles.headerText, { color: colors.contentSecondary }]}>
           {t(isPaused ? "trip.live.paused" : "trip.live.recording")}
         </Text>
-        <Text style={[styles.duration, { color: colors.contentPrimary }]}>{Formatters.duration(durationS)}</Text>
+        <Text style={[styles.duration, ITALIC_NUM, { color: colors.contentPrimary }]}>{Formatters.duration(durationS)}</Text>
       </View>
 
       <View style={styles.metrics}>
@@ -58,6 +60,7 @@ export function ActiveTripStrip() {
           highlight
         />
       </View>
+      </GlassCard>
     </View>
   );
 }
@@ -69,7 +72,7 @@ function Metric({ label, value, highlight }: { label: string; value: string; hig
       <Text style={[styles.metricLabel, { color: colors.contentTertiary }]} numberOfLines={1}>
         {label}
       </Text>
-      <Text style={[styles.metricValue, { color: highlight ? brandPrimary : colors.contentPrimary }]} numberOfLines={1}>
+      <Text style={[styles.metricValue, ITALIC_NUM, { color: highlight ? colors.accent : colors.contentPrimary }]} numberOfLines={1}>
         {value}
       </Text>
     </View>
@@ -77,18 +80,12 @@ function Metric({ label, value, highlight }: { label: string; value: string; hig
 }
 
 const styles = StyleSheet.create({
-  container: {
-    marginHorizontal: DSSpace.screenEdge,
-    marginBottom: DSSpace.cardGap,
-    padding: DSSpace.cardPadding,
-    borderRadius: DSRadius.card,
-    borderWidth: StyleSheet.hairlineWidth,
-  },
+  container: { marginHorizontal: DSSpace.screenEdge },
   header: { flexDirection: "row", alignItems: "center", gap: 6, marginBottom: DSSpace.s3 },
   headerText: { fontSize: 12, fontWeight: "600", flex: 1 },
-  duration: { fontSize: 13, fontWeight: "700", fontVariant: ["tabular-nums"] },
+  duration: { fontSize: 14 },
   metrics: { flexDirection: "row", gap: DSSpace.s2 },
   metric: { flex: 1, minWidth: 0 },
   metricLabel: { fontSize: 10, marginBottom: 2 },
-  metricValue: { fontSize: 15, fontWeight: "700", fontVariant: ["tabular-nums"] },
+  metricValue: { fontSize: 16 },
 });

@@ -4,6 +4,7 @@ import { BLEOBDTransport } from "./transports/bleTransport";
 import { MockOBDTransport } from "./transports/mockTransport";
 import type { ConnectionState, DiscoveredDevice, OBDTransport } from "./obdTransport";
 import * as OBDFrameParser from "./obdFrameParser";
+import type { DTCReadResult, DTCService } from "./obdFrameParser";
 import { allPIDs, applyPidValue, parseSupportedBitmask } from "./obdPid";
 import { ELM327Commands, initSequence } from "./elm327Commands";
 import { parseReadiness, type ReadinessStatus } from "./readiness";
@@ -16,12 +17,22 @@ import {
 } from "./freezeFrame";
 import { emptySnapshot, type VehicleSnapshot } from "./vehicleSnapshot";
 import { metricHistory } from "../metrics/metricHistory";
+import { currentVehicleProfile } from "../vehicle/useVehicleProfile";
+import { isSimulated } from "../session/scope";
+import { addressingPlan, mode22Defs, mode22Platform, Mode22Session, type Mode22Status } from "./mode22";
+import { useMode22Store } from "./mode22Store";
+import { mode22Buffer } from "../storage/mode22Repository";
+import { markRead, resetFreshness } from "./freshness";
 
 interface OBDServiceState {
   transport: OBDTransport;
   connection: ConnectionState;
   snapshot: VehicleSnapshot;
   supportedPIDs: Set<number>;
+  /** Raw ATDPN protocol number (`6` = ISO 15765 11-bit 500k), once connected. */
+  protocol: string | undefined;
+  /** Why the selected profile's Mode 22 values are or are not arriving. */
+  mode22: Mode22Status;
   devices: DiscoveredDevice[];
   isPolling: boolean;
   /** Set when the user disconnects on purpose, so the reconnect loop stands down until
@@ -42,6 +53,29 @@ interface OBDServiceState {
   readReadiness: () => Promise<ReadinessStatus | undefined>;
   /** Mode 02 — the ECU's snapshot from when the fault set, not live values. */
   readFreezeFrame: () => Promise<FreezeFrameValues | undefined>;
+  /** Mode 03 / 07 / 0A. A failed read is reported as such, never as "no codes". */
+  readDTCs: (service: DTCService) => Promise<DTCReadResult>;
+}
+
+const DTC_COMMANDS: Record<DTCService, string> = {
+  stored: ELM327Commands.readDTCs,
+  pending: ELM327Commands.readPendingDTCs,
+  permanent: ELM327Commands.readPermanentDTCs,
+};
+
+/** ATDPN prints the protocol number, prefixed with `A` when it was found by auto-search. */
+export function parseProtocol(raw: string): string | undefined {
+  for (const line of raw.toUpperCase().split(/[\r\n]+/)) {
+    const m = /^A?([0-9A-C])$/.exec(line.replace(/>/g, "").trim());
+    if (m && m[1] !== "0") return m[1];
+  }
+  return undefined;
+}
+
+/** ISO 15765 (CAN) is protocol 6-9 and A-C; 1-5 are the older buses. */
+export function busKind(protocol: string | undefined): "can" | "nonCan" | undefined {
+  if (!protocol) return undefined;
+  return /^[1-5]$/.test(protocol) ? "nonCan" : "can";
 }
 
 let pollHandle: ReturnType<typeof setTimeout> | undefined;
@@ -62,8 +96,9 @@ async function runInitSequence(transport: OBDTransport) {
 // slower cadences, with overflow deferred to the next cycle rather than ever skipped.
 const FAST_PIDS = [0x0c, 0x0d, 0x5e, 0x10, 0x0b, 0x0f]; // rpm, speed, fuelRate, maf, map, intakeAir
 const MEDIUM_PIDS = [0x05, 0x11, 0x04, 0x2f, 0x42]; // coolant, throttle, engineLoad, fuelLevel, voltage
-const SLOW_PIDS = [0x33, 0x46, 0x5c, 0x49, 0x0e, 0x3c]; // baro, ambient, oilTemp, pedal, timing, catalyst
-const RARE_PIDS = [0x06, 0x07, 0x08, 0x09, 0x0a, 0x23, 0x1f, 0x21, 0x31, 0x2c, 0x45];
+// Anything a dashboard component shows must refresh within 5 s, or it would always look stale (10 s).
+const SLOW_PIDS = [0x33, 0x46, 0x5c, 0x49, 0x0e, 0x3c, 0x06, 0x07, 0x21, 0x31]; // baro, ambient, oilTemp, pedal, timing, catalyst, trims, MIL/clear distance
+const RARE_PIDS = [0x08, 0x09, 0x0a, 0x23, 0x1f, 0x2c, 0x45];
 
 const FAST_INTERVAL_MS = 200;
 const MEDIUM_INTERVAL_MS = 1000;
@@ -136,6 +171,45 @@ async function pollOnce(
       // skip this PID this cycle
     }
   }
+  Object.assign(patch, await mode22Patch(transport, patch.baroKpa ?? useOBDStore.getState().snapshot.baroKpa));
+  return patch;
+}
+
+let mode22Session: Mode22Session | undefined;
+
+export function resetMode22() {
+  mode22Session = undefined;
+  useMode22Store.setState({ results: {}, status: { state: "idle" }, lastError: undefined });
+}
+
+/** One Mode 22 step per Mode 01 cycle (budgeted inside the session). Re-evaluated every round, so
+ * picking a profile takes effect without a restart. */
+async function mode22Patch(transport: OBDTransport, baroKpa?: number): Promise<Partial<VehicleSnapshot>> {
+  const profile = currentVehicleProfile();
+  const platform = mode22Platform({ simulated: isSimulated(), pidPack: profile.pidPack, vehiclePlatform: useAppSettings.getState().vehiclePlatform });
+  const defs = mode22Defs(platform);
+  if (defs.length === 0) {
+    mode22Session = undefined;
+    if (useOBDStore.getState().mode22.state !== "idle") useOBDStore.setState({ mode22: { state: "idle" } });
+    return {};
+  }
+  const key = `${profile.id}|${platform}`;
+  if (mode22Session?.key !== key) {
+    mode22Session = new Mode22Session(key);
+    mode22Session.onRead = (r) => mode22Buffer.add(r);
+  }
+  const session = mode22Session;
+  const patch = await session.step(transport, defs, addressingPlan(profile.mode22Addressing), {
+    protocol: useOBDStore.getState().protocol,
+    forceAll: useMode22Store.getState().forceAll,
+    trip: mode22Buffer.activeTripId() != null,
+  });
+  if (session !== mode22Session) return patch;
+  const prev = useOBDStore.getState().mode22;
+  if (prev.state !== session.status.state || prev.addressing !== session.status.addressing || prev.nrc !== session.status.nrc) {
+    useOBDStore.setState({ mode22: session.status });
+  }
+  useMode22Store.setState({ results: Object.fromEntries(session.results), status: session.status, lastError: session.lastError, dynamicRefused: session.dynamicRefused, stats: session.stats() });
   return patch;
 }
 
@@ -144,6 +218,8 @@ export const useOBDStore = create<OBDServiceState>((set, get) => ({
   connection: { status: "idle" },
   snapshot: emptySnapshot(),
   supportedPIDs: new Set(),
+  protocol: undefined,
+  mode22: { state: "idle" },
   devices: [],
   isPolling: false,
   autoConnectSuppressed: false,
@@ -234,8 +310,11 @@ export const useOBDStore = create<OBDServiceState>((set, get) => ({
         break;
       }
     }
-    set({ supportedPIDs: merged });
+    const dpn = await transport.writeAndRead("ATDPN", 1500).catch(() => "");
+    set({ supportedPIDs: merged, protocol: parseProtocol(dpn), mode22: { state: "idle" } });
     resetPollScheduler();
+    resetFreshness();
+    resetMode22();
     get().start();
   },
 
@@ -256,6 +335,7 @@ export const useOBDStore = create<OBDServiceState>((set, get) => ({
         const patch = await pollOnce(transport, supportedPIDs, first);
         first = false;
         const now = Date.now();
+        markRead(Object.keys(patch), now);
         // Only what this poll actually read feeds the history a gauge opens into.
         metricHistory.record(patch, now);
         set((s) => ({ snapshot: { ...s.snapshot, ...patch, timestamp: now } }));
@@ -291,6 +371,27 @@ export const useOBDStore = create<OBDServiceState>((set, get) => ({
     } catch {
       return undefined;
     }
+  },
+
+  readDTCs: async (service) => {
+    const { transport, protocol } = get();
+    const command = DTC_COMMANDS[service];
+    const read = async (): Promise<DTCReadResult> => {
+      try {
+        return OBDFrameParser.parseDTCReply(await transport.writeAndRead(command, 4000), service, {
+          protocol: busKind(protocol),
+          sentCommand: command,
+        });
+      } catch {
+        return { ok: false, reason: "noData" };
+      }
+    };
+    const first = await read();
+    if (service !== "stored" || !first.ok || first.codes.length === 0) return first;
+    // PID 01 counts stored codes per ECU. If it says none while 03 listed some, one of the two is
+    // wrong, so ask again before reporting a fault.
+    const readiness = await get().readReadiness();
+    return readiness && readiness.dtcCount === 0 && !readiness.milOn ? read() : first;
   },
 
   readFreezeFrame: async () => {

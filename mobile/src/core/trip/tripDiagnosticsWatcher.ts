@@ -1,3 +1,4 @@
+import { ownedByActiveVehicle } from "../vehicle/vehicleScope";
 /**
  * Watches for faults setting while a trip is being recorded.
  *
@@ -14,8 +15,6 @@
 import { db } from "../storage/db";
 import { dtcRecords, tripDiagnosticEvents } from "../storage/schema";
 import { useOBDStore } from "../obd/obdService";
-import { ELM327Commands } from "../obd/elm327Commands";
-import { parseDTCResponse } from "../obd/obdFrameParser";
 import { activeVehicleId } from "../vehicle/useGarage";
 import { eq } from "drizzle-orm";
 import { milTransition, newlySetCodes, type ObservedCode } from "./tripDiagnostics";
@@ -102,7 +101,8 @@ class TripDiagnosticsWatcher {
     if (readiness.dtcCount === 0 && this.seeded) return;
 
     const current = await this.readCodes();
-    if (current.length === 0) return;
+    // A failed read says nothing about the car; keep what is known and look again next time.
+    if (!current || current.length === 0) return;
 
     if (!this.seeded) {
       this.seeded = true;
@@ -130,21 +130,11 @@ class TripDiagnosticsWatcher {
     }
   }
 
-  private async readCodes(): Promise<ObservedCode[]> {
-    const { transport } = useOBDStore.getState();
-    const read = async (command: string, status: "stored" | "pending") => {
-      try {
-        return parseDTCResponse(await transport.writeAndRead(command, 4000), status);
-      } catch {
-        return [];
-      }
-    };
-    // Permanent codes are not read here: they cannot appear without a stored
-    // code appearing first, so they would only cost a command per check.
-    return [
-      ...(await read(ELM327Commands.readDTCs, "stored")),
-      ...(await read(ELM327Commands.readPendingDTCs, "pending")),
-    ];
+  /** Confirmed (stored) codes only: a pending code is not yet a fault and must not
+   * be recorded as one. Undefined when the read failed. */
+  private async readCodes(): Promise<ObservedCode[] | undefined> {
+    const result = await useOBDStore.getState().readDTCs("stored");
+    return result.ok ? result.codes : undefined;
   }
 
   private async record(
@@ -176,7 +166,7 @@ class TripDiagnosticsWatcher {
     frame: FreezeFrameValues | undefined,
     now: number
   ): Promise<void> {
-    const existing = await db.select().from(dtcRecords).where(eq(dtcRecords.code, code.code));
+    const existing = await db.select().from(dtcRecords).where(ownedByActiveVehicle(dtcRecords.vehicleId, eq(dtcRecords.code, code.code)));
     const open = existing.find((r) => r.clearedAt == null);
     if (open) {
       if (open.tripId == null) {

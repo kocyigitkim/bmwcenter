@@ -60,22 +60,13 @@ let cleanWarmups = 0;
 let tripCount = 0;
 let lastEval = 0;
 
-/** Coolant/overheat protection cues are safety-critical and stay on even with "Enable
- * alerts" off — mirrors the forced full-screen/spoken overheat override elsewhere. */
-function isForcedOverheatCue(cue: CareCue): boolean {
-  return cue.id.startsWith("overheat.") && (cue.severity === "protective" || cue.severity === "critical");
-}
-
-/** "Enable alerts" is the master switch: off means no chips/cues/notifications from the
- * Care coordinator either, not just the built-in AlertEngine rules — except the forced
- * overheat safety cue above. */
+/** "Enable alerts" disables every Care cue and presentation channel. */
 function filterForEnableAlerts(cues: CareCue[], settings: { enableAlerts: boolean }): CareCue[] {
-  return settings.enableAlerts ? cues : cues.filter(isForcedOverheatCue);
+  return settings.enableAlerts ? cues : [];
 }
 
 cueScheduler.onPresented = (cue, plan) => {
-  const isForcedOverheat = cue.id.startsWith("overheat.") && (cue.severity === "protective" || cue.severity === "critical");
-  if (plan.fullScreen || isForcedOverheat) {
+  if (plan.fullScreen) {
     useCareCoordinator.setState({ fullScreenCue: cue });
   }
   if (plan.phoneChip) {

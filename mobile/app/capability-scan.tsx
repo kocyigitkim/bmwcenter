@@ -1,13 +1,11 @@
 import React from "react";
-import { View, Text, ScrollView, StyleSheet, Pressable } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { Screen, Section, ListRow } from "@/components/ui";
 import { useTranslation } from "react-i18next";
-import { useRouter } from "expo-router";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useTheme } from "@/design/theme";
-import { DSSpace, DSRadius, brandPrimary } from "@/design/tokens";
 import { useOBDStore } from "@/core/obd/obdService";
 import { useAppSettings } from "@/core/settings/appSettings";
+import { useVehicleProfile } from "@/core/vehicle/useVehicleProfile";
 import { resolveAllCapabilities, type CapabilityState } from "@/core/obd/capabilityResolver";
 
 const STATE_COLOR: Record<CapabilityState, "semNominal" | "semCritical" | "semAttention"> = {
@@ -25,42 +23,26 @@ const STATE_ICON: Record<CapabilityState, keyof typeof MaterialCommunityIcons.gl
 export default function CapabilityScanScreen() {
   const { t } = useTranslation();
   const { colors } = useTheme();
-  const insets = useSafeAreaInsets();
-  const router = useRouter();
   const supportedPIDs = useOBDStore((s) => s.supportedPIDs);
-  const vehiclePlatform = useAppSettings((s) => s.vehiclePlatform);
-  const capabilities = resolveAllCapabilities(supportedPIDs.size > 0, vehiclePlatform);
+  const legacyPlatform = useAppSettings((s) => s.vehiclePlatform);
+  const profile = useVehicleProfile();
+  const mode22 = useOBDStore((s) => s.mode22);
+  // The picker stores a profile id, not a platform, so the profile's pid pack decides.
+  const vehiclePlatform = profile.pidPack !== "universal" ? profile.pidPack : legacyPlatform;
+  const capabilities = resolveAllCapabilities(supportedPIDs.size > 0, vehiclePlatform, mode22);
 
   return (
-    <ScrollView style={{ backgroundColor: colors.canvas }} contentContainerStyle={{ paddingTop: insets.top + DSSpace.s4, paddingBottom: DSSpace.s8 }}>
-      <View style={styles.header}>
-        <Pressable onPress={() => router.back()}>
-          <MaterialCommunityIcons name="chevron-left" size={28} color={brandPrimary} />
-        </Pressable>
-        <Text style={[styles.title, { color: colors.contentPrimary }]}>{t("settings.capabilities")}</Text>
-      </View>
-      <View style={{ paddingHorizontal: DSSpace.screenEdge, gap: DSSpace.cardGap }}>
-        {capabilities.map((cap) => {
-          const colorKey = STATE_COLOR[cap.state];
-          return (
-            <View key={cap.feature} style={[styles.row, { backgroundColor: colors.surface1 }]}>
-              <MaterialCommunityIcons name={STATE_ICON[cap.state]} size={22} color={colors[colorKey]} />
-              <View style={{ marginLeft: DSSpace.s3, flex: 1 }}>
-                <Text style={{ color: colors.contentPrimary, fontWeight: "600" }}>
-                  {t(`capability.${cap.feature}`, { defaultValue: cap.feature })}
-                </Text>
-                {cap.detail ? <Text style={{ color: colors.contentSecondary, fontSize: 12 }}>{cap.detail}</Text> : null}
-              </View>
-            </View>
-          );
-        })}
-      </View>
-    </ScrollView>
+    <Screen back title={t("settings.capabilities")}>
+      <Section>
+        {capabilities.map((cap) => (
+          <ListRow
+            key={cap.feature}
+            title={t(`capability.${cap.feature}`, { defaultValue: cap.feature })}
+            subtitle={cap.detail ? t(cap.detail, { defaultValue: cap.detail, ...cap.detailParams }) : undefined}
+            trailing={<MaterialCommunityIcons name={STATE_ICON[cap.state]} size={22} color={colors[STATE_COLOR[cap.state]]} />}
+          />
+        ))}
+      </Section>
+    </Screen>
   );
 }
-
-const styles = StyleSheet.create({
-  header: { flexDirection: "row", alignItems: "center", gap: DSSpace.s2, paddingHorizontal: DSSpace.screenEdge, marginBottom: DSSpace.s4 },
-  title: { fontSize: 22, fontWeight: "700" },
-  row: { flexDirection: "row", alignItems: "center", padding: DSSpace.cardPadding, borderRadius: DSRadius.card },
-});

@@ -1,8 +1,9 @@
-import { and, eq, isNull, or, type SQL } from "drizzle-orm";
-import { db } from "./db";
+import { and, desc, eq, isNull, or, type SQL } from "drizzle-orm";
+import { db, realDb } from "./db";
+import { ownedByActiveVehicle as ownedBy } from "../vehicle/vehicleScope";
 import { accelRecords, crankRecords, maintenanceItems } from "./schema";
 import { activeVehicleId, activeVehicle, activeVehicleAdoptsOrphans } from "../vehicle/useGarage";
-import { displayedOdometerKm } from "../vehicle/vehicleRepository";
+import { liveOdometerKm } from "../vehicle/liveOdometer";
 import { computeDue, compareByUrgency, type DueInfo } from "../maintenance/maintenanceSchedule";
 
 export interface MaintenanceItem {
@@ -79,12 +80,12 @@ function ownedByActiveVehicle(extra?: SQL): SQL | undefined {
 /** Reading the distance side of the schedule is measured against. */
 export function currentOdometerKm(): number {
   const vehicle = activeVehicle();
-  return vehicle ? displayedOdometerKm(vehicle) : 0;
+  return vehicle ? liveOdometerKm(vehicle) : 0;
 }
 
 export class MaintenanceRepository {
   async items(): Promise<MaintenanceItem[]> {
-    const rows = await db.select().from(maintenanceItems).where(ownedByActiveVehicle());
+    const rows = await realDb.select().from(maintenanceItems).where(ownedByActiveVehicle());
     return rows.map(rowToItem);
   }
 
@@ -107,7 +108,7 @@ export class MaintenanceRepository {
 
   async add(template: Pick<MaintenanceItem, "titleKey" | "intervalKm" | "intervalMonths"> & Partial<MaintenanceItem>): Promise<string> {
     const id = template.id ?? newId();
-    await db.insert(maintenanceItems).values({
+    await realDb.insert(maintenanceItems).values({
       id,
       vehicleId: activeVehicleId(),
       titleKey: template.titleKey,
@@ -125,32 +126,32 @@ export class MaintenanceRepository {
   async update(id: string, patch: Partial<MaintenanceItem>): Promise<void> {
     const { id: _ignored, ...rest } = patch;
     if (Object.keys(rest).length === 0) return;
-    await db.update(maintenanceItems).set(rest).where(eq(maintenanceItems.id, id));
+    await realDb.update(maintenanceItems).set(rest).where(eq(maintenanceItems.id, id));
   }
 
   async remove(id: string): Promise<void> {
-    await db.delete(maintenanceItems).where(eq(maintenanceItems.id, id));
+    await realDb.delete(maintenanceItems).where(eq(maintenanceItems.id, id));
   }
 
   /** Records a service. Defaults to the odometer reading now, which is what the
    * schedule counts the next interval from. */
   async markDone(id: string, odometerKm?: number, cost?: number, at = Date.now()): Promise<void> {
-    await db
+    await realDb
       .update(maintenanceItems)
       .set({ lastDoneKm: odometerKm ?? currentOdometerKm(), lastDoneDate: at, lastCost: cost ?? null })
       .where(eq(maintenanceItems.id, id));
   }
 
   async setEnabled(id: string, enabled: boolean): Promise<void> {
-    await db.update(maintenanceItems).set({ isEnabled: enabled }).where(eq(maintenanceItems.id, id));
+    await realDb.update(maintenanceItems).set({ isEnabled: enabled }).where(eq(maintenanceItems.id, id));
   }
 
   async crankHistory(limit = 20) {
-    return db.select().from(crankRecords).orderBy(crankRecords.date).limit(limit);
+    return db.select().from(crankRecords).where(ownedBy(crankRecords.vehicleId)).orderBy(desc(crankRecords.date)).limit(limit);
   }
 
   async accelHistory(limit = 20) {
-    return db.select().from(accelRecords).orderBy(accelRecords.date).limit(limit);
+    return db.select().from(accelRecords).where(ownedBy(accelRecords.vehicleId)).orderBy(desc(accelRecords.date)).limit(limit);
   }
 }
 

@@ -15,7 +15,7 @@ import { useTripRecorder } from "../trip/tripRecorder";
 import { tripRepository } from "../storage/tripRepository";
 import { maintenanceRepository } from "../storage/maintenanceRepository";
 import { activeVehicle } from "../vehicle/useGarage";
-import { displayedOdometerKm } from "../vehicle/vehicleRepository";
+import { liveOdometerKm } from "../vehicle/liveOdometer";
 import { loadHealthReport } from "../health/healthRepository";
 import { compareByUrgency, isActionable } from "../maintenance/maintenanceSchedule";
 import { categoryOf, startOfMonth, startOfNextMonth, summarise } from "../mileage/mileageLog";
@@ -72,7 +72,7 @@ export async function gatherWidgetData(now = Date.now()): Promise<WidgetDataSet>
   const rangeKm = DM.rangeKm(snapshot, l100, settings.tankCapacityL);
   if (rangeKm != null) text.range = Formatters.distance(rangeKm, settings);
 
-  if (vehicle) text.odometer = Formatters.odometer(displayedOdometerKm(vehicle), settings);
+  if (vehicle) text.odometer = Formatters.odometer(liveOdometerKm(vehicle), settings);
 
   // --- the trip in progress ------------------------------------------------
   const recording = recorder.state.kind === "recording" || recorder.state.kind === "paused";

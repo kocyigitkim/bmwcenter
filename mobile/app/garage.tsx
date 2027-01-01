@@ -1,14 +1,14 @@
 import React, { useEffect, useState } from "react";
-import { View, Text, ScrollView, StyleSheet, Pressable, TextInput, Alert } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { View, Text, StyleSheet, TextInput, Alert } from "react-native";
+import { Screen, Section, SectionHeader, ListRow, GlassCard, Button, IconButton } from "@/components/ui";
 import { useTranslation } from "react-i18next";
-import { useRouter } from "expo-router";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useTheme } from "@/design/theme";
-import { DSSpace, DSRadius, brandPrimary, withAlpha } from "@/design/tokens";
+import { DSSpace, ITALIC_NUM } from "@/design/tokens";
 import { Formatters } from "@/design/formatters";
 import { useAppSettings } from "@/core/settings/appSettings";
 import { useGarage } from "@/core/vehicle/useGarage";
+import { liveOdometerKm, setOdometerReading } from "@/core/vehicle/liveOdometer";
 import {
   displayedOdometerKm,
   type GarageVehicle,
@@ -18,8 +18,6 @@ import {
 export default function GarageScreen() {
   const { t } = useTranslation();
   const { colors } = useTheme();
-  const insets = useSafeAreaInsets();
-  const router = useRouter();
   const settings = useAppSettings();
   const vehicles = useGarage((s) => s.vehicles);
   const activeId = useGarage((s) => s.activeId);
@@ -71,87 +69,61 @@ export default function GarageScreen() {
   };
 
   return (
-    <ScrollView
-      style={{ backgroundColor: colors.canvas }}
-      contentContainerStyle={{ paddingTop: insets.top + DSSpace.s4, paddingBottom: DSSpace.s8 }}
-    >
-      <View style={styles.header}>
-        <Pressable onPress={() => router.back()} hitSlop={8}>
-          <MaterialCommunityIcons name="chevron-left" size={28} color={brandPrimary} />
-        </Pressable>
-        <Text style={[styles.title, { color: colors.contentPrimary }]}>{t("garage.title")}</Text>
-      </View>
-
-      <Text style={[styles.intro, { color: colors.contentSecondary }]}>{t("garage.intro")}</Text>
-
-      <View style={[styles.card, { backgroundColor: colors.surface1 }]}>
-        {vehicles.map((v, i) => {
+    <Screen back title={t("garage.title")} subtitle={t("garage.intro")}>
+      <Section>
+        {vehicles.map((v) => {
           const isActive = v.id === activeId;
           return (
-            <Pressable
+            <ListRow
               key={v.id}
+              icon={isActive ? "car" : "car-outline"}
+              title={v.name}
+              subtitle={`${Formatters.distance(liveOdometerKm(v), settings)}${v.vin ? ` · ${v.vin}` : ""}`}
               onPress={() => setActive(v.id)}
-              style={[
-                styles.row,
-                i > 0 && { borderTopColor: colors.hairline, borderTopWidth: StyleSheet.hairlineWidth },
-              ]}
-            >
-              <View
-                style={[
-                  styles.badge,
-                  { backgroundColor: withAlpha(isActive ? brandPrimary : colors.contentTertiary, 0.14) },
-                ]}
-              >
-                <MaterialCommunityIcons
-                  name={isActive ? "car" : "car-outline"}
-                  size={19}
-                  color={isActive ? brandPrimary : colors.contentTertiary}
-                />
-              </View>
-              <View style={{ flex: 1, minWidth: 0 }}>
-                <Text style={{ color: colors.contentPrimary, fontSize: 16, fontWeight: isActive ? "700" : "500" }}>
-                  {v.name}
-                </Text>
-                <Text style={{ color: colors.contentSecondary, fontSize: 12 }}>
-                  {Formatters.distance(displayedOdometerKm(v), settings)}
-                  {v.vin ? ` · ${v.vin}` : ""}
-                </Text>
-              </View>
-              {isActive && <MaterialCommunityIcons name="check" size={20} color={brandPrimary} />}
-              <Pressable onPress={() => confirmRemove(v)} hitSlop={8} style={{ marginLeft: DSSpace.s3 }}>
-                <MaterialCommunityIcons name="trash-can-outline" size={18} color={colors.contentTertiary} />
-              </Pressable>
-            </Pressable>
+              chevron={false}
+              trailing={
+                <>
+                  {isActive && <MaterialCommunityIcons name="check" size={20} color={colors.accent} />}
+                  <IconButton icon="trash-can-outline" size={34} accessibilityLabel={t("common.delete")} onPress={() => confirmRemove(v)} />
+                </>
+              }
+            />
           );
         })}
+      </Section>
+
+      <View>
+        <SectionHeader title={t("garage.addTitle")} />
+        <GlassCard padding={DSSpace.s3}>
+          <View style={styles.addRow}>
+            <TextInput
+              value={newName}
+              onChangeText={setNewName}
+              placeholder={t("garage.namePlaceholder")}
+              placeholderTextColor={colors.contentTertiary}
+              selectionColor={colors.accent}
+              style={{ color: colors.contentPrimary, flex: 1, padding: DSSpace.s2, fontSize: 15 }}
+            />
+            <Button
+              size="sm"
+              label={t("garage.add")}
+              disabled={newName.trim().length === 0}
+              onPress={async () => {
+                const { vehicle, offerAdoption, unassigned } = await addVehicle(newName.trim());
+                setNewName("");
+                await setActive(vehicle.id);
+                if (offerAdoption) offerToAdopt(vehicle, unassigned);
+              }}
+            />
+          </View>
+        </GlassCard>
       </View>
 
-      <Text style={[styles.sectionTitle, { color: colors.contentSecondary }]}>{t("garage.addTitle")}</Text>
-      <View style={[styles.card, { backgroundColor: colors.surface1, flexDirection: "row", alignItems: "center" }]}>
-        <TextInput
-          value={newName}
-          onChangeText={setNewName}
-          placeholder={t("garage.namePlaceholder")}
-          placeholderTextColor={colors.contentTertiary}
-          style={{ color: colors.contentPrimary, flex: 1, padding: DSSpace.s4, fontSize: 15 }}
-        />
-        <Pressable
-          disabled={newName.trim().length === 0}
-          onPress={async () => {
-            const { vehicle, offerAdoption, unassigned } = await addVehicle(newName.trim());
-            setNewName("");
-            await setActive(vehicle.id);
-            if (offerAdoption) offerToAdopt(vehicle, unassigned);
-          }}
-          style={{ padding: DSSpace.s4, opacity: newName.trim().length === 0 ? 0.4 : 1 }}
-        >
-          <Text style={{ color: brandPrimary, fontWeight: "700" }}>{t("garage.add")}</Text>
-        </Pressable>
+      <View>
+        <SectionHeader title={t("garage.odometer")} />
+        <OdometerEditor />
       </View>
-
-      <Text style={[styles.sectionTitle, { color: colors.contentSecondary }]}>{t("garage.odometer")}</Text>
-      <OdometerEditor />
-    </ScrollView>
+    </Screen>
   );
 }
 
@@ -163,7 +135,6 @@ function OdometerEditor() {
   const settings = useAppSettings();
   const vehicles = useGarage((s) => s.vehicles);
   const activeId = useGarage((s) => s.activeId);
-  const updateVehicle = useGarage((s) => s.updateVehicle);
   const vehicle = vehicles.find((v) => v.id === activeId);
   const [draft, setDraft] = useState("");
 
@@ -176,47 +147,30 @@ function OdometerEditor() {
   const save = () => {
     const entered = parseFloat(draft.replace(",", "."));
     if (Number.isNaN(entered)) return;
-    updateVehicle(vehicle.id, { odometerOffsetKm: entered - vehicle.odometerKm });
+    setOdometerReading(vehicle.id, entered).catch(() => undefined);
   };
 
   return (
-    <View style={[styles.card, { backgroundColor: colors.surface1 }]}>
-      <View style={[styles.row, { paddingVertical: DSSpace.s2 }]}>
+    <GlassCard padding={DSSpace.s3}>
+      <View style={styles.addRow}>
         <TextInput
           value={draft}
           onChangeText={setDraft}
           onBlur={save}
           keyboardType="decimal-pad"
-          style={{ color: colors.contentPrimary, flex: 1, fontSize: 20, fontWeight: "700", paddingVertical: DSSpace.s2 }}
+          selectionColor={colors.accent}
+          style={[ITALIC_NUM, { color: colors.contentPrimary, flex: 1, fontSize: 24, paddingVertical: DSSpace.s2 }]}
         />
         <Text style={{ color: colors.contentSecondary, fontSize: 15 }}>
           {settings.unitSystem === "metric" ? "km" : "mi"}
         </Text>
-        <Pressable onPress={save} hitSlop={8} style={{ marginLeft: DSSpace.s4 }}>
-          <Text style={{ color: brandPrimary, fontWeight: "700" }}>{t("common.save")}</Text>
-        </Pressable>
+        <Button size="sm" label={t("common.save")} onPress={save} />
       </View>
-      <Text style={{ color: colors.contentTertiary, fontSize: 11, paddingHorizontal: DSSpace.s4, paddingBottom: DSSpace.s3 }}>
-        {t("garage.odometerHint")}
-      </Text>
-    </View>
+      <Text style={{ color: colors.contentTertiary, fontSize: 11, paddingTop: DSSpace.s2 }}>{t("garage.odometerHint")}</Text>
+    </GlassCard>
   );
 }
 
 const styles = StyleSheet.create({
-  header: { flexDirection: "row", alignItems: "center", gap: DSSpace.s2, paddingHorizontal: DSSpace.screenEdge, marginBottom: DSSpace.s2 },
-  title: { fontSize: 22, fontWeight: "700" },
-  intro: { fontSize: 13, lineHeight: 18, paddingHorizontal: DSSpace.screenEdge, marginBottom: DSSpace.s4 },
-  sectionTitle: {
-    fontSize: 12,
-    fontWeight: "600",
-    textTransform: "uppercase",
-    letterSpacing: 0.4,
-    paddingHorizontal: DSSpace.screenEdge + DSSpace.s1,
-    marginTop: DSSpace.s5,
-    marginBottom: DSSpace.s2,
-  },
-  card: { marginHorizontal: DSSpace.screenEdge, borderRadius: DSRadius.card, overflow: "hidden" },
-  row: { flexDirection: "row", alignItems: "center", gap: DSSpace.s3, paddingHorizontal: DSSpace.s4, paddingVertical: 13 },
-  badge: { width: 34, height: 34, borderRadius: 10, alignItems: "center", justifyContent: "center" },
+  addRow: { flexDirection: "row", alignItems: "center", gap: DSSpace.s3 },
 });

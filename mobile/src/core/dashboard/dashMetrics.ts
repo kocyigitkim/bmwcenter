@@ -3,12 +3,21 @@ import type { VehicleSnapshot } from "../obd/vehicleSnapshot";
 import { boostKpa } from "../obd/vehicleSnapshot";
 import { estimatedRangeKm } from "../fuel/fuelCalculator";
 import { isValidAvgL100 } from "../storage/models";
+import { clusterSpeedKmh, type ClusterSpeedSettings } from "../analysis/clusterSpeed";
 
 type Settings = Pick<AppSettingsState, "unitSystem" | "temperatureUnit" | "pressureUnit" | "consumptionUnit" | "tankCapacityL">;
+type SpeedSettings = Pick<AppSettingsState, "unitSystem"> & Partial<ClusterSpeedSettings>;
 
-export function displaySpeed(kmh: number | undefined, settings: Settings): number | undefined {
+/** Speed as the driver compares it with the cluster: GPS correction and cluster over-read applied, display only. */
+export function displaySpeed(kmh: number | undefined, settings: SpeedSettings): number | undefined {
   if (kmh == null) return undefined;
-  return settings.unitSystem === "metric" ? kmh : kmh * 0.621371;
+  const shown = clusterSpeedKmh(kmh, {
+    applySpeedCorrection: settings.applySpeedCorrection ?? false,
+    speedCalibrationFactor: settings.speedCalibrationFactor ?? 1,
+    clusterSpeedPct: settings.clusterSpeedPct ?? 0,
+    clusterSpeedOffsetKmh: settings.clusterSpeedOffsetKmh ?? 0,
+  });
+  return settings.unitSystem === "metric" ? shown : shown * 0.621371;
 }
 
 export function speedUnitKey(settings: Settings): string {

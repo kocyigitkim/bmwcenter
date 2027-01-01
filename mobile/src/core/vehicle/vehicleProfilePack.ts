@@ -30,6 +30,7 @@ export interface ModelEntry {
   displacementL?: number;
   fuel?: FuelType;
   pidPack?: VehiclePlatform;
+  mode22Addressing?: "physical" | "bmwExt";
 }
 
 export interface BrandEntry {
@@ -113,6 +114,7 @@ export function profileFromModelEntry(entry: ModelEntry, fuelOverride?: FuelType
   profile.displacementL = entry.displacementL ?? profile.displacementL;
   profile.tankCapacityL = entry.tankL ?? profile.tankCapacityL;
   profile.pidPack = entry.pidPack ?? "universal";
+  profile.mode22Addressing = entry.mode22Addressing;
   profile.overallConfidence = confidence;
   profile.thermostatOpenC = { value: entry.tstat, confidence, source };
   profile.mapControlledThermostat = { value: entry.mapControlled, confidence, source };

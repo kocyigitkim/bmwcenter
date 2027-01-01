@@ -1,11 +1,11 @@
 import React, { useCallback, useEffect, useState } from "react";
-import { View, Text, ScrollView, StyleSheet, Pressable } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { View, Text, StyleSheet } from "react-native";
+import { Screen, GlassCard, ChipGroup, Section, SectionHeader, ListRow, Button, EmptyState } from "@/components/ui";
 import { useTranslation } from "react-i18next";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useFocusEffect } from "expo-router";
 import { useTheme } from "@/design/theme";
-import { DSSpace, DSRadius, brandPrimary, withAlpha } from "@/design/tokens";
+import { DSSpace, DSFont, ITALIC_NUM, withAlpha } from "@/design/tokens";
 import { Formatters } from "@/design/formatters";
 import { useAppSettings } from "@/core/settings/appSettings";
 import { useOBDStore } from "@/core/obd/obdService";
@@ -45,7 +45,6 @@ function rangeFor(period: Period): DateInterval {
 export default function FuelScreen() {
   const { t } = useTranslation();
   const { colors } = useTheme();
-  const insets = useSafeAreaInsets();
   const settings = useAppSettings();
   const snapshot = useOBDStore((s) => s.snapshot);
   const pricePerLiter = useEffectivePricePerLiter();
@@ -88,32 +87,14 @@ export default function FuelScreen() {
   const maxLiters = Math.max(...daily.map((d) => d.liters), 0.1);
 
   return (
-    <ScrollView
-      style={{ backgroundColor: colors.canvas }}
-      contentContainerStyle={{ paddingTop: insets.top + DSSpace.s4, paddingBottom: DSSpace.s8 }}
-    >
-      <Text style={[styles.title, { color: colors.contentPrimary }]}>{t("tab.fuel")}</Text>
+    <Screen tab title={t("tab.fuel")}>
+      <ChipGroup<Period> value={period} onChange={setPeriod} options={PERIODS.map((p) => ({ value: p, label: t(`fuel.${p}`) }))} />
 
-      <View style={styles.segment}>
-        {PERIODS.map((p) => (
-          <Pressable
-            key={p}
-            onPress={() => setPeriod(p)}
-            style={[
-              styles.segmentItem,
-              { backgroundColor: p === period ? brandPrimary : colors.surface2 },
-            ]}
-          >
-            <Text style={{ color: p === period ? "#fff" : colors.contentPrimary, fontSize: 13, fontWeight: "600" }}>
-              {t(`fuel.${p}`)}
-            </Text>
-          </Pressable>
-        ))}
-      </View>
-
-      <View style={[styles.card, { backgroundColor: colors.surface1 }]}>
-        <Text style={[styles.bigValue, { color: colors.contentPrimary }]}>{Formatters.number(summary.fuelUsedL, 2)}</Text>
-        <Text style={{ color: colors.contentSecondary, marginBottom: DSSpace.s3 }}>{t("unit.liter")}</Text>
+      <GlassCard decoration="wave">
+        <View style={styles.bigRow}>
+          <Text style={[styles.bigValue, ITALIC_NUM, { color: colors.contentPrimary }]}>{Formatters.number(summary.fuelUsedL, 2)}</Text>
+          <Text style={{ color: colors.contentSecondary, fontSize: DSFont.cardUnit }}>{t("unit.liter")}</Text>
+        </View>
         <View style={styles.microRow}>
           <Micro label={t("trip.distance")} value={Formatters.distance(summary.distanceKm, settings)} />
           <Micro
@@ -137,60 +118,50 @@ export default function FuelScreen() {
               : t("fuel.priceSource.manual", { price: Formatters.currency(pricePerLiter, settings.currencyCode) })}
           </Text>
         </View>
-      </View>
+      </GlassCard>
 
-      <View style={[styles.chartCard, { backgroundColor: colors.surface1 }]}>
+      <GlassCard style={{ height: 140 }}>
         <View style={styles.chartRow}>
           {daily.map((d) => (
             <View key={d.date} style={styles.chartBarWrap}>
               <View
                 style={[
                   styles.chartBar,
-                  { height: Math.max(4, (d.liters / maxLiters) * 100), backgroundColor: brandPrimary },
+                  { height: Math.max(4, (d.liters / maxLiters) * 100), backgroundColor: colors.accent, shadowColor: colors.accent },
                 ]}
               />
             </View>
           ))}
         </View>
-      </View>
+      </GlassCard>
 
-      <View style={[styles.card, { backgroundColor: colors.surface1, flexDirection: "row", alignItems: "center" }]}>
-        <MaterialCommunityIcons name="gas-station" size={28} color={brandPrimary} />
-        <View style={{ marginLeft: DSSpace.s3, flex: 1 }}>
-          <Text style={{ color: colors.contentSecondary, fontSize: 13 }}>{t("fuel.estimatedRange")}</Text>
-          <Text style={[styles.rangeValue, { color: colors.contentPrimary }]}>{Formatters.distance(rangeKm, settings)}</Text>
-          <Text style={{ color: colors.contentSecondary, fontSize: 13 }}>{Formatters.percent(snapshot.fuelLevelPct)}</Text>
+      <GlassCard glow>
+        <View style={styles.rangeRow}>
+          <MaterialCommunityIcons name="gas-station" size={28} color={colors.accent} />
+          <View style={{ flex: 1 }}>
+            <Text style={{ color: colors.contentSecondary, fontSize: 13 }}>{t("fuel.estimatedRange")}</Text>
+            <Text style={[styles.rangeValue, ITALIC_NUM, { color: colors.contentPrimary }]}>{Formatters.distance(rangeKm, settings)}</Text>
+            <Text style={{ color: colors.contentSecondary, fontSize: 13 }}>{Formatters.percent(snapshot.fuelLevelPct)}</Text>
+          </View>
         </View>
-      </View>
+      </GlassCard>
 
-      <View style={[styles.card, { backgroundColor: colors.surface1 }]}>
-        <View style={styles.rowHeader}>
-          <Text style={[styles.sectionTitle, { color: colors.contentPrimary }]}>{t("fuel.lastRefuel")}</Text>
-          <Pressable onPress={() => setShowAdd(true)}>
-            <Text style={{ color: brandPrimary, fontWeight: "600" }}>{t("fuel.addRefuel")}</Text>
-          </Pressable>
-        </View>
+      <View>
+        <SectionHeader title={t("fuel.lastRefuel")} right={<Button size="sm" variant="secondary" icon="plus" label={t("fuel.addRefuel")} onPress={() => setShowAdd(true)} />} />
         {refuels.length === 0 ? (
-          <Text style={{ color: colors.contentTertiary }}>{t("fuel.empty.title")}</Text>
+          <EmptyState icon="gas-station-outline" title={t("fuel.empty.title")} />
         ) : (
-          refuels.slice(0, 10).map((entry) => (
-            <View key={entry.id} style={styles.refuelRow}>
-              <View>
-                <Text style={{ color: colors.contentPrimary }}>{new Date(entry.date).toLocaleDateString()}</Text>
-                {entry.stationName ? (
-                  <Text style={{ color: colors.contentSecondary, fontSize: 12 }}>{entry.stationName}</Text>
-                ) : null}
-              </View>
-              <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }}>
-                <Text style={{ color: colors.contentPrimary }}>{Formatters.liters(entry.liters)}</Text>
-                {entry.isFullTank && (
-                  <View style={[styles.badge, { backgroundColor: withAlpha(colors.semInfo, 0.2) }]}>
-                    <Text style={{ color: colors.semInfo, fontSize: 11 }}>{t("fuel.fullTank")}</Text>
-                  </View>
-                )}
-              </View>
-            </View>
-          ))
+          <Section>
+            {refuels.slice(0, 10).map((entry) => (
+              <ListRow
+                key={entry.id}
+                title={new Date(entry.date).toLocaleDateString()}
+                subtitle={entry.stationName || undefined}
+                value={Formatters.liters(entry.liters)}
+                trailing={entry.isFullTank ? <StatusPill2 label={t("fuel.fullTank")} /> : undefined}
+              />
+            ))}
+          </Section>
         )}
       </View>
 
@@ -208,7 +179,16 @@ export default function FuelScreen() {
           reload();
         }}
       />
-    </ScrollView>
+    </Screen>
+  );
+}
+
+function StatusPill2({ label }: { label: string }) {
+  const { colors } = useTheme();
+  return (
+    <View style={[styles.badge, { backgroundColor: withAlpha(colors.accent, 0.16), borderColor: colors.accent }]}>
+      <Text style={{ color: colors.accent, fontSize: 11, fontWeight: "600" }}>{label}</Text>
+    </View>
   );
 }
 
@@ -216,27 +196,21 @@ function Micro({ label, value }: { label: string; value: string }) {
   const { colors } = useTheme();
   return (
     <View style={{ flex: 1 }}>
-      <Text style={{ color: colors.contentPrimary, fontWeight: "600" }}>{value}</Text>
+      <Text style={[ITALIC_NUM, { color: colors.contentPrimary, fontSize: 16 }]} numberOfLines={1} adjustsFontSizeToFit>{value}</Text>
       <Text style={{ color: colors.contentTertiary, fontSize: 11 }}>{label}</Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  title: { fontSize: 28, fontWeight: "700", paddingHorizontal: DSSpace.screenEdge, marginBottom: DSSpace.s4 },
-  segment: { flexDirection: "row", gap: 6, paddingHorizontal: DSSpace.screenEdge, marginBottom: DSSpace.cardGap },
-  segmentItem: { flex: 1, paddingVertical: 8, borderRadius: 999, alignItems: "center" },
-  card: { marginHorizontal: DSSpace.screenEdge, marginBottom: DSSpace.cardGap, padding: DSSpace.cardPadding, borderRadius: DSRadius.card },
-  bigValue: { fontSize: 34, fontWeight: "700" },
+  bigRow: { flexDirection: "row", alignItems: "baseline", gap: DSSpace.s2, marginBottom: DSSpace.s3 },
+  bigValue: { fontSize: DSFont.metricXL },
   priceSourceRow: { flexDirection: "row", alignItems: "center", marginTop: DSSpace.s2 },
   microRow: { flexDirection: "row", gap: DSSpace.s4 },
-  chartCard: { marginHorizontal: DSSpace.screenEdge, marginBottom: DSSpace.cardGap, padding: DSSpace.cardPadding, borderRadius: DSRadius.card, height: 140 },
   chartRow: { flex: 1, flexDirection: "row", alignItems: "flex-end", gap: 4 },
   chartBarWrap: { flex: 1, alignItems: "center", justifyContent: "flex-end" },
-  chartBar: { width: "70%", borderRadius: 3, minHeight: 4 },
-  rangeValue: { fontSize: 22, fontWeight: "700" },
-  rowHeader: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", marginBottom: DSSpace.s2 },
-  sectionTitle: { fontSize: 17, fontWeight: "600" },
-  refuelRow: { flexDirection: "row", justifyContent: "space-between", alignItems: "center", paddingVertical: 6 },
-  badge: { paddingHorizontal: 6, paddingVertical: 2, borderRadius: 999 },
+  chartBar: { width: "70%", borderRadius: 3, minHeight: 4, shadowOpacity: 0.5, shadowRadius: 6, shadowOffset: { width: 0, height: 0 } },
+  rangeRow: { flexDirection: "row", alignItems: "center", gap: DSSpace.s3 },
+  rangeValue: { fontSize: DSFont.metricL },
+  badge: { paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999, borderWidth: 1 },
 });

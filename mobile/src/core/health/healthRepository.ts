@@ -1,9 +1,10 @@
 import { desc, eq, isNull, or } from "drizzle-orm";
 import { db } from "../storage/db";
 import { crankRecords, dtcRecords, protectionEvents } from "../storage/schema";
-import { storage } from "../settings/appSettings";
+import { scopedStorage as storage } from "../storage/scopedStorage";
 import type { EngineIgnition, MonitorStatus, ReadinessStatus } from "../obd/readiness";
 import { activeVehicleId, activeVehicleAdoptsOrphans } from "../vehicle/useGarage";
+import { ownedByActiveVehicle } from "../vehicle/vehicleScope";
 import { computeHealth, type HealthInput, type HealthReport } from "./healthScore";
 
 const READINESS_KEY = "health.lastReadiness";
@@ -61,8 +62,8 @@ export async function loadHealthReport(now = Date.now()): Promise<HealthReport> 
 
   const [codes, events, cranks] = await Promise.all([
     db.select().from(dtcRecords).where(owned),
-    db.select().from(protectionEvents).orderBy(desc(protectionEvents.t)).limit(200),
-    db.select().from(crankRecords).orderBy(desc(crankRecords.date)).limit(30),
+    db.select().from(protectionEvents).where(ownedByActiveVehicle(protectionEvents.vehicleId)).orderBy(desc(protectionEvents.t)).limit(200),
+    db.select().from(crankRecords).where(ownedByActiveVehicle(crankRecords.vehicleId)).orderBy(desc(crankRecords.date)).limit(30),
   ]);
 
   const readiness = lastReadiness();

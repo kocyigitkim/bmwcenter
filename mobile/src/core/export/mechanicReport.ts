@@ -14,13 +14,13 @@
 import { desc, eq, isNull, or } from "drizzle-orm";
 import * as Print from "expo-print";
 import i18n from "@/i18n";
-import { db } from "../storage/db";
+import { db, realDb } from "../storage/db";
 import { dtcRecords, refuelEntries } from "../storage/schema";
 import { tripRepository } from "../storage/tripRepository";
 import { maintenanceRepository, type ScheduledMaintenanceItem } from "../storage/maintenanceRepository";
 import { summarize, emptyDrivingSummary, type DrivingSummary } from "../storage/models";
 import { activeVehicle, activeVehicleId, activeVehicleAdoptsOrphans } from "../vehicle/useGarage";
-import { displayedOdometerKm } from "../vehicle/vehicleRepository";
+import { liveOdometerKm } from "../vehicle/liveOdometer";
 import { lastReadiness, loadHealthReport, type StoredReadiness } from "../health/healthRepository";
 import { summaryFor } from "../obd/dtcCatalog";
 import { useAppSettings } from "../settings/appSettings";
@@ -81,7 +81,7 @@ export async function collectMechanicReport(now = Date.now()): Promise<MechanicR
 
   const [codeRows, refuelRows, trips, maintenance] = await Promise.all([
     db.select().from(dtcRecords).where(ownsCodes).orderBy(desc(dtcRecords.seenAt)),
-    db.select().from(refuelEntries).where(ownsRefuels),
+    realDb.select().from(refuelEntries).where(ownsRefuels),
     tripRepository.trips({ start: since, end: now }),
     maintenanceRepository.schedule(now),
   ]);
@@ -102,9 +102,9 @@ export async function collectMechanicReport(now = Date.now()): Promise<MechanicR
     generatedAt: now,
     vehicle: {
       name: vehicle?.name || settings.vehicleName || "Vehicle",
-      vin: vehicle?.vin ?? settings.lastVIN ?? undefined,
-      fuelType: vehicle?.fuelType ?? settings.fuelType,
-      odometerKm: vehicle ? displayedOdometerKm(vehicle) : 0,
+      vin: settings.lastVIN || vehicle?.vin || undefined,
+      fuelType: settings.fuelType,
+      odometerKm: vehicle ? liveOdometerKm(vehicle) : 0,
     },
     codes: codeRows.filter((r) => r.clearedAt == null).map(toReportCode),
     clearedCodes: codeRows.filter((r) => r.clearedAt != null).map(toReportCode),

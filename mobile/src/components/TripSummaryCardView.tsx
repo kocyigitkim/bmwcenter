@@ -41,7 +41,7 @@ function Stat({ icon, label, value }: { icon: keyof typeof MaterialCommunityIcon
   return (
     <View style={styles.stat}>
       <MaterialCommunityIcons name={icon} size={16} color={brandPrimary} />
-      <Text style={{ color: colors.contentPrimary, fontSize: 18, fontWeight: "700", marginTop: 4 }}>{value}</Text>
+      <Text style={{ color: colors.contentPrimary, fontSize: 20, fontWeight: "800", fontStyle: "italic", marginTop: 4 }}>{value}</Text>
       <Text style={{ color: colors.contentTertiary, fontSize: 11 }}>{label}</Text>
     </View>
   );

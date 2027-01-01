@@ -2,10 +2,12 @@ import "@/polyfills";
 import "@/i18n";
 import React, { useEffect, useRef, useState } from "react";
 import { Stack, useRouter } from "expo-router";
+import { useReducedMotion } from "react-native-reanimated";
 import { SafeAreaProvider } from "react-native-safe-area-context";
 import { StatusBar } from "expo-status-bar";
 import { ThemeProvider, useTheme } from "@/design/theme";
 import { bootstrapDatabase, migrateDatabase } from "@/core/storage/db";
+import { initSimulationScope } from "@/core/session/simulation";
 import { useGarage } from "@/core/vehicle/useGarage";
 import { useAppSettings } from "@/core/settings/appSettings";
 import { tripRepository } from "@/core/storage/tripRepository";
@@ -19,11 +21,13 @@ import { useCareCoordinatorRunner } from "@/core/care/useCareCoordinatorRunner";
 import { useFuelPriceRunner } from "@/core/fuel/useFuelPriceRunner";
 import { useAutoConnectRunner } from "@/core/obd/useAutoConnectRunner";
 import { useTripNotificationRunner } from "@/core/notifications/useTripNotificationRunner";
+import { useCloudSyncRunner } from "@/core/cloud/useCloudSyncRunner";
 import { BackgroundPermissionSheet } from "@/components/BackgroundPermissionSheet";
 import { ScreenErrorBoundary } from "@/components/ScreenErrorBoundary";
 import { tripNotification } from "@/core/notifications/tripNotification";
 import { CareFullScreenAlert } from "@/components/CareFullScreenAlert";
 import { TripSummaryCardModal } from "@/components/TripSummaryCardModal";
+import { stackTransitionOptions } from "@/design/motion";
 
 // Must be registered before any trip starts its foreground-service notification.
 // Module scope of the root layout runs once, ahead of all screens.
@@ -69,6 +73,7 @@ function useOnboardingRedirect() {
 
 function RootStack() {
   const { scheme } = useTheme();
+  const reduceMotion = useReducedMotion();
   useOnboardingRedirect();
   useAlertEngineRunner();
   useTripRecorderRunner();
@@ -76,6 +81,7 @@ function RootStack() {
   useFuelPriceRunner();
   useAutoConnectRunner();
   useTripNotificationRunner();
+  useCloudSyncRunner();
   useWidgetPublisher();
   return (
     <>
@@ -83,7 +89,7 @@ function RootStack() {
       {/* Wraps the whole navigator: a screen that throws while rendering would
           otherwise unmount the tree and leave a white screen with no way back. */}
       <ScreenErrorBoundary>
-        <Stack screenOptions={{ headerShown: false }} />
+        <Stack screenOptions={stackTransitionOptions(reduceMotion)} />
       </ScreenErrorBoundary>
       <BackgroundPermissionSheet />
       <CareFullScreenAlert />
@@ -96,6 +102,8 @@ export default function RootLayout() {
   const [ready, setReady] = useState(false);
 
   useEffect(() => {
+    // Simulation decides which store everything below reads and writes.
+    initSimulationScope();
     bootstrapDatabase();
     migrateDatabase();
     // The garage decides which vehicle every query is scoped to, so nothing may

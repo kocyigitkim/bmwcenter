@@ -1,6 +1,7 @@
 import { and, asc, desc, eq, gte, isNull, lt, or, type SQL } from "drizzle-orm";
 import { activeVehicleId, activeVehicleAdoptsOrphans } from "../vehicle/useGarage";
 import { db } from "./db";
+import { mode22Samples } from "./mode22Repository";
 import { drivingEvents, protectionEvents, tripDiagnosticEvents, trips, tripSamples } from "./schema";
 import type { ProtectionEntry, TripDiagnosticEvent } from "../trip/tripDiagnostics";
 import type { FreezeFrameValues } from "../obd/freezeFrame";
@@ -189,6 +190,7 @@ export class TripRepository {
     await db.delete(drivingEvents).where(eq(drivingEvents.tripId, id));
     await db.delete(tripSamples).where(eq(tripSamples.tripId, id));
     await db.delete(tripDiagnosticEvents).where(eq(tripDiagnosticEvents.tripId, id));
+    await mode22Samples.deleteByTrip(id);
     await db.delete(trips).where(eq(trips.id, id));
   }
 
@@ -259,6 +261,7 @@ export class TripRepository {
 
   async deleteAll(): Promise<void> {
     await db.delete(drivingEvents);
+    await mode22Samples.deleteAll();
     await db.delete(trips);
   }
 }

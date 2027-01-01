@@ -1,5 +1,6 @@
 import React from "react";
-import { View, Text, ScrollView, StyleSheet, Pressable } from "react-native";
+import { View, Text, ScrollView, StyleSheet } from "react-native";
+import { PressableScale } from "@/components/ui";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useTheme } from "@/design/theme";
 import { DSSpace, withAlpha } from "@/design/tokens";
@@ -26,7 +27,7 @@ export function AlertChipRow() {
   if (alerts.length === 0) return null;
 
   const colorFor = (severity: AlertSeverity) =>
-    severity === "critical" ? colors.semCritical : severity === "warning" ? colors.semAttention : colors.semInfo;
+    severity === "critical" ? colors.semCritical : severity === "warning" ? colors.semAttention : colors.accent;
 
   return (
     <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.row}>
@@ -43,9 +44,9 @@ export function AlertChipRow() {
           </View>
         );
         return dismissible ? (
-          <Pressable key={alert.id} onPress={() => dismissSticky(alert.id)}>
+          <PressableScale key={alert.id} accessibilityRole="button" accessibilityLabel={alert.title} onPress={() => dismissSticky(alert.id)}>
             {Chip}
-          </Pressable>
+          </PressableScale>
         ) : (
           <View key={alert.id}>{Chip}</View>
         );

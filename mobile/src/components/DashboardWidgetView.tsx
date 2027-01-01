@@ -23,7 +23,22 @@ import {
 import type { DashboardWidgetItem } from "@/core/dashboard/dashboardLayout";
 import * as DM from "@/core/dashboard/dashMetrics";
 import * as FC from "@/core/fuel/fuelCalculator";
+import { useIsStale } from "@/core/obd/freshness";
 import { isGraphable } from "@/core/metrics/widgetMetric";
+
+/** Snapshot fields behind each widget; it tints when one of them has not been read for over 10 s. */
+const WIDGET_FIELDS: Partial<Record<DashboardWidgetKind, string[]>> = {
+  speed: ["speedKmh"], rpm: ["rpm"], coolant: ["coolantC"], oilTemp: ["oilTempC"], engineLoad: ["engineLoadPct"],
+  throttle: ["throttlePct"], pedal: ["pedalPct"], ignitionAdvance: ["timingAdvance"], catalyst: ["catalystC"],
+  instantConsumption: ["speedKmh", "engineFuelRateLh", "mafGs", "mapKpa", "intakeAirC", "rpm"],
+  range: ["speedKmh", "engineFuelRateLh", "mafGs", "mapKpa", "intakeAirC", "rpm", "fuelLevelPct"],
+  fuelLevel: ["fuelLevelPct"], boost: ["mapKpa", "baroKpa", "boostActualKpa"], voltage: ["voltage"],
+  transmissionOilTemp: ["transmissionOilTempC"], fuelRail: ["fuelRailBar"], lowPressureFuel: ["lowPressureFuelBar"],
+  batterySoc: ["batterySocPct"], oilPressure: ["oilPressureBar"], stft: ["stftBank1"], ltft: ["ltftBank1"],
+  maf: ["mafKgh", "mafGs"], map: ["mapKpa"], iat: ["intakeAirC"], intercooler: ["intercoolerC"],
+  radiatorOutlet: ["radiatorOutletC"], ambient: ["ambientC"], alternatorVoltage: ["alternatorVoltage", "voltage"],
+  vanosIntake: ["vanosIntakeDeg"], vanosExhaust: ["vanosExhaustDeg"],
+};
 
 export type Placement = "gridCell" | "heroFull" | "heroDual";
 
@@ -43,6 +58,7 @@ export function DashboardWidgetView({ item, placement, isEditing = false }: Prop
   const caption = t(titleKey[item.id]);
   const icon = (widgetIcon[item.id] ?? "help-circle") as keyof typeof MaterialCommunityIcons.glyphMap;
 
+  const stale = useIsStale(WIDGET_FIELDS[item.id]);
   const gaugeSize: GaugeSize = placement === "gridCell" ? "compact" : "hero";
   const usesGauge = alwaysRendersGauge(item.id) || (item.size === "hero" && rendersGaugeWhenHero(item.id));
 
@@ -85,6 +101,7 @@ export function DashboardWidgetView({ item, placement, isEditing = false }: Prop
           size={gaugeSize}
           precision={spec.precision}
           unavailableReason={t(spec.emptyReasonKey)}
+          stale={stale && spec.value != null}
         />
       </GraphableWrap>
     );
@@ -93,7 +110,7 @@ export function DashboardWidgetView({ item, placement, isEditing = false }: Prop
   const spec = tileSpec(item.id, snapshot, settings, connected, caption, icon, t);
   return (
     <GraphableWrap kind={item.id} isEditing={isEditing} style={{ flex: 1 }}>
-      <MetricTile {...spec} emptyReason={spec.emptyReason ? t(spec.emptyReason) : undefined} />
+      <MetricTile {...spec} stale={stale && spec.valueText != null} emptyReason={spec.emptyReason ? t(spec.emptyReason) : undefined} />
     </GraphableWrap>
   );
 }

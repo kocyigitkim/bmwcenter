@@ -1,6 +1,7 @@
 import { createMMKV } from "react-native-mmkv";
 import { create } from "zustand";
 import * as Localization from "expo-localization";
+import { currentScope, isSimulated, onScopeChange } from "../session/scope";
 
 export const storage = createMMKV({ id: "quickcar-settings" });
 
@@ -45,6 +46,14 @@ export interface AppSettingsState {
   fuelCalibrationFactor: number;
   speedCalibrationFactor: number;
   applySpeedCorrection: boolean;
+  /** How much the instrument cluster over-reads true speed, in percent. Display only. */
+  clusterSpeedPct: number;
+  /** Constant the cluster adds on top, in km/h. Display only. */
+  clusterSpeedOffsetKmh: number;
+  /** Dial limits for this vehicle; 0 means "use the vehicle profile default". */
+  dialSpeedMaxKmh: number;
+  dialRpmMax: number;
+  dialRedlineRpm: number;
   spokenAlerts: boolean;
   enableAlerts: boolean;
   backgroundDTCMonitor: boolean;
@@ -89,6 +98,8 @@ export interface AppSettingsState {
   onboardingCompletedAt: number | null;
   /** Which step the wizard was left on, so it resumes rather than restarts. */
   onboardingStep: number;
+  /** Opens Driving Mode automatically when a trip starts recording. */
+  driveModeAutoOpen: boolean;
 
 
   set: <K extends keyof AppSettingsState>(key: K, value: AppSettingsState[K]) => void;
@@ -98,7 +109,7 @@ export interface AppSettingsState {
 
 const defaults = {
   unitSystem: "metric" as UnitSystem,
-  themeMode: "system" as ThemeMode,
+  themeMode: "dark" as ThemeMode,
   consumptionUnit: "l100km" as ConsumptionUnit,
   temperatureUnit: "celsius" as TemperatureUnit,
   languageCode: Localization.getLocales()[0]?.languageCode ?? "en",
@@ -128,6 +139,11 @@ const defaults = {
   fuelCalibrationFactor: 1.0,
   speedCalibrationFactor: 1.0,
   applySpeedCorrection: false,
+  clusterSpeedPct: 0,
+  clusterSpeedOffsetKmh: 0,
+  dialSpeedMaxKmh: 0,
+  dialRpmMax: 0,
+  dialRedlineRpm: 0,
   spokenAlerts: true,
   enableAlerts: true,
   backgroundDTCMonitor: true,
@@ -167,16 +183,91 @@ const defaults = {
   careShowSeverityFactor: true,
   onboardingCompletedAt: null as number | null,
   onboardingStep: 0,
+  driveModeAutoOpen: false,
 
 };
 
+/** Settings that describe one car rather than the driver. */
+export const VEHICLE_SETTING_KEYS = [
+  "vehicleName",
+  "fuelType",
+  "tankCapacityL",
+  "displacementL",
+  "volumetricEfficiency",
+  "isTurbo",
+  "vehiclePlatform",
+  "vehicleProfileId",
+  "vehicleMake",
+  "vehicleModel",
+  "vehicleEngineCode",
+  "lastVIN",
+  "vehicleYear",
+  "fuelCalibrationFactor",
+  "speedCalibrationFactor",
+  "applySpeedCorrection",
+  "clusterSpeedPct",
+  "clusterSpeedOffsetKmh",
+  "dialSpeedMaxKmh",
+  "dialRpmMax",
+  "dialRedlineRpm",
+  "calibrationPromptDismissed",
+  "lastParkingLatitude",
+  "lastParkingLongitude",
+  "lastParkingPlaceName",
+] as const;
+export type VehicleSettingKey = (typeof VEHICLE_SETTING_KEYS)[number];
+
+/** Learned values: never saved while the simulator is on. */
+export const SANDBOXED_SETTING_KEYS = [
+  "fuelCalibrationFactor",
+  "speedCalibrationFactor",
+  "lastParkingLatitude",
+  "lastParkingLongitude",
+  "lastParkingPlaceName",
+] as const;
+
+const vehicleKeys = new Set<string>(VEHICLE_SETTING_KEYS);
+const sandboxedKeys = new Set<string>(SANDBOXED_SETTING_KEYS);
+const simOverlay = new Map<string, string>();
+
+export function settingStorageKey(key: string, vehicleId?: string): string {
+  return vehicleId && vehicleKeys.has(key) ? `settings.vehicle.${vehicleId}.${key}` : `settings.${key}`;
+}
+
 function load<K extends keyof typeof defaults>(key: K): (typeof defaults)[K] {
-  const raw = storage.getString(`settings.${key}`);
+  const k = settingStorageKey(key, currentScope().vehicleId);
+  const raw = (isSimulated() ? simOverlay.get(k) : undefined) ?? storage.getString(k);
   if (raw == null) return defaults[key];
   try {
     return JSON.parse(raw) as (typeof defaults)[K];
   } catch {
     return defaults[key];
+  }
+}
+
+/** Copies each legacy global vehicle setting to the vehicle's own key, only
+ * where that is missing. Legacy keys stay, so running it again changes nothing. */
+export function migrateLegacyVehicleSettings(vehicleId: string): void {
+  for (const key of VEHICLE_SETTING_KEYS) {
+    const own = settingStorageKey(key, vehicleId);
+    const legacy = storage.getString(`settings.${key}`);
+    if (legacy != null && storage.getString(own) == null) storage.set(own, legacy);
+  }
+}
+
+/** Writes only the settings this vehicle has no value for yet, to real storage. */
+export function seedVehicleSettings(vehicleId: string, seed: Partial<Record<VehicleSettingKey, unknown>>): void {
+  for (const [key, value] of Object.entries(seed)) {
+    const own = settingStorageKey(key, vehicleId);
+    if (value !== undefined && storage.getString(own) == null) storage.set(own, JSON.stringify(value));
+  }
+}
+
+export function copyVehicleSettings(fromId: string, toId: string, exclude: VehicleSettingKey[]): void {
+  for (const key of VEHICLE_SETTING_KEYS) {
+    if (exclude.includes(key)) continue;
+    const raw = storage.getString(settingStorageKey(key, fromId));
+    if (raw != null) storage.set(settingStorageKey(key, toId), raw);
   }
 }
 
@@ -188,7 +279,9 @@ export const useAppSettings = create<AppSettingsState>((set) => {
   return {
     ...initial,
     set: (key, value) => {
-      storage.set(`settings.${String(key)}`, JSON.stringify(value));
+      const k = settingStorageKey(String(key), currentScope().vehicleId);
+      if (isSimulated() && sandboxedKeys.has(String(key))) simOverlay.set(k, JSON.stringify(value));
+      else storage.set(k, JSON.stringify(value));
       set({ [key]: value } as Partial<AppSettingsState>);
     },
     /** Re-reads every setting from storage. Needed after a restore, which
@@ -201,4 +294,9 @@ export const useAppSettings = create<AppSettingsState>((set) => {
       );
     },
   };
+});
+
+onScopeChange(() => {
+  simOverlay.clear();
+  useAppSettings.getState().reload();
 });

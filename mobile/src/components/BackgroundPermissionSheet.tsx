@@ -1,9 +1,10 @@
 import React from "react";
-import { View, Text, Modal, StyleSheet, Pressable } from "react-native";
+import { View, Text, Modal, StyleSheet } from "react-native";
+import { PrimaryButton, SecondaryButton } from "@/components/ui";
 import { useTranslation } from "react-i18next";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useTheme } from "@/design/theme";
-import { DSSpace, DSRadius, brandPrimary, withAlpha } from "@/design/tokens";
+import { DSSpace, DSRadius, withAlpha } from "@/design/tokens";
 import { useAppSettings } from "@/core/settings/appSettings";
 import { useTripRecorder } from "@/core/trip/tripRecorder";
 import { tripNotification } from "@/core/notifications/tripNotification";
@@ -36,10 +37,10 @@ export function BackgroundPermissionSheet() {
 
   return (
     <Modal visible={visible} transparent animationType="fade" onRequestClose={later}>
-      <View style={styles.backdrop}>
-        <View style={[styles.card, { backgroundColor: colors.canvasElevated }]}>
-          <View style={[styles.icon, { backgroundColor: withAlpha(brandPrimary, 0.14) }]}>
-            <MaterialCommunityIcons name="bell-badge-outline" size={26} color={brandPrimary} />
+      <View style={[styles.backdrop, { backgroundColor: withAlpha(colors.canvas, 0.7) }]}>
+        <View style={[styles.card, { backgroundColor: colors.canvasElevated, borderColor: colors.glassEdgeHi }]}>
+          <View style={[styles.icon, { backgroundColor: withAlpha(colors.accent, 0.14) }]}>
+            <MaterialCommunityIcons name="bell-badge-outline" size={26} color={colors.accent} />
           </View>
           <Text style={[styles.title, { color: colors.contentPrimary }]}>
             {t("background.prompt.title")}
@@ -47,16 +48,8 @@ export function BackgroundPermissionSheet() {
           <Text style={[styles.body, { color: colors.contentSecondary }]}>
             {t("background.prompt.body")}
           </Text>
-          <Pressable onPress={allow} style={[styles.primary, { backgroundColor: brandPrimary }]}>
-            <Text style={{ color: "#fff", fontWeight: "700", fontSize: 15 }}>
-              {t("background.prompt.allow")}
-            </Text>
-          </Pressable>
-          <Pressable onPress={later} style={styles.secondary} hitSlop={6}>
-            <Text style={{ color: colors.contentSecondary, fontWeight: "600", fontSize: 14 }}>
-              {t("background.prompt.later")}
-            </Text>
-          </Pressable>
+          <PrimaryButton label={t("background.prompt.allow")} onPress={allow} style={{ alignSelf: "stretch" }} />
+          <SecondaryButton size="sm" label={t("background.prompt.later")} onPress={later} style={{ marginTop: DSSpace.s2 }} />
         </View>
       </View>
     </Modal>
@@ -66,7 +59,6 @@ export function BackgroundPermissionSheet() {
 const styles = StyleSheet.create({
   backdrop: {
     flex: 1,
-    backgroundColor: "rgba(0,0,0,0.45)",
     alignItems: "center",
     justifyContent: "center",
     padding: DSSpace.s6,
@@ -75,6 +67,7 @@ const styles = StyleSheet.create({
     width: "100%",
     maxWidth: 360,
     borderRadius: DSRadius.card,
+    borderWidth: StyleSheet.hairlineWidth,
     padding: DSSpace.s6,
     alignItems: "center",
   },

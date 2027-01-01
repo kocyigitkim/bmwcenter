@@ -1,16 +1,17 @@
 import React, { useEffect, useState } from "react";
-import { View, Text, ScrollView, StyleSheet, Pressable } from "react-native";
-import { useLocalSearchParams, useRouter } from "expo-router";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { View, Text, StyleSheet } from "react-native";
+import { Screen, GlassCard, Section, ListRow, EmptyState } from "@/components/ui";
+import { useLocalSearchParams } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { eq } from "drizzle-orm";
 import { useTheme } from "@/design/theme";
-import { DSSpace, DSRadius, brandPrimary } from "@/design/tokens";
+import { DSSpace } from "@/design/tokens";
 import { Formatters } from "@/design/formatters";
 import { useAppSettings } from "@/core/settings/appSettings";
 import { db } from "@/core/storage/db";
 import { dtcRecords } from "@/core/storage/schema";
+import { ownedByActiveVehicle } from "@/core/vehicle/vehicleScope";
 import type { FreezeFrameValues } from "@/core/obd/freezeFrame";
 
 /**
@@ -22,8 +23,6 @@ export default function FreezeFrameScreen() {
   const { code } = useLocalSearchParams<{ code: string }>();
   const { t } = useTranslation();
   const { colors } = useTheme();
-  const insets = useSafeAreaInsets();
-  const router = useRouter();
   const settings = useAppSettings();
   const [frame, setFrame] = useState<FreezeFrameValues | undefined>();
   const [capturedAt, setCapturedAt] = useState<number | undefined>();
@@ -33,7 +32,7 @@ export default function FreezeFrameScreen() {
     if (!code) return;
     db.select()
       .from(dtcRecords)
-      .where(eq(dtcRecords.code, code))
+      .where(ownedByActiveVehicle(dtcRecords.vehicleId, eq(dtcRecords.code, code)))
       .then((rows) => {
         const withFrame = rows.find((r) => r.freezeFrameJSON);
         if (withFrame?.freezeFrameJSON) {
@@ -65,54 +64,26 @@ export default function FreezeFrameScreen() {
     : [];
 
   return (
-    <ScrollView
-      style={{ backgroundColor: colors.canvas }}
-      contentContainerStyle={{ paddingTop: insets.top + DSSpace.s4, paddingBottom: DSSpace.s8 }}
-    >
-      <View style={styles.header}>
-        <Pressable onPress={() => router.back()} hitSlop={8}>
-          <MaterialCommunityIcons name="chevron-left" size={28} color={brandPrimary} />
-        </Pressable>
-        <Text style={[styles.title, { color: colors.contentPrimary }]}>{t("freezeFrame.title")}</Text>
-      </View>
-
-      <View style={{ paddingHorizontal: DSSpace.screenEdge }}>
-        <Text style={{ color: colors.contentPrimary, fontSize: 26, fontWeight: "700" }}>{code}</Text>
-        <Text style={{ color: colors.contentSecondary, fontSize: 13, marginTop: 2, marginBottom: DSSpace.s4 }}>
-          {t("freezeFrame.subtitle")}
-        </Text>
-      </View>
-
+    <Screen back title={t("freezeFrame.title")} subtitle={`${code ?? ""} · ${t("freezeFrame.subtitle")}`}>
       {loading ? null : rows.length === 0 ? (
-        <View style={[styles.emptyCard, { backgroundColor: colors.surface1 }]}>
-          <MaterialCommunityIcons name="camera-off-outline" size={22} color={colors.contentTertiary} />
-          <Text style={{ color: colors.contentSecondary, fontSize: 13, flex: 1, lineHeight: 18 }}>
-            {t("freezeFrame.empty")}
-          </Text>
-        </View>
+        <EmptyState icon="camera-off-outline" title={t("freezeFrame.empty")} />
       ) : (
         <>
           {frame?.triggerCode && frame.triggerCode !== code && (
-            <View style={[styles.noticeCard, { backgroundColor: colors.surface1 }]}>
-              <MaterialCommunityIcons name="information-outline" size={16} color={colors.semAttention} />
-              <Text style={{ color: colors.contentSecondary, fontSize: 12, flex: 1 }}>
-                {t("freezeFrame.otherTrigger", { code: frame.triggerCode })}
-              </Text>
-            </View>
-          )}
-          <View style={[styles.card, { backgroundColor: colors.surface1 }]}>
-            {rows.map((r, i) => (
-              <View
-                key={r.label}
-                style={[styles.row, i > 0 && { borderTopColor: colors.hairline, borderTopWidth: StyleSheet.hairlineWidth }]}
-              >
-                <Text style={{ color: colors.contentPrimary, flex: 1, fontSize: 15 }}>{r.label}</Text>
-                <Text style={{ color: colors.contentSecondary, fontSize: 15, fontVariant: ["tabular-nums"] }}>
-                  {r.value}
+            <GlassCard padding={DSSpace.s3}>
+              <View style={styles.notice}>
+                <MaterialCommunityIcons name="information-outline" size={16} color={colors.semAttention} />
+                <Text style={{ color: colors.contentSecondary, fontSize: 12, flex: 1 }}>
+                  {t("freezeFrame.otherTrigger", { code: frame.triggerCode })}
                 </Text>
               </View>
+            </GlassCard>
+          )}
+          <Section>
+            {rows.map((r) => (
+              <ListRow key={r.label} title={r.label} value={r.value} />
             ))}
-          </View>
+          </Section>
           {capturedAt != null && (
             <Text style={[styles.footnote, { color: colors.contentTertiary }]}>
               {t("freezeFrame.capturedAt", { date: new Date(capturedAt).toLocaleString() })}
@@ -120,31 +91,11 @@ export default function FreezeFrameScreen() {
           )}
         </>
       )}
-    </ScrollView>
+    </Screen>
   );
 }
 
 const styles = StyleSheet.create({
-  header: { flexDirection: "row", alignItems: "center", gap: DSSpace.s2, paddingHorizontal: DSSpace.screenEdge, marginBottom: DSSpace.s3 },
-  title: { fontSize: 22, fontWeight: "700" },
-  card: { marginHorizontal: DSSpace.screenEdge, borderRadius: DSRadius.card, overflow: "hidden" },
-  row: { flexDirection: "row", alignItems: "center", paddingHorizontal: DSSpace.s4, paddingVertical: 13 },
-  emptyCard: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: DSSpace.s3,
-    marginHorizontal: DSSpace.screenEdge,
-    padding: DSSpace.cardPadding,
-    borderRadius: DSRadius.card,
-  },
-  noticeCard: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: DSSpace.s2,
-    marginHorizontal: DSSpace.screenEdge,
-    marginBottom: DSSpace.cardGap,
-    padding: DSSpace.s3,
-    borderRadius: DSRadius.tile,
-  },
-  footnote: { fontSize: 11, paddingHorizontal: DSSpace.screenEdge + DSSpace.s1, marginTop: DSSpace.s2 },
+  notice: { flexDirection: "row", alignItems: "center", gap: DSSpace.s2 },
+  footnote: { fontSize: 11, paddingHorizontal: DSSpace.s1 },
 });

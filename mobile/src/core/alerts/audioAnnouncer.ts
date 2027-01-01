@@ -15,21 +15,22 @@ function speak(text: string, languageCode: string) {
 }
 
 export const AudioAnnouncer = {
+  stop() {
+    Speech.stop();
+  },
+
   announce(text: string, severity: AlertSeverity) {
     const settings = useAppSettings.getState();
-    if (!settings.spokenAlerts) return;
+    if (!settings.enableAlerts || !settings.spokenAlerts) return;
     if (severity === "info") return;
     speak(text, settings.languageCode);
   },
 
-  /** Coolant/overheat cues are safety-critical — spoken even if the user muted alerts/coaching.
-   * Otherwise "Spoken alerts" is the master switch: off means silent, full stop — Care's own
-   * "Spoken coaching cues" toggle can only narrow further (coach/celebration chatter), never
-   * bypass the master switch. */
+  /** Spoken alerts is the master switch for every spoken cue, including overheat warnings. */
   announceCare(text: string, severity: CueSeverity, cueId = "") {
+    void cueId;
     const settings = useAppSettings.getState();
-    const isForcedOverheatCue = cueId.startsWith("overheat.") && (severity === "protective" || severity === "critical");
-    if (!isForcedOverheatCue && !settings.spokenAlerts) return;
+    if (!settings.enableAlerts || !settings.spokenAlerts) return;
     if ((severity === "coach" || severity === "celebration") && !(settings.careSpokenCues || severity === "celebration")) return;
     speak(text, settings.languageCode);
   },

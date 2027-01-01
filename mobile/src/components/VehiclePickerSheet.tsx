@@ -1,9 +1,10 @@
 import React, { useMemo, useState } from "react";
-import { View, Text, Modal, ScrollView, StyleSheet, Pressable, TextInput } from "react-native";
+import { View, Text, Modal, ScrollView, StyleSheet, TextInput } from "react-native";
+import { AmbientBackground, GlassCard, ScreenHeader, glassSurface } from "@/components/ui";
 import { useTranslation } from "react-i18next";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useTheme } from "@/design/theme";
-import { DSSpace, DSRadius, brandPrimary } from "@/design/tokens";
+import { DSSpace, DSRadius } from "@/design/tokens";
 import {
   allMakes,
   engineLabelFor,
@@ -44,13 +45,9 @@ export function VehiclePickerSheet({ visible, onClose, onSelect }: Props) {
   return (
     <Modal visible={visible} animationType="slide" onRequestClose={close}>
       <View style={{ flex: 1, backgroundColor: colors.canvas }}>
-        <View style={[styles.header, { borderBottomColor: colors.hairline }]}>
-          <Pressable onPress={make ? () => setMake(undefined) : close} hitSlop={8}>
-            <MaterialCommunityIcons name={make ? "chevron-left" : "close"} size={26} color={brandPrimary} />
-          </Pressable>
-          <Text style={[styles.title, { color: colors.contentPrimary }]}>
-            {make ?? t("settings.vehicle.pickMake")}
-          </Text>
+        <AmbientBackground />
+        <View style={styles.header}>
+          <ScreenHeader onBack={make ? () => setMake(undefined) : close} title={make ?? t("settings.vehicle.pickMake")} />
         </View>
 
         {!make && (
@@ -60,51 +57,48 @@ export function VehiclePickerSheet({ visible, onClose, onSelect }: Props) {
             placeholder={t("settings.vehicle.searchMake")}
             placeholderTextColor={colors.contentTertiary}
             autoCorrect={false}
-            style={[styles.search, { color: colors.contentPrimary, backgroundColor: colors.surface1 }]}
+            selectionColor={colors.accent}
+            style={[styles.search, { color: colors.contentPrimary, ...glassSurface(colors) }]}
           />
         )}
 
         <ScrollView contentContainerStyle={{ padding: DSSpace.screenEdge, gap: DSSpace.s2 }}>
           {!make &&
             makes.map((m) => (
-              <Pressable key={m} onPress={() => setMake(m)} style={[styles.row, { backgroundColor: colors.surface1 }]}>
-                <Text style={{ color: colors.contentPrimary, flex: 1 }}>{m}</Text>
-                <MaterialCommunityIcons name="chevron-right" size={18} color={colors.contentTertiary} />
-              </Pressable>
+              <GlassCard key={m} padding={14} onPress={() => setMake(m)}>
+                <View style={styles.row}>
+                  <Text style={{ color: colors.contentPrimary, flex: 1 }}>{m}</Text>
+                  <MaterialCommunityIcons name="chevron-right" size={18} color={colors.contentTertiary} />
+                </View>
+              </GlassCard>
             ))}
 
           {make && (
             <>
-              <Pressable
+              <GlassCard
+                padding={14}
                 onPress={() => {
                   onSelect(make, undefined);
                   close();
                 }}
-                style={[styles.row, { backgroundColor: colors.surface1 }]}
               >
-                <View style={{ flex: 1 }}>
-                  <Text style={{ color: colors.contentPrimary }}>{t("settings.vehicle.makeOnly")}</Text>
-                  <Text style={{ color: colors.contentTertiary, fontSize: 11 }}>
-                    {t("settings.vehicle.makeOnlyHint")}
-                  </Text>
-                </View>
-              </Pressable>
+                <Text style={{ color: colors.contentPrimary }}>{t("settings.vehicle.makeOnly")}</Text>
+                <Text style={{ color: colors.contentTertiary, fontSize: 11 }}>{t("settings.vehicle.makeOnlyHint")}</Text>
+              </GlassCard>
               {models.map((entry) => (
-                <Pressable
+                <GlassCard
                   key={entry.id}
+                  padding={14}
                   onPress={() => {
                     onSelect(make, entry);
                     close();
                   }}
-                  style={[styles.row, { backgroundColor: colors.surface1 }]}
                 >
-                  <View style={{ flex: 1 }}>
-                    <Text style={{ color: colors.contentPrimary, fontWeight: "600" }}>{entry.model}</Text>
-                    <Text style={{ color: colors.contentSecondary, fontSize: 11 }}>
-                      {engineLabelFor(entry)} · {t("settings.vehicle.thermostat", { value: entry.tstat })}
-                    </Text>
-                  </View>
-                </Pressable>
+                  <Text style={{ color: colors.contentPrimary, fontWeight: "600" }}>{entry.model}</Text>
+                  <Text style={{ color: colors.contentSecondary, fontSize: 11 }}>
+                    {engineLabelFor(entry)} · {t("settings.vehicle.thermostat", { value: entry.tstat })}
+                  </Text>
+                </GlassCard>
               ))}
             </>
           )}
@@ -115,20 +109,7 @@ export function VehiclePickerSheet({ visible, onClose, onSelect }: Props) {
 }
 
 const styles = StyleSheet.create({
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: DSSpace.s2,
-    padding: DSSpace.screenEdge,
-    paddingTop: DSSpace.s8,
-    borderBottomWidth: StyleSheet.hairlineWidth,
-  },
-  title: { fontSize: 20, fontWeight: "700", flex: 1 },
-  search: {
-    marginHorizontal: DSSpace.screenEdge,
-    marginTop: DSSpace.s3,
-    padding: DSSpace.s3,
-    borderRadius: DSRadius.card,
-  },
-  row: { flexDirection: "row", alignItems: "center", padding: DSSpace.cardPadding, borderRadius: DSRadius.card },
+  header: { padding: DSSpace.screenEdge, paddingTop: DSSpace.s8 },
+  search: { marginHorizontal: DSSpace.screenEdge, padding: DSSpace.s3, borderRadius: DSRadius.glass },
+  row: { flexDirection: "row", alignItems: "center" },
 });

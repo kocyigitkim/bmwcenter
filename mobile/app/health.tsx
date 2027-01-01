@@ -1,11 +1,11 @@
 import React, { useCallback, useState } from "react";
-import { View, Text, ScrollView, StyleSheet, Pressable, ActivityIndicator } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { View, Text, StyleSheet, ActivityIndicator } from "react-native";
+import { Screen, GlassCard, ProgressBar } from "@/components/ui";
 import { useTranslation } from "react-i18next";
-import { useFocusEffect, useRouter } from "expo-router";
+import { useFocusEffect } from "expo-router";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useTheme } from "@/design/theme";
-import { DSSpace, DSRadius, brandPrimary, withAlpha } from "@/design/tokens";
+import { DSSpace, ITALIC_NUM, withAlpha } from "@/design/tokens";
 import { loadHealthReport } from "@/core/health/healthRepository";
 import type { CategoryHealth, HealthGrade, HealthReport } from "@/core/health/healthScore";
 
@@ -23,8 +23,6 @@ const CATEGORY_ICON: Record<string, IconName> = {
 export default function HealthScreen() {
   const { t } = useTranslation();
   const { colors } = useTheme();
-  const insets = useSafeAreaInsets();
-  const router = useRouter();
   const [report, setReport] = useState<HealthReport | undefined>();
   const [loading, setLoading] = useState(true);
 
@@ -56,23 +54,13 @@ export default function HealthScreen() {
   };
 
   return (
-    <ScrollView
-      style={{ backgroundColor: colors.canvas }}
-      contentContainerStyle={{ paddingTop: insets.top + DSSpace.s4, paddingBottom: DSSpace.s8 }}
-    >
-      <View style={styles.header}>
-        <Pressable onPress={() => router.back()} hitSlop={8}>
-          <MaterialCommunityIcons name="chevron-left" size={28} color={brandPrimary} />
-        </Pressable>
-        <Text style={[styles.title, { color: colors.contentPrimary }]}>{t("health.title")}</Text>
-      </View>
-
+    <Screen back title={t("health.title")}>
       {loading && !report ? (
-        <ActivityIndicator style={{ marginTop: DSSpace.s8 }} />
+        <ActivityIndicator style={{ marginTop: DSSpace.s8 }} color={colors.accent} />
       ) : !report ? null : (
         <>
-          <View style={[styles.hero, { backgroundColor: colors.surface1 }]}>
-            <Text style={[styles.heroScore, { color: gradeColor(report.overallGrade) }]}>
+          <GlassCard glow glowColor={gradeColor(report.overallGrade)} style={{ alignItems: "center" }}>
+            <Text style={[styles.heroScore, ITALIC_NUM, { color: gradeColor(report.overallGrade) }]}>
               {report.overallScore ?? "--"}
             </Text>
             <Text style={{ color: colors.contentSecondary, fontSize: 13 }}>
@@ -83,7 +71,7 @@ export default function HealthScreen() {
                 {t("health.unknownHint", { count: report.unknownCount })}
               </Text>
             )}
-          </View>
+          </GlassCard>
 
           {report.categories.map((c) => (
             <CategoryCard key={c.category} category={c} color={gradeColor(c.grade)} />
@@ -92,7 +80,7 @@ export default function HealthScreen() {
           <Text style={[styles.footnote, { color: colors.contentTertiary }]}>{t("health.footnote")}</Text>
         </>
       )}
-    </ScrollView>
+    </Screen>
   );
 }
 
@@ -101,7 +89,7 @@ function CategoryCard({ category, color }: { category: CategoryHealth; color: st
   const { colors } = useTheme();
 
   return (
-    <View style={[styles.card, { backgroundColor: colors.surface1 }]}>
+    <GlassCard>
       <View style={styles.cardHeader}>
         <View style={[styles.icon, { backgroundColor: withAlpha(color, 0.14) }]}>
           <MaterialCommunityIcons name={CATEGORY_ICON[category.category] ?? "engine"} size={18} color={color} />
@@ -114,14 +102,14 @@ function CategoryCard({ category, color }: { category: CategoryHealth; color: st
             {t(`health.confidence.${category.confidence}`)}
           </Text>
         </View>
-        <Text style={{ color, fontSize: 18, fontWeight: "700", fontVariant: ["tabular-nums"] }}>
+        <Text style={[ITALIC_NUM, { color, fontSize: 20 }]}>
           {category.score ?? "--"}
         </Text>
       </View>
 
       {category.score != null && (
-        <View style={[styles.bar, { backgroundColor: colors.surface2 }]}>
-          <View style={[styles.barFill, { width: `${category.score}%` as `${number}%`, backgroundColor: color }]} />
+        <View style={{ marginTop: DSSpace.s3 }}>
+          <ProgressBar frac={category.score / 100} semantic="nominal" fill={color} width="100%" />
         </View>
       )}
 
@@ -139,32 +127,14 @@ function CategoryCard({ category, color }: { category: CategoryHealth; color: st
           {t(category.grade === "unknown" ? "health.noBasis" : "health.noFindings")}
         </Text>
       )}
-    </View>
+    </GlassCard>
   );
 }
 
 const styles = StyleSheet.create({
-  header: { flexDirection: "row", alignItems: "center", gap: DSSpace.s2, paddingHorizontal: DSSpace.screenEdge, marginBottom: DSSpace.s4 },
-  title: { fontSize: 22, fontWeight: "700" },
-  hero: {
-    marginHorizontal: DSSpace.screenEdge,
-    marginBottom: DSSpace.cardGap,
-    paddingVertical: DSSpace.s6,
-    paddingHorizontal: DSSpace.cardPadding,
-    borderRadius: DSRadius.card,
-    alignItems: "center",
-  },
-  heroScore: { fontSize: 52, fontWeight: "800", fontVariant: ["tabular-nums"] },
-  card: {
-    marginHorizontal: DSSpace.screenEdge,
-    marginBottom: DSSpace.cardGap,
-    padding: DSSpace.cardPadding,
-    borderRadius: DSRadius.card,
-  },
+  heroScore: { fontSize: 52 },
   cardHeader: { flexDirection: "row", alignItems: "center", gap: DSSpace.s3 },
   icon: { width: 32, height: 32, borderRadius: 9, alignItems: "center", justifyContent: "center" },
-  bar: { height: 6, borderRadius: 3, overflow: "hidden", marginTop: DSSpace.s3 },
-  barFill: { height: 6, borderRadius: 3 },
   evidenceRow: { flexDirection: "row", alignItems: "flex-start", marginTop: DSSpace.s2 },
-  footnote: { fontSize: 11, lineHeight: 16, paddingHorizontal: DSSpace.screenEdge + DSSpace.s1, marginTop: DSSpace.s2 },
+  footnote: { fontSize: 11, lineHeight: 16, paddingHorizontal: DSSpace.s1 },
 });

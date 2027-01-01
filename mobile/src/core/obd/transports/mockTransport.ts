@@ -1,4 +1,5 @@
 import { Buffer } from "buffer";
+import { driveState, mode22Bytes } from "./mode22Simulation";
 import type { ConnectionState, DiscoveredDevice, OBDTransport } from "../obdTransport";
 
 function buildSupportedBitmask(pids: number[], base: number): string {
@@ -32,6 +33,14 @@ export class MockOBDTransport implements OBDTransport {
   private lineListeners = new Set<(l: string) => void>();
   private startedAt = Date.now();
   private storedDTCs = ["P0301", "P0171"];
+  /** Header set by ATSH. Like the real car, Mode 22 answers only on 7DF (DME) or 7E1 (transmission). */
+  private header = "7DF";
+  /** Tests set this to make the simulated ECU refuse multi-DID requests. */
+  rejectBatches = false;
+  /** Tests: DIDs the simulated ECU refuses with 7F 22 31. Empty in normal simulation. */
+  refusedDids = new Set<number>();
+  /** Tests: a second ECU adds `7F 22 31` before a single-DID answer. */
+  mixedEcu = false;
 
   get state(): ConnectionState {
     return this._state;
@@ -82,15 +91,41 @@ export class MockOBDTransport implements OBDTransport {
   private simulate(command: string): string {
     const cmd = command.toUpperCase().trim();
     const elapsedS = (Date.now() - this.startedAt) / 1000;
-    const phase = (elapsedS % 60) / 60;
-    const rpm = Math.round(850 + Math.max(0, Math.sin(phase * Math.PI * 2)) * 2200);
-    const speedKmh = Math.max(0, Math.round(Math.sin(phase * Math.PI * 2 - 0.3) * 90));
-    const coolant = Math.min(92, 20 + elapsedS * 0.5);
+    const drive = driveState(elapsedS);
+    const { phase, rpm, speedKmh, coolant } = drive;
 
     const hexByte = (n: number) => Math.max(0, Math.min(255, Math.round(n))).toString(16).toUpperCase().padStart(2, "0");
     const hex16 = (n: number) => Math.max(0, Math.min(65535, Math.round(n))).toString(16).toUpperCase().padStart(4, "0");
 
+    if (cmd === "ATDPN") return "A6\r>";
+    if (cmd.startsWith("ATSH")) this.header = cmd.slice(4);
     if (cmd.startsWith("AT")) return "OK\r>";
+    if (cmd === "1003") return "50 03 00 32 01 F4\r>";
+    if (/^22([0-9A-F]{4}){1,3}$/.test(cmd)) {
+      const dids = (cmd.slice(2).match(/.{4}/g) ?? []).map((h) => parseInt(h, 16));
+      if (this.header !== "7DF") return "NO DATA\r>";
+      if (dids.length > 1 && this.rejectBatches) return "7F 22 13\r>";
+      const out: number[] = [0x62];
+      for (const did of dids) {
+        if (this.refusedDids.has(did)) return "7F 22 31\r>";
+        const bytes = mode22Bytes(did, drive);
+        if (!bytes) return "NO DATA\r>";
+        out.push(did >> 8, did & 0xff, ...bytes);
+      }
+      const hex = out.map(hexByte);
+      // Replies over 7 bytes come back as an ELM multi-line ISO-TP dump (`00C`, `0:`, `1:`).
+      if (hex.length > 7) {
+        const lines = [hex.length.toString(16).toUpperCase().padStart(3, "0"), `0: ${hex.slice(0, 6).join(" ")}`];
+        for (let i = 6, n = 1; i < hex.length; i += 7, n++) lines.push(`${n}: ${hex.slice(i, i + 7).join(" ")}`);
+        return `${lines.join("\r")}\r>`;
+      }
+      // A second ECU refuses on the functional address while the DME answers.
+      return this.mixedEcu && dids.length === 1 ? `7F 22 31\r${hex.join(" ")}\r>` : `${hex.join(" ")}\r>`;
+    }
+    if (cmd === "0101") {
+      const n = this.storedDTCs.length;
+      return `41 01 ${hexByte((n > 0 ? 0x80 : 0) | n)} 07 E5 00\r>`;
+    }
     if (cmd === "0100") return `41 00 ${buildSupportedBitmask(PAGE0_PIDS, 0x00)}\r>`;
     if (cmd === "0120") return `41 20 ${buildSupportedBitmask(PAGE1_PIDS, 0x20)}\r>`;
     if (cmd === "0140") return `41 40 ${buildSupportedBitmask(PAGE2_PIDS, 0x40)}\r>`;
@@ -100,12 +135,15 @@ export class MockOBDTransport implements OBDTransport {
       const hex = Buffer.from(vin, "ascii").toString("hex").toUpperCase();
       return `49 02 01 ${hex.match(/.{1,2}/g)?.join(" ")}\r>`;
     }
-    if (cmd === "03") {
-      // Stored DTCs.
-      const pairs = this.storedDTCs.map((code) => encodeDtc(code)).join(" ");
-      return this.storedDTCs.length ? `43 ${pairs}\r>` : "NO DATA\r>";
-    }
-    if (cmd === "07") return "NO DATA\r>"; // no pending DTCs simulated
+    // CAN single frame as printed with headers off: service, code count, codes, zero padding (7 data bytes).
+    const dtcFrame = (service: string, codes: string[]) => {
+      const bytes = [service, hexByte(codes.length), ...codes.map((c) => encodeDtc(c))].join(" ").split(" ");
+      while (bytes.length < 8) bytes.push("00");
+      return `${bytes.join(" ")}\r>`;
+    };
+    if (cmd === "03") return dtcFrame("43", this.storedDTCs);
+    if (cmd === "07") return dtcFrame("47", []); // no pending DTCs simulated
+    if (cmd === "0A") return dtcFrame("4A", []);
     if (cmd === "04") {
       this.storedDTCs = [];
       return "44\r>";

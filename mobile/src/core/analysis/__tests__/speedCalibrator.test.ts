@@ -1,5 +1,6 @@
 import { speedCalibrator, SPEED_CAL_REQUIRED_SAMPLES } from "../speedCalibrator";
 import { storage, useAppSettings } from "../../settings/appSettings";
+import { setScope } from "../../session/scope";
 
 const goodFix = { latitude: 41, longitude: 29, accuracy: 4, gpsSpeedMs: 100 / 3.6, timestamp: 0 };
 
@@ -15,6 +16,7 @@ function drive(obdKmh: number, gpsKmh: number, count: number, startT: number) {
 
 describe("speedCalibrator", () => {
   beforeEach(() => {
+    setScope({ simulated: false, vehicleId: undefined });
     speedCalibrator.reset();
   });
 

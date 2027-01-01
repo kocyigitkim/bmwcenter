@@ -7,6 +7,8 @@ import type { VehicleSnapshot } from "../obd/vehicleSnapshot";
 import type { Trip } from "../storage/models";
 import type { CareCue, CareContext } from "./careTypes";
 import type { CareFeature } from "./careFeature";
+import { activeVehicleId } from "../vehicle/useGarage";
+import { ownedByActiveVehicle } from "../vehicle/vehicleScope";
 
 const REDLINE_RPM = 6500;
 const COOLANT_ALARM_C = 112;
@@ -92,7 +94,7 @@ class AdaptiveMaintenance implements CareFeature {
 
   private async applyLedger(distanceKm: number, severity: number): Promise<void> {
     for (const key of LEDGER_KEYS) {
-      const rows = await db.select().from(maintenanceLedger).where(eq(maintenanceLedger.itemKey, key));
+      const rows = await db.select().from(maintenanceLedger).where(ownedByActiveVehicle(maintenanceLedger.vehicleId, eq(maintenanceLedger.itemKey, key)));
       const existing = rows[0];
       if (existing) {
         const actualKm = existing.actualKm + distanceKm;
@@ -101,7 +103,7 @@ class AdaptiveMaintenance implements CareFeature {
         const severityAvg = (existing.severityAvg * (n - 1) + severity) / n;
         await db.update(maintenanceLedger).set({ actualKm, effectiveKm, severityAvg }).where(eq(maintenanceLedger.id, existing.id));
       } else {
-        await db.insert(maintenanceLedger).values({ itemKey: key, actualKm: distanceKm, effectiveKm: distanceKm * severity, severityAvg: severity });
+        await db.insert(maintenanceLedger).values({ vehicleId: activeVehicleId() ?? null, itemKey: key, actualKm: distanceKm, effectiveKm: distanceKm * severity, severityAvg: severity });
       }
     }
   }

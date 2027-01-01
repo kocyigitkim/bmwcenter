@@ -1,11 +1,11 @@
 import React, { useEffect, useMemo, useState } from "react";
-import { View, Text, ScrollView, StyleSheet, Pressable } from "react-native";
-import { useLocalSearchParams, useRouter } from "expo-router";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { View, Text, StyleSheet } from "react-native";
+import { Screen, GlassCard } from "@/components/ui";
+import { useLocalSearchParams } from "expo-router";
 import { useTranslation } from "react-i18next";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useTheme } from "@/design/theme";
-import { DSSpace, DSRadius, brandPrimary } from "@/design/tokens";
+import { DSSpace, DSFont, ITALIC_NUM } from "@/design/tokens";
 import { Formatters } from "@/design/formatters";
 import { MetricChart } from "@/components/MetricChart";
 import { useAppSettings } from "@/core/settings/appSettings";
@@ -23,8 +23,6 @@ export default function MetricScreen() {
   const { kind } = useLocalSearchParams<{ kind: string }>();
   const { t } = useTranslation();
   const { colors } = useTheme();
-  const insets = useSafeAreaInsets();
-  const router = useRouter();
   const settings = useAppSettings();
   const connected = useOBDStore((s) => s.connection.status === "connected");
   const [tick, setTick] = useState(0);
@@ -63,24 +61,13 @@ export default function MetricScreen() {
     : 0;
 
   return (
-    <ScrollView
-      style={{ backgroundColor: colors.canvas }}
-      contentContainerStyle={{ paddingTop: insets.top + DSSpace.s4, paddingBottom: DSSpace.s8 }}
-    >
-      <View style={styles.header}>
-        <Pressable onPress={() => router.back()} hitSlop={8}>
-          <MaterialCommunityIcons name="chevron-left" size={28} color={brandPrimary} />
-        </Pressable>
-        <MaterialCommunityIcons name={iconName} size={20} color={colors.contentSecondary} />
-        <Text style={[styles.title, { color: colors.contentPrimary }]}>{title}</Text>
-      </View>
-
+    <Screen back title={title} right={<MaterialCommunityIcons name={iconName} size={22} color={colors.accent} />}>
       {!metric ? (
         <Text style={[styles.notice, { color: colors.contentSecondary }]}>{t("metricGraph.notGraphable")}</Text>
       ) : (
         <>
-          <View style={[styles.card, { backgroundColor: colors.surface1 }]}>
-            <Text style={[styles.current, { color: colors.contentPrimary }]}>
+          <GlassCard glow>
+            <Text style={[styles.current, ITALIC_NUM, { color: colors.contentPrimary }]}>
               {series ? format(series.last) : "--"}
             </Text>
             <Text style={{ color: colors.contentTertiary, fontSize: 12 }}>
@@ -94,7 +81,7 @@ export default function MetricScreen() {
             <View style={{ marginTop: DSSpace.s4 }}>
               <MetricChart
                 samples={series?.samples ?? []}
-                color={brandPrimary}
+                color={colors.accent}
                 formatValue={format}
                 emptyText={connected ? t("metricGraph.waiting") : t("metricGraph.notConnected")}
               />
@@ -107,12 +94,12 @@ export default function MetricScreen() {
                 <Stat label={t("metricGraph.max")} value={format(series.max)} />
               </View>
             )}
-          </View>
+          </GlassCard>
 
           <Text style={[styles.footnote, { color: colors.contentTertiary }]}>{t("metricGraph.footnote")}</Text>
         </>
       )}
-    </ScrollView>
+    </Screen>
   );
 }
 
@@ -121,34 +108,14 @@ function Stat({ label, value }: { label: string; value: string }) {
   return (
     <View style={{ flex: 1, alignItems: "center" }}>
       <Text style={{ color: colors.contentTertiary, fontSize: 11 }}>{label}</Text>
-      <Text style={{ color: colors.contentPrimary, fontSize: 15, fontWeight: "600", fontVariant: ["tabular-nums"] }}>
-        {value}
-      </Text>
+      <Text style={[ITALIC_NUM, { color: colors.contentPrimary, fontSize: 16 }]}>{value}</Text>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: DSSpace.s2,
-    paddingHorizontal: DSSpace.screenEdge,
-    marginBottom: DSSpace.s4,
-  },
-  title: { fontSize: 22, fontWeight: "700" },
-  card: {
-    marginHorizontal: DSSpace.screenEdge,
-    padding: DSSpace.cardPadding,
-    borderRadius: DSRadius.card,
-  },
-  current: { fontSize: 34, fontWeight: "800", fontVariant: ["tabular-nums"] },
+  current: { fontSize: DSFont.metricXL },
   statsRow: { flexDirection: "row", marginTop: DSSpace.s4 },
-  notice: { paddingHorizontal: DSSpace.screenEdge, fontSize: 14, lineHeight: 20 },
-  footnote: {
-    fontSize: 11,
-    lineHeight: 16,
-    paddingHorizontal: DSSpace.screenEdge + DSSpace.s1,
-    marginTop: DSSpace.s4,
-  },
+  notice: { fontSize: 14, lineHeight: 20 },
+  footnote: { fontSize: 11, lineHeight: 16, paddingHorizontal: DSSpace.s1 },
 });

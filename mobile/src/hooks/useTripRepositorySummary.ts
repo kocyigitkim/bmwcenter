@@ -26,11 +26,12 @@ function rangeFor(period: SummaryPeriod): DateInterval {
 }
 
 /** Re-fetches on a light interval so dashboard cards stay fresh as trips are recorded. */
-export function useTripRepositorySummary(period: SummaryPeriod, pollMs = 5000): DrivingSummary {
+export function useTripRepositorySummary(period: SummaryPeriod, pollMs = 5000, enabled = true): DrivingSummary {
   const pricePerLiter = useEffectivePricePerLiter();
   const [summary, setSummary] = useState<DrivingSummary>(emptyDrivingSummary());
 
   useEffect(() => {
+    if (!enabled) return;
     let cancelled = false;
     const load = async () => {
       const range = rangeFor(period);
@@ -43,7 +44,7 @@ export function useTripRepositorySummary(period: SummaryPeriod, pollMs = 5000): 
       cancelled = true;
       clearInterval(handle);
     };
-  }, [period, pricePerLiter, pollMs]);
+  }, [period, pricePerLiter, pollMs, enabled]);
 
   return summary;
 }

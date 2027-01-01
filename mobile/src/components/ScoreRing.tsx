@@ -3,7 +3,8 @@ import { View, Text, StyleSheet } from "react-native";
 import { Canvas, Path, Skia } from "@shopify/react-native-skia";
 import { useTranslation } from "react-i18next";
 import { useTheme } from "@/design/theme";
-import { DSSpace, brandPrimary, brandSecondary } from "@/design/tokens";
+import { DSSpace, ITALIC_NUM } from "@/design/tokens";
+import { ProgressBar } from "@/components/ui";
 import { unavailable } from "@/design/formatters";
 import type { ScoreBreakdown } from "@/core/analysis/drivingScorer";
 
@@ -44,10 +45,10 @@ export function ScoreRing({ score, breakdown }: { score?: number; breakdown?: Sc
       <View style={{ width: DIAMETER, height: DIAMETER }}>
         <Canvas style={StyleSheet.absoluteFill}>
           <Path path={trackPath} style="stroke" strokeWidth={LINE_WIDTH} strokeCap="round" color={colors.hairline} />
-          {valuePath && <Path path={valuePath} style="stroke" strokeWidth={LINE_WIDTH} strokeCap="round" color={brandPrimary} />}
+          {valuePath && <Path path={valuePath} style="stroke" strokeWidth={LINE_WIDTH} strokeCap="round" color={colors.accent} />}
         </Canvas>
         <View style={[StyleSheet.absoluteFill, styles.center]}>
-          <Text style={[styles.scoreText, { color: colors.contentPrimary }]}>{score != null ? Math.round(score) : unavailable()}</Text>
+          <Text style={[styles.scoreText, ITALIC_NUM, { color: colors.contentPrimary }]}>{score != null ? Math.round(score) : unavailable()}</Text>
           <View style={[styles.badge, { backgroundColor: colors.surface2 }]}>
             <Text style={{ color: colors.contentSecondary, fontSize: 11 }}>{score != null ? t(badgeKey(score)) : unavailable()}</Text>
           </View>
@@ -59,9 +60,9 @@ export function ScoreRing({ score, breakdown }: { score?: number; breakdown?: Sc
           <ComponentBar label={t("score.acceleration")} value={breakdown.acceleration} ceiling={25} color={colors.semNominal} />
           <ComponentBar label={t("score.braking")} value={breakdown.braking} ceiling={25} color={colors.semAttention} />
           <ComponentBar label={t("score.cornering")} value={breakdown.cornering} ceiling={10} color={colors.semInfo} />
-          <ComponentBar label={t("score.speed")} value={breakdown.speed} ceiling={15} color={colors.semCold} />
+          <ComponentBar label={t("score.speed")} value={breakdown.speed} ceiling={15} color={colors.accentHi} />
           <ComponentBar label={t("score.idle")} value={breakdown.idle} ceiling={10} color={colors.semAttention} />
-          <ComponentBar label={t("score.efficiency")} value={breakdown.efficiency} ceiling={15} color={brandSecondary} />
+          <ComponentBar label={t("score.efficiency")} value={breakdown.efficiency} ceiling={15} color={colors.semInfo} />
         </View>
       )}
     </View>
@@ -76,8 +77,8 @@ function ComponentBar({ label, value, ceiling, color }: { label: string; value: 
       <Text style={[styles.barLabel, { color: colors.contentSecondary }]} numberOfLines={1}>
         {label}
       </Text>
-      <View style={[styles.barTrack, { backgroundColor: colors.surface2 }]}>
-        <View style={[styles.barFill, { width: `${pct * 100}%`, backgroundColor: color }]} />
+      <View style={{ flex: 1 }}>
+        <ProgressBar frac={pct} semantic="nominal" fill={color} width="100%" />
       </View>
       <Text style={[styles.barValue, { color: colors.contentTertiary }]}>{Math.round(value)}</Text>
     </View>
@@ -87,7 +88,7 @@ function ComponentBar({ label, value, ceiling, color }: { label: string; value: 
 const styles = StyleSheet.create({
   container: { alignItems: "center" },
   center: { alignItems: "center", justifyContent: "center" },
-  scoreText: { fontSize: 40, fontWeight: "700" },
+  scoreText: { fontSize: 40 },
   badge: { marginTop: 4, paddingHorizontal: 8, paddingVertical: 3, borderRadius: 999 },
   barRow: { flexDirection: "row", alignItems: "center", gap: 8 },
   barLabel: { width: 88, fontSize: 11 },

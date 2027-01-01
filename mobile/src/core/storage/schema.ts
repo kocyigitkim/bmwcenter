@@ -76,6 +76,16 @@ export const tripDiagnosticEvents = sqliteTable("trip_diagnostic_events", {
   contextJSON: text("context_json"),
 });
 
+/** Every Mode 22 read during a trip: one row per read, the decoded value in the table's unit and the payload bytes as hex. */
+export const tripMode22Samples = sqliteTable("trip_mode22_samples", {
+  id: integer("id").primaryKey({ autoIncrement: true }),
+  tripId: text("trip_id").notNull(),
+  ts: integer("ts").notNull(),
+  did: integer("did").notNull(),
+  value: real("value").notNull(),
+  raw: text("raw").notNull(),
+});
+
 export const drivingEvents = sqliteTable("driving_events", {
   id: integer("id").primaryKey({ autoIncrement: true }),
   tripId: text("trip_id"),
@@ -109,6 +119,7 @@ export const fuelPricePoints = sqliteTable("fuel_price_points", {
 });
 
 export const calibrationSamples = sqliteTable("calibration_samples", {
+  vehicleId: text("vehicle_id"),
   id: integer("id").primaryKey({ autoIncrement: true }),
   date: integer("date").notNull(),
   measuredL: real("measured_l").notNull(),
@@ -164,6 +175,7 @@ export const dtcRecords = sqliteTable("dtc_records", {
 });
 
 export const crankRecords = sqliteTable("crank_records", {
+  vehicleId: text("vehicle_id"),
   id: integer("id").primaryKey({ autoIncrement: true }),
   date: integer("date").notNull(),
   minVoltage: real("min_voltage").notNull(),
@@ -173,6 +185,7 @@ export const crankRecords = sqliteTable("crank_records", {
 });
 
 export const accelRecords = sqliteTable("accel_records", {
+  vehicleId: text("vehicle_id"),
   id: integer("id").primaryKey({ autoIncrement: true }),
   date: integer("date").notNull(),
   t0to100: real("t0_to_100"),
@@ -182,6 +195,7 @@ export const accelRecords = sqliteTable("accel_records", {
 });
 
 export const baselineMetrics = sqliteTable("baseline_metrics", {
+  vehicleId: text("vehicle_id"),
   id: integer("id").primaryKey({ autoIncrement: true }),
   key: text("key").notNull(),
   bucketKey: text("bucket_key").notNull().default(""),
@@ -196,6 +210,7 @@ export const baselineMetrics = sqliteTable("baseline_metrics", {
 });
 
 export const protectionEvents = sqliteTable("protection_events", {
+  vehicleId: text("vehicle_id"),
   id: text("id").primaryKey(),
   type: text("type").notNull(),
   severity: text("severity").notNull(),
@@ -235,6 +250,7 @@ export const streakState = sqliteTable("streak_state", {
 });
 
 export const maintenanceLedger = sqliteTable("maintenance_ledger", {
+  vehicleId: text("vehicle_id"),
   id: integer("id").primaryKey({ autoIncrement: true }),
   itemKey: text("item_key").notNull(),
   effectiveKm: real("effective_km").notNull().default(0),
@@ -245,6 +261,7 @@ export const maintenanceLedger = sqliteTable("maintenance_ledger", {
 });
 
 export const thermalEvents = sqliteTable("thermal_events", {
+  vehicleId: text("vehicle_id"),
   id: integer("id").primaryKey({ autoIncrement: true }),
   t: integer("t").notNull(),
   tli: real("tli").notNull(),

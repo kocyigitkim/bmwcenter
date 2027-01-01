@@ -26,6 +26,12 @@ export interface VehicleSnapshot {
   lowPressureFuelBar?: number;
   alternatorVoltage?: number;
   batterySocPct?: number;
+  /** Mode 22 duplicates of Mode 01 metrics. Unverified, so they never replace the Mode 01 field. */
+  coolantMode22C?: number;
+  throttleMode22Pct?: number;
+  pedalMode22Pct?: number;
+  timingMode22Deg?: number;
+  ambientMode22C?: number;
   baroKpa?: number;
   ambientC?: number;
   stftBank1?: number;
@@ -52,14 +58,11 @@ export function isStale(s: VehicleSnapshot): boolean {
   return Date.now() - s.timestamp > 3000;
 }
 
-/** Turbo boost (relative kPa). Prefers BMW Mode 22 charge pressure; else MAP - baro. */
+/** Turbo boost (relative kPa): MAP - baro from Mode 01; BMW Mode 22 charge pressure only as a fallback. */
 export function boostKpa(s: VehicleSnapshot): number | undefined {
-  if (s.boostActualKpa != null) {
-    const baro = s.baroKpa ?? 101.325;
-    return s.boostActualKpa - baro;
-  }
-  if (s.mapKpa == null || s.baroKpa == null) return undefined;
-  return s.mapKpa - s.baroKpa;
+  if (s.mapKpa != null && s.baroKpa != null) return s.mapKpa - s.baroKpa;
+  if (s.boostActualKpa != null) return s.boostActualKpa; // already relative: 4205 minus ambient 4201
+  return undefined;
 }
 
 export function boostBar(s: VehicleSnapshot): number | undefined {

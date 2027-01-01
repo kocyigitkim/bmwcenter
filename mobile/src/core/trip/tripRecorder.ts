@@ -2,10 +2,10 @@ import { create } from "zustand";
 import { db } from "../storage/db";
 import { tripSamples } from "../storage/schema";
 import { tripRepository } from "../storage/tripRepository";
+import { mode22Buffer } from "../storage/mode22Repository";
 import { locationProvider } from "./locationProvider";
 import { useAppSettings } from "../settings/appSettings";
-import { activeVehicleId } from "../vehicle/useGarage";
-import { vehicleRepository } from "../vehicle/vehicleRepository";
+import { registerBeforeScopeChange } from "../session/scope";
 import { maintenanceNotifier } from "../maintenance/maintenanceNotifier";
 import { metricHistory } from "../metrics/metricHistory";
 import { tripDiagnosticsWatcher } from "./tripDiagnosticsWatcher";
@@ -332,10 +332,7 @@ async function finalizeTrip(discard: boolean, set: (partial: Partial<TripRecorde
 
     await tripRepository.update(trip);
 
-    // The odometer is what maintenance intervals are measured against, so it
-    // advances with every trip we actually recorded.
-    const vehicleId = activeVehicleId();
-    if (vehicleId) await vehicleRepository.addDistance(vehicleId, trip.distanceKm);
+    // The odometer advances live (liveOdometer), not per saved trip.
     maintenanceNotifier.check().catch(() => undefined);
     publishWidgetState(Date.now(), true).catch(() => undefined);
 
@@ -358,6 +355,23 @@ async function finalizeTrip(discard: boolean, set: (partial: Partial<TripRecorde
   locationProvider.stop();
   set({ state: { kind: "idle" }, live: emptyLive() });
 }
+
+// A trip is finished into the store it belongs to before simulation or the
+// active vehicle changes.
+registerBeforeScopeChange(async () => {
+  if (currentTrip) await finalizeTrip(false, (p) => useTripRecorder.setState(p));
+  else useTripRecorder.setState({ state: { kind: "idle" } });
+  // Samples belong to the store of the scope being left.
+  await mode22Buffer.flush();
+});
+
+// Mode 22 samples are kept only while a trip is recording. They are written out when it pauses or
+// ends (a discarded trip's rows are dropped by deleteTrip first), and every few seconds meanwhile.
+// The trip row is inserted before the state turns "recording", so a sample always has an id to carry.
+mode22Buffer.activeTripId = () => {
+  const s = useTripRecorder.getState().state;
+  return s.kind === "recording" ? s.id : undefined;
+};
 
 export const useTripRecorder = create<TripRecorderStore>((set, get) => ({
   state: { kind: "idle" },
@@ -451,3 +465,7 @@ export const useTripRecorder = create<TripRecorderStore>((set, get) => ({
     }
   },
 }));
+
+useTripRecorder.subscribe((s, prev) => {
+  if (prev.state.kind === "recording" && s.state.kind !== "recording") void mode22Buffer.flush();
+});

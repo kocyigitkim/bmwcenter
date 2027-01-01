@@ -1,23 +1,11 @@
 import React, { useCallback, useMemo, useState } from "react";
-import {
-  View,
-  Text,
-  ScrollView,
-  StyleSheet,
-  Pressable,
-  TextInput,
-  Modal,
-  Switch,
-  Alert,
-  KeyboardAvoidingView,
-  Platform,
-} from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { View, Text, ScrollView, StyleSheet, TextInput, Alert } from "react-native";
+import { Screen, GlassCard, IconButton, Button, PrimaryButton, SecondaryButton, DangerButton, ProgressBar, SheetModal, SwitchRow, ListRow, Divided } from "@/components/ui";
 import { useTranslation } from "react-i18next";
-import { useFocusEffect, useRouter } from "expo-router";
+import { useFocusEffect } from "expo-router";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useTheme } from "@/design/theme";
-import { DSSpace, DSRadius, brandPrimary, withAlpha } from "@/design/tokens";
+import { DSSpace, withAlpha } from "@/design/tokens";
 import { Formatters } from "@/design/formatters";
 import { useAppSettings } from "@/core/settings/appSettings";
 import {
@@ -49,8 +37,6 @@ const ITEM_ICON: Record<string, IconName> = {
 export default function MaintenanceScreen() {
   const { t } = useTranslation();
   const { colors } = useTheme();
-  const insets = useSafeAreaInsets();
-  const router = useRouter();
   const settings = useAppSettings();
   const [items, setItems] = useState<ScheduledMaintenanceItem[]>([]);
   const [editing, setEditing] = useState<ScheduledMaintenanceItem | undefined>();
@@ -77,7 +63,7 @@ export default function MaintenanceScreen() {
       case "due":
         return colors.semAttention;
       case "soon":
-        return brandPrimary;
+        return colors.accent;
       case "ok":
         return colors.semNominal;
       case "unknown":
@@ -86,28 +72,13 @@ export default function MaintenanceScreen() {
   };
 
   return (
-    <View style={{ flex: 1, backgroundColor: colors.canvas }}>
-      <ScrollView contentContainerStyle={{ paddingTop: insets.top + DSSpace.s4, paddingBottom: DSSpace.s8 }}>
-        <View style={styles.header}>
-          <Pressable onPress={() => router.back()} hitSlop={8}>
-            <MaterialCommunityIcons name="chevron-left" size={28} color={brandPrimary} />
-          </Pressable>
-          <Text style={[styles.title, { color: colors.contentPrimary }]}>{t("maintenance.title")}</Text>
-          <View style={{ flex: 1 }} />
-          <Pressable onPress={() => setPicking(true)} hitSlop={8}>
-            <MaterialCommunityIcons name="plus" size={26} color={brandPrimary} />
-          </Pressable>
-        </View>
-
-        <View
-          style={[
-            styles.summary,
-            {
-              backgroundColor: colors.surface1,
-              borderLeftColor: attention.length > 0 ? colors.semAttention : colors.semNominal,
-            },
-          ]}
-        >
+    <>
+      <Screen
+        back
+        title={t("maintenance.title")}
+        right={<IconButton icon="plus" accessibilityLabel={t("maintenance.addTitle")} onPress={() => setPicking(true)} />}
+      >
+        <GlassCard glow glowColor={attention.length > 0 ? colors.semAttention : colors.semNominal}>
           <Text style={{ color: colors.contentPrimary, fontSize: 16, fontWeight: "700" }}>
             {attention.length > 0
               ? t("maintenance.needsAttention", { count: attention.length })
@@ -116,7 +87,7 @@ export default function MaintenanceScreen() {
           <Text style={{ color: colors.contentSecondary, fontSize: 12, marginTop: 2 }}>
             {t("maintenance.measuredAgainst", { odometer: Formatters.odometer(odometerKm, settings) })}
           </Text>
-        </View>
+        </GlassCard>
 
         {items.map((item) => (
           <ItemCard
@@ -129,7 +100,7 @@ export default function MaintenanceScreen() {
         ))}
 
         <Text style={[styles.footnote, { color: colors.contentTertiary }]}>{t("maintenance.footnote")}</Text>
-      </ScrollView>
+      </Screen>
 
       {editing && (
         <ItemEditor
@@ -147,7 +118,7 @@ export default function MaintenanceScreen() {
           onAdded={() => reload().catch(() => undefined)}
         />
       )}
-    </View>
+    </>
   );
 }
 
@@ -185,10 +156,7 @@ function ItemCard({
   }, [item.due, settings, t]);
 
   return (
-    <Pressable
-      onPress={onPress}
-      style={[styles.card, { backgroundColor: colors.surface1, opacity: dimmed ? 0.5 : 1 }]}
-    >
+    <GlassCard onPress={onPress} style={{ opacity: dimmed ? 0.5 : 1 }} accessibilityLabel={item.customTitle ?? t(item.titleKey, { defaultValue: item.titleKey })}>
       <View style={styles.cardHeader}>
         <View style={[styles.icon, { backgroundColor: withAlpha(color, 0.14) }]}>
           <MaterialCommunityIcons name={ITEM_ICON[item.titleKey] ?? "wrench"} size={19} color={color} />
@@ -199,23 +167,15 @@ function ItemCard({
           </Text>
           <Text style={{ color, fontSize: 12, marginTop: 1 }}>{subtitle}</Text>
         </View>
-        <Pressable onPress={onDone} hitSlop={8} style={styles.doneButton}>
-          <MaterialCommunityIcons name="check" size={16} color={brandPrimary} />
-          <Text style={{ color: brandPrimary, fontSize: 12, fontWeight: "600" }}>{t("maintenance.done")}</Text>
-        </Pressable>
+        <Button size="sm" variant="secondary" icon="check" label={t("maintenance.done")} onPress={onDone} />
       </View>
 
       {item.due.status !== "unknown" && (
-        <View style={[styles.bar, { backgroundColor: colors.surface2 }]}>
-          <View
-            style={[
-              styles.barFill,
-              { width: `${Math.round(item.due.progress * 100)}%` as `${number}%`, backgroundColor: color },
-            ]}
-          />
+        <View style={{ marginTop: DSSpace.s3 }}>
+          <ProgressBar frac={item.due.progress} semantic="nominal" fill={color} width="100%" />
         </View>
       )}
-    </Pressable>
+    </GlassCard>
   );
 }
 
@@ -232,7 +192,6 @@ function ItemEditor({
 }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
-  const insets = useSafeAreaInsets();
   const settings = useAppSettings();
   const [intervalKm, setIntervalKm] = useState(item.intervalKm != null ? String(item.intervalKm) : "");
   const [intervalMonths, setIntervalMonths] = useState(
@@ -279,14 +238,7 @@ function ItemEditor({
   };
 
   return (
-    <Modal visible transparent animationType="slide" onRequestClose={onClose}>
-      <KeyboardAvoidingView
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
-        style={[styles.sheetBackdrop, { backgroundColor: withAlpha("#000000", 0.35) }]}
-      >
-        <Pressable style={{ flex: 1 }} onPress={onClose} />
-        <View style={[styles.sheet, { backgroundColor: colors.surface1, paddingBottom: insets.bottom + DSSpace.s5 }]}>
-          <View style={[styles.grabber, { backgroundColor: colors.hairline }]} />
+    <SheetModal onClose={onClose}>
           <Text style={{ color: colors.contentPrimary, fontSize: 18, fontWeight: "700", marginBottom: DSSpace.s1 }}>
             {title}
           </Text>
@@ -318,34 +270,24 @@ function ItemEditor({
               placeholder={t("maintenance.notSet")}
             />
 
-            <View style={styles.switchRow}>
-              <Text style={{ color: colors.contentPrimary, fontSize: 15, flex: 1 }}>{t("maintenance.tracked")}</Text>
-              <Switch value={enabled} onValueChange={setEnabled} />
-            </View>
+            <SwitchRow label={t("maintenance.tracked")} value={enabled} onValueChange={setEnabled} />
           </ScrollView>
 
-          <Pressable
+          <PrimaryButton
+            label={t("maintenance.markDoneNow")}
+            icon="check"
             onPress={async () => {
               await maintenanceRepository.markDone(item.id, odometerKm, toNumber(cost) ?? undefined);
               onChanged();
               onClose();
             }}
-            style={[styles.primaryButton, { backgroundColor: brandPrimary }]}
-          >
-            <Text style={{ color: "#FFFFFF", fontWeight: "700", fontSize: 15 }}>{t("maintenance.markDoneNow")}</Text>
-          </Pressable>
+          />
 
           <View style={styles.sheetActions}>
-            <Pressable onPress={confirmDelete} hitSlop={8}>
-              <Text style={{ color: colors.semCritical, fontWeight: "600" }}>{t("common.delete")}</Text>
-            </Pressable>
-            <Pressable onPress={save} hitSlop={8}>
-              <Text style={{ color: brandPrimary, fontWeight: "700" }}>{t("common.save")}</Text>
-            </Pressable>
+            <DangerButton size="sm" label={t("common.delete")} onPress={confirmDelete} />
+            <SecondaryButton size="sm" label={t("common.save")} onPress={save} />
           </View>
-        </View>
-      </KeyboardAvoidingView>
-    </Modal>
+    </SheetModal>
   );
 }
 
@@ -360,7 +302,6 @@ function TemplatePicker({
 }) {
   const { t } = useTranslation();
   const { colors } = useTheme();
-  const insets = useSafeAreaInsets();
   const settings = useAppSettings();
   const [custom, setCustom] = useState("");
 
@@ -373,71 +314,47 @@ function TemplatePicker({
   };
 
   return (
-    <Modal visible transparent animationType="slide" onRequestClose={onClose}>
-      <KeyboardAvoidingView
-        behavior={Platform.OS === "ios" ? "padding" : undefined}
-        style={[styles.sheetBackdrop, { backgroundColor: withAlpha("#000000", 0.35) }]}
-      >
-        <Pressable style={{ flex: 1 }} onPress={onClose} />
-        <View style={[styles.sheet, { backgroundColor: colors.surface1, paddingBottom: insets.bottom + DSSpace.s5 }]}>
-          <View style={[styles.grabber, { backgroundColor: colors.hairline }]} />
-          <Text style={{ color: colors.contentPrimary, fontSize: 18, fontWeight: "700", marginBottom: DSSpace.s3 }}>
-            {t("maintenance.addTitle")}
-          </Text>
+    <SheetModal onClose={onClose}>
+      <Text style={{ color: colors.contentPrimary, fontSize: 18, fontWeight: "700" }}>{t("maintenance.addTitle")}</Text>
 
-          <ScrollView keyboardShouldPersistTaps="handled" style={{ maxHeight: 340 }}>
-            {available.map((template, i) => (
-              <Pressable
-                key={template.titleKey}
-                onPress={() => add(template)}
-                style={[
-                  styles.templateRow,
-                  i > 0 && { borderTopColor: colors.hairline, borderTopWidth: StyleSheet.hairlineWidth },
-                ]}
-              >
-                <MaterialCommunityIcons
-                  name={ITEM_ICON[template.titleKey] ?? "wrench"}
-                  size={19}
-                  color={brandPrimary}
-                />
-                <View style={{ flex: 1, marginLeft: DSSpace.s3 }}>
-                  <Text style={{ color: colors.contentPrimary, fontSize: 15 }}>{t(template.titleKey)}</Text>
-                  <Text style={{ color: colors.contentTertiary, fontSize: 11 }}>
-                    {describeInterval(template, settings, t)}
-                  </Text>
-                </View>
-                <MaterialCommunityIcons name="plus" size={20} color={brandPrimary} />
-              </Pressable>
-            ))}
-            {available.length === 0 && (
-              <Text style={{ color: colors.contentTertiary, fontSize: 13, paddingVertical: DSSpace.s3 }}>
-                {t("maintenance.allTemplatesAdded")}
-              </Text>
-            )}
-          </ScrollView>
-
-          <View style={[styles.customRow, { borderTopColor: colors.hairline }]}>
-            <TextInput
-              value={custom}
-              onChangeText={setCustom}
-              placeholder={t("maintenance.customPlaceholder")}
-              placeholderTextColor={colors.contentTertiary}
-              style={{ color: colors.contentPrimary, flex: 1, paddingVertical: DSSpace.s3, fontSize: 15 }}
+      <ScrollView keyboardShouldPersistTaps="handled" style={{ maxHeight: 340 }}>
+        <Divided>
+          {available.map((template) => (
+            <ListRow
+              key={template.titleKey}
+              icon={ITEM_ICON[template.titleKey] ?? "wrench"}
+              title={t(template.titleKey)}
+              subtitle={describeInterval(template, settings, t)}
+              trailing={<MaterialCommunityIcons name="plus" size={20} color={colors.accent} />}
+              chevron={false}
+              onPress={() => add(template)}
             />
-            <Pressable
-              disabled={custom.trim().length === 0}
-              onPress={() =>
-                add({ titleKey: "maintenance.custom", intervalKm: null, intervalMonths: null }, custom.trim())
-              }
-              hitSlop={8}
-              style={{ opacity: custom.trim().length === 0 ? 0.4 : 1, paddingLeft: DSSpace.s3 }}
-            >
-              <Text style={{ color: brandPrimary, fontWeight: "700" }}>{t("maintenance.add")}</Text>
-            </Pressable>
-          </View>
-        </View>
-      </KeyboardAvoidingView>
-    </Modal>
+          ))}
+        </Divided>
+        {available.length === 0 && (
+          <Text style={{ color: colors.contentTertiary, fontSize: 13, paddingVertical: DSSpace.s3 }}>
+            {t("maintenance.allTemplatesAdded")}
+          </Text>
+        )}
+      </ScrollView>
+
+      <View style={styles.customRow}>
+        <TextInput
+          value={custom}
+          onChangeText={setCustom}
+          placeholder={t("maintenance.customPlaceholder")}
+          placeholderTextColor={colors.contentTertiary}
+          selectionColor={colors.accent}
+          style={{ color: colors.contentPrimary, flex: 1, paddingVertical: DSSpace.s3, fontSize: 15 }}
+        />
+        <Button
+          size="sm"
+          label={t("maintenance.add")}
+          disabled={custom.trim().length === 0}
+          onPress={() => add({ titleKey: "maintenance.custom", intervalKm: null, intervalMonths: null }, custom.trim())}
+        />
+      </View>
+    </SheetModal>
   );
 }
 
@@ -508,65 +425,10 @@ function fromDateInput(text: string): number | null {
 }
 
 const styles = StyleSheet.create({
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: DSSpace.s2,
-    paddingHorizontal: DSSpace.screenEdge,
-    marginBottom: DSSpace.s4,
-  },
-  title: { fontSize: 22, fontWeight: "700" },
-  summary: {
-    marginHorizontal: DSSpace.screenEdge,
-    marginBottom: DSSpace.cardGap,
-    padding: DSSpace.cardPadding,
-    borderRadius: DSRadius.card,
-    borderLeftWidth: 3,
-  },
-  card: {
-    marginHorizontal: DSSpace.screenEdge,
-    marginBottom: DSSpace.cardGap,
-    padding: DSSpace.cardPadding,
-    borderRadius: DSRadius.card,
-  },
   cardHeader: { flexDirection: "row", alignItems: "center", gap: DSSpace.s3 },
   icon: { width: 34, height: 34, borderRadius: 10, alignItems: "center", justifyContent: "center" },
-  doneButton: { flexDirection: "row", alignItems: "center", gap: 2, paddingVertical: 6, paddingHorizontal: 8 },
-  bar: { height: 5, borderRadius: 3, overflow: "hidden", marginTop: DSSpace.s3 },
-  barFill: { height: 5, borderRadius: 3 },
-  footnote: {
-    fontSize: 11,
-    lineHeight: 16,
-    paddingHorizontal: DSSpace.screenEdge + DSSpace.s1,
-    marginTop: DSSpace.s2,
-  },
-  sheetBackdrop: { flex: 1, justifyContent: "flex-end" },
-  sheet: {
-    borderTopLeftRadius: 22,
-    borderTopRightRadius: 22,
-    paddingHorizontal: DSSpace.cardPadding,
-    paddingTop: DSSpace.s3,
-  },
-  grabber: { width: 36, height: 4, borderRadius: 2, alignSelf: "center", marginBottom: DSSpace.s4 },
-  field: {
-    flexDirection: "row",
-    alignItems: "center",
-    borderBottomWidth: StyleSheet.hairlineWidth,
-    paddingVertical: DSSpace.s2,
-  },
-  switchRow: { flexDirection: "row", alignItems: "center", paddingVertical: DSSpace.s3 },
-  primaryButton: {
-    marginTop: DSSpace.s4,
-    paddingVertical: 13,
-    borderRadius: DSRadius.card,
-    alignItems: "center",
-  },
-  sheetActions: {
-    flexDirection: "row",
-    justifyContent: "space-between",
-    alignItems: "center",
-    paddingTop: DSSpace.s4,
-  },
-  templateRow: { flexDirection: "row", alignItems: "center", paddingVertical: DSSpace.s3 },
-  customRow: { flexDirection: "row", alignItems: "center", borderTopWidth: StyleSheet.hairlineWidth, marginTop: DSSpace.s2 },
+  footnote: { fontSize: 11, lineHeight: 16, paddingHorizontal: DSSpace.s1 },
+  field: { flexDirection: "row", alignItems: "center", borderBottomWidth: StyleSheet.hairlineWidth, paddingVertical: DSSpace.s2 },
+  sheetActions: { flexDirection: "row", justifyContent: "space-between", alignItems: "center" },
+  customRow: { flexDirection: "row", alignItems: "center", gap: DSSpace.s3 },
 });

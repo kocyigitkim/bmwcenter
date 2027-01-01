@@ -22,6 +22,17 @@ export function speedZones(max = 220): GaugeZone[] {
   ];
 }
 
+/** Speed bands for a user-chosen dial maximum: attention from 64% and critical from 82% of it (the default bands' proportions). */
+export function speedZonesForMax(maxKmh?: number): GaugeZone[] {
+  if (maxKmh == null || maxKmh <= 0) return speedZones();
+  const at = (f: number) => Math.round((maxKmh * f) / 10) * 10;
+  return [
+    { from: 0, to: at(0.64), semantic: "nominal" },
+    { from: at(0.64), to: at(0.82), semantic: "attention" },
+    { from: at(0.82), to: maxKmh, semantic: "critical" },
+  ];
+}
+
 export function rpmZones(max = 7000): GaugeZone[] {
   return [
     { from: 0, to: 5500, semantic: "nominal" },

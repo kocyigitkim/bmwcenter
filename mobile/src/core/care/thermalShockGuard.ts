@@ -3,6 +3,7 @@ import { protectionEvents, thermalEvents } from "../storage/schema";
 import { boostKpa, type VehicleSnapshot } from "../obd/vehicleSnapshot";
 import type { CareCue, CareContext } from "./careTypes";
 import type { CareFeature } from "./careFeature";
+import { activeVehicleId } from "../vehicle/useGarage";
 
 const REDLINE_RPM = 6500;
 const MAX_BOOST_KPA = 150;
@@ -88,7 +89,7 @@ class ThermalShockGuard implements CareFeature {
           this.announcedDone = true;
           cues.push({ id: "thermal.done", text: "Safe to turn off now.", severity: "celebration" });
           db.insert(thermalEvents)
-            .values({ t: now, tli, recommendedIdleS: wait, actualIdleS: this.idleAccumulated, compliant: true })
+            .values({ vehicleId: activeVehicleId() ?? null, t: now, tli, recommendedIdleS: wait, actualIdleS: this.idleAccumulated, compliant: true })
             .catch(() => undefined);
         }
       }
@@ -102,10 +103,10 @@ class ThermalShockGuard implements CareFeature {
 
     if (rpm < 50 && this.countdownActive && this.countdownRemaining > 0) {
       db.insert(thermalEvents)
-        .values({ t: now, tli, recommendedIdleS: wait, actualIdleS: this.idleAccumulated, compliant: false })
+        .values({ vehicleId: activeVehicleId() ?? null, t: now, tli, recommendedIdleS: wait, actualIdleS: this.idleAccumulated, compliant: false })
         .catch(() => undefined);
       db.insert(protectionEvents)
-        .values({ id: `pe_${now}_${Math.random().toString(36).slice(2, 6)}`, type: "hotShutdown", severity: "alarm", t: now, value: tli, thresholdUsed: wait })
+        .values({ vehicleId: activeVehicleId() ?? null, id: `pe_${now}_${Math.random().toString(36).slice(2, 6)}`, type: "hotShutdown", severity: "alarm", t: now, value: tli, thresholdUsed: wait })
         .catch(() => undefined);
       this.countdownActive = false;
       this.countdownSeconds = undefined;

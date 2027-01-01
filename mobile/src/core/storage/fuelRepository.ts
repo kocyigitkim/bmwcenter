@@ -1,6 +1,6 @@
 import { and, desc, eq, gte, isNull, lt, or, type SQL } from "drizzle-orm";
 import { activeVehicleId, activeVehicleAdoptsOrphans } from "../vehicle/useGarage";
-import { db } from "./db";
+import { realDb } from "./db";
 import { fuelPricePoints, refuelEntries } from "./schema";
 import type { DateInterval } from "./tripRepository";
 import type { FuelPricePoint, RefuelEntry } from "./models";
@@ -31,7 +31,7 @@ function ownedByActiveVehicle(extra?: SQL): SQL | undefined {
 
 export class FuelRepository {
   async refuels(range: DateInterval): Promise<RefuelEntry[]> {
-    const rows = await db
+    const rows = await realDb
       .select()
       .from(refuelEntries)
       .where(ownedByActiveVehicle(and(gte(refuelEntries.date, range.start), lt(refuelEntries.date, range.end))))
@@ -40,7 +40,7 @@ export class FuelRepository {
   }
 
   async allRefuels(): Promise<RefuelEntry[]> {
-    const rows = await db
+    const rows = await realDb
       .select()
       .from(refuelEntries)
       .where(ownedByActiveVehicle())
@@ -49,7 +49,7 @@ export class FuelRepository {
   }
 
   async lastFullTankPair(): Promise<[RefuelEntry, RefuelEntry] | undefined> {
-    const rows = await db
+    const rows = await realDb
       .select()
       .from(refuelEntries)
       .where(ownedByActiveVehicle(eq(refuelEntries.isFullTank, true)))
@@ -62,7 +62,7 @@ export class FuelRepository {
   async priceHistory(days: number): Promise<FuelPricePoint[]> {
     const end = Date.now();
     const start = end - days * 86400_000;
-    const rows = await db
+    const rows = await realDb
       .select()
       .from(fuelPricePoints)
       .where(and(gte(fuelPricePoints.date, start), lt(fuelPricePoints.date, end)))
@@ -71,7 +71,7 @@ export class FuelRepository {
   }
 
   async addRefuel(entry: RefuelEntry, currencyCode = "TRY"): Promise<void> {
-    await db.insert(refuelEntries).values({
+    await realDb.insert(refuelEntries).values({
       vehicleId: activeVehicleId(),
       id: entry.id,
       date: entry.date,
@@ -83,7 +83,7 @@ export class FuelRepository {
       stationName: entry.stationName,
       note: entry.note,
     });
-    await db.insert(fuelPricePoints).values({
+    await realDb.insert(fuelPricePoints).values({
       date: entry.date,
       pricePerLiter: entry.pricePerLiter,
       currencyCode,
@@ -91,7 +91,7 @@ export class FuelRepository {
   }
 
   async deleteRefuel(id: string): Promise<void> {
-    await db.delete(refuelEntries).where(eq(refuelEntries.id, id));
+    await realDb.delete(refuelEntries).where(eq(refuelEntries.id, id));
   }
 }
 

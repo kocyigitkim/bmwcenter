@@ -13,6 +13,7 @@ import { Platform } from "react-native";
 import Constants from "expo-constants";
 import { sqlite } from "../storage/db";
 import { storage, useAppSettings } from "../settings/appSettings";
+import { initSimulationScope } from "../session/simulation";
 import {
   alignRow,
   backupFileName,
@@ -26,7 +27,8 @@ import {
 } from "./backupFormat";
 
 /** SQLite's own bookkeeping is not ours to restore. */
-const SKIP_TABLES = new Set(["sqlite_sequence", "sqlite_stat1", "android_metadata"]);
+// trip_mode22_samples is left out on purpose: tens of thousands of rows per hour of driving would dwarf the backup.
+const SKIP_TABLES = new Set(["sqlite_sequence", "sqlite_stat1", "android_metadata", "trip_mode22_samples"]);
 
 /** Settings whose value describes this handset, not the user's preferences. */
 const DEVICE_LOCAL_SETTINGS = new Set(["settings.lastAdapterId", "settings.lastAdapterName"]);
@@ -227,4 +229,5 @@ function restoreSettings(settings: Record<string, unknown>): void {
   // The store read its values at construction; without this the app keeps
   // showing the settings it started with until it is restarted.
   useAppSettings.getState().reload();
+  initSimulationScope();
 }

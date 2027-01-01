@@ -1,4 +1,5 @@
 import { AudioAnnouncer } from "../alerts/audioAnnouncer";
+import { useAppSettings } from "../settings/appSettings";
 import { severityRank, type CareCue } from "./careTypes";
 import { planFor } from "./severityRouter";
 import type { CareChannelPlan } from "./careTypes";
@@ -46,6 +47,14 @@ class CueScheduler {
 
   updateFrequency(multiplier: number): void {
     this.config.frequencyMultiplier = Math.min(2.0, Math.max(0.5, multiplier));
+  }
+
+  clearPending(): void {
+    this.queue = [];
+    this.isSpeaking = false;
+    if (this.drainTimer) clearTimeout(this.drainTimer);
+    this.drainTimer = undefined;
+    AudioAnnouncer.stop();
   }
 
   enqueue(cue: CareCue, now = Date.now(), appInBackground = false): void {
@@ -114,6 +123,10 @@ class CueScheduler {
 
   private drain(now: number, appInBackground: boolean): void {
     if (this.isSpeaking || this.queue.length === 0) return;
+    if (!useAppSettings.getState().enableAlerts) {
+      this.clearPending();
+      return;
+    }
     const cue = this.queue.shift()!;
     this.isSpeaking = true;
     this.lastCueAt[cue.id] = now;

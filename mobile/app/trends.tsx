@@ -1,11 +1,11 @@
 import React, { useCallback, useMemo, useState } from "react";
-import { View, Text, ScrollView, StyleSheet, Pressable } from "react-native";
-import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { View, Text, StyleSheet } from "react-native";
+import { Screen, GlassCard, EmptyState } from "@/components/ui";
 import { useTranslation } from "react-i18next";
-import { useFocusEffect, useRouter } from "expo-router";
+import { useFocusEffect } from "expo-router";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useTheme } from "@/design/theme";
-import { DSSpace, DSRadius, brandPrimary, withAlpha } from "@/design/tokens";
+import { DSSpace, ITALIC_NUM, withAlpha } from "@/design/tokens";
 import { Formatters } from "@/design/formatters";
 import { MetricChart } from "@/components/MetricChart";
 import { useAppSettings } from "@/core/settings/appSettings";
@@ -20,8 +20,6 @@ const WEEKS = 10;
 export default function TrendsScreen() {
   const { t } = useTranslation();
   const { colors } = useTheme();
-  const insets = useSafeAreaInsets();
-  const router = useRouter();
   const settings = useAppSettings();
   const [trips, setTrips] = useState<Trip[]>([]);
 
@@ -35,19 +33,9 @@ export default function TrendsScreen() {
   const driven = points.filter((p) => p.tripCount > 0);
 
   return (
-    <ScrollView
-      style={{ backgroundColor: colors.canvas }}
-      contentContainerStyle={{ paddingTop: insets.top + DSSpace.s4, paddingBottom: DSSpace.s8 }}
-    >
-      <View style={styles.header}>
-        <Pressable onPress={() => router.back()} hitSlop={8}>
-          <MaterialCommunityIcons name="chevron-left" size={28} color={brandPrimary} />
-        </Pressable>
-        <Text style={[styles.title, { color: colors.contentPrimary }]}>{t("trends.title")}</Text>
-      </View>
-
+    <Screen back title={t("trends.title")}>
       {driven.length === 0 ? (
-        <Text style={[styles.empty, { color: colors.contentSecondary }]}>{t("trends.empty")}</Text>
+        <EmptyState icon="chart-timeline-variant" title={t("trends.empty")} />
       ) : (
         <>
           <TrendCard
@@ -86,7 +74,7 @@ export default function TrendsScreen() {
           </Text>
         </>
       )}
-    </ScrollView>
+    </Screen>
   );
 }
 
@@ -122,10 +110,10 @@ function TrendCard({
   const tint = !notable || improving == null ? colors.contentSecondary : improving ? colors.semNominal : colors.semAttention;
 
   return (
-    <View style={[styles.card, { backgroundColor: colors.surface1 }]}>
+    <GlassCard>
       <View style={styles.cardHeader}>
-        <View style={[styles.icon, { backgroundColor: withAlpha(brandPrimary, 0.14) }]}>
-          <MaterialCommunityIcons name={icon} size={18} color={brandPrimary} />
+        <View style={[styles.icon, { backgroundColor: withAlpha(colors.accent, 0.14) }]}>
+          <MaterialCommunityIcons name={icon} size={18} color={colors.accent} />
         </View>
         <View style={{ flex: 1 }}>
           <Text style={{ color: colors.contentPrimary, fontSize: 16, fontWeight: "700" }}>{title}</Text>
@@ -139,48 +127,24 @@ function TrendCard({
                 : t("trends.steady")}
           </Text>
         </View>
-        {latest && (
-          <Text style={{ color: colors.contentPrimary, fontSize: 15, fontWeight: "600", fontVariant: ["tabular-nums"] }}>
-            {format(latest.value)}
-          </Text>
-        )}
+        {latest && <Text style={[ITALIC_NUM, { color: colors.contentPrimary, fontSize: 18 }]}>{format(latest.value)}</Text>}
       </View>
 
       <View style={{ marginTop: DSSpace.s3 }}>
         <MetricChart
           samples={samples}
-          color={brandPrimary}
+          color={colors.accent}
           height={130}
           formatValue={format}
           emptyText={t("trends.notEnough")}
         />
       </View>
-    </View>
+    </GlassCard>
   );
 }
 
 const styles = StyleSheet.create({
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: DSSpace.s2,
-    paddingHorizontal: DSSpace.screenEdge,
-    marginBottom: DSSpace.s4,
-  },
-  title: { fontSize: 22, fontWeight: "700" },
-  card: {
-    marginHorizontal: DSSpace.screenEdge,
-    marginBottom: DSSpace.cardGap,
-    padding: DSSpace.cardPadding,
-    borderRadius: DSRadius.card,
-  },
   cardHeader: { flexDirection: "row", alignItems: "center", gap: DSSpace.s3 },
   icon: { width: 32, height: 32, borderRadius: 9, alignItems: "center", justifyContent: "center" },
-  empty: { paddingHorizontal: DSSpace.screenEdge, fontSize: 14, lineHeight: 21 },
-  footnote: {
-    fontSize: 11,
-    lineHeight: 16,
-    paddingHorizontal: DSSpace.screenEdge + DSSpace.s1,
-    marginTop: DSSpace.s2,
-  },
+  footnote: { fontSize: 11, lineHeight: 16, paddingHorizontal: DSSpace.s1 },
 });

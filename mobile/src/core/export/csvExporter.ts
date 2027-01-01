@@ -47,3 +47,31 @@ export async function exportTripsCSV(trips: Trip[]): Promise<string | undefined>
     return undefined;
   }
 }
+
+export interface Mode22CsvRow {
+  ts: number;
+  did: number;
+  value: number;
+  raw: string;
+}
+
+/** ts (ISO), did (hex), name, value, unit, raw payload hex. */
+export function buildMode22CSV(rows: Mode22CsvRow[], info: (did: number) => { name: string; unit: string }): string {
+  const lines = ["ts,did,name,value,unit,raw"];
+  for (const r of rows) {
+    const { name, unit } = info(r.did);
+    lines.push([new Date(r.ts).toISOString(), r.did.toString(16).toUpperCase().padStart(4, "0"), quote(name), String(r.value), quote(unit), r.raw].join(","));
+  }
+  return lines.join("\n");
+}
+
+export async function exportMode22CSV(tripId: string, rows: Mode22CsvRow[], info: (did: number) => { name: string; unit: string }): Promise<string | undefined> {
+  try {
+    const file = new File(Paths.cache, `trip-${tripId.slice(0, 8)}-mode22-${Date.now()}.csv`);
+    file.create();
+    file.write(buildMode22CSV(rows, info));
+    return file.uri;
+  } catch {
+    return undefined;
+  }
+}

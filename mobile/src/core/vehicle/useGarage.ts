@@ -5,6 +5,9 @@ import {
   type GarageVehicle,
   type UnassignedHistory,
 } from "./vehicleRepository";
+import { copyVehicleSettings, seedVehicleSettings } from "../settings/appSettings";
+import { prepareScopeChange, setScope } from "../session/scope";
+import { runVehicleScopeMigration } from "./vehicleScopeMigration";
 
 export interface AddVehicleResult {
   vehicle: GarageVehicle;
@@ -25,6 +28,25 @@ interface GarageState {
   adoptHistory: (vehicleId: string) => Promise<void>;
   updateVehicle: (id: string, patch: Partial<GarageVehicle>) => Promise<void>;
   removeVehicle: (id: string) => Promise<boolean>;
+  /** Patches the odometer in memory, so screens update without a database read. */
+  applyDistance: (id: string, km: number) => void;
+}
+
+/** Makes a vehicle the one every query and setting is scoped to. */
+function activate(v?: GarageVehicle): void {
+  if (!v) return;
+  seedVehicleSettings(v.id, {
+    vehicleName: v.name,
+    fuelType: v.fuelType,
+    tankCapacityL: v.tankCapacityL,
+    displacementL: v.displacementL,
+    volumetricEfficiency: v.volumetricEfficiency,
+    isTurbo: v.isTurbo,
+    fuelCalibrationFactor: v.fuelCalibrationFactor,
+    speedCalibrationFactor: v.speedCalibrationFactor,
+    lastVIN: v.vin ?? "",
+  });
+  setScope({ vehicleId: v.id });
 }
 
 export const useGarage = create<GarageState>((set, get) => ({
@@ -33,13 +55,20 @@ export const useGarage = create<GarageState>((set, get) => ({
 
   load: async () => {
     const active = await vehicleRepository.ensureDefault();
+    await runVehicleScopeMigration(active);
     const vehicles = await vehicleRepository.all();
     set({ vehicles, activeId: active.id, ready: true });
+    activate(vehicles.find((v) => v.id === active.id));
   },
 
   setActive: async (id) => {
+    if (id === get().activeId) return;
+    // An active trip and pending odometer km are kept under the old car.
+    await prepareScopeChange();
     await vehicleRepository.setActive(id);
-    set({ vehicles: await vehicleRepository.all(), activeId: id });
+    const vehicles = await vehicleRepository.all();
+    set({ vehicles, activeId: id });
+    activate(vehicles.find((v) => v.id === id));
   },
 
   addVehicle: async (name) => {
@@ -58,9 +87,13 @@ export const useGarage = create<GarageState>((set, get) => ({
   },
 
   adoptHistory: async (vehicleId) => {
+    const seededId = get().vehicles.find((v) => v.isSeeded && v.id !== vehicleId)?.id;
+    if (seededId) copyVehicleSettings(seededId, vehicleId, ["vehicleName"]);
     await vehicleRepository.adoptHistory(vehicleId);
     const vehicles = await vehicleRepository.all();
-    set({ vehicles, activeId: vehicles.find((v) => v.isActive)?.id });
+    const activeId = vehicles.find((v) => v.isActive)?.id;
+    set({ vehicles, activeId });
+    activate(vehicles.find((v) => v.id === activeId));
   },
 
   updateVehicle: async (id, patch) => {
@@ -69,13 +102,19 @@ export const useGarage = create<GarageState>((set, get) => ({
   },
 
   removeVehicle: async (id) => {
+    if (id === get().activeId) await prepareScopeChange();
     const removed = await vehicleRepository.remove(id);
     if (removed) {
       const vehicles = await vehicleRepository.all();
-      set({ vehicles, activeId: vehicles.find((v) => v.isActive)?.id });
+      const activeId = vehicles.find((v) => v.isActive)?.id;
+      set({ vehicles, activeId });
+      activate(vehicles.find((v) => v.id === activeId));
     }
     return removed;
   },
+
+  applyDistance: (id, km) =>
+    set((s) => ({ vehicles: s.vehicles.map((v) => (v.id === id ? { ...v, odometerKm: v.odometerKm + km } : v)) })),
 }));
 
 /**

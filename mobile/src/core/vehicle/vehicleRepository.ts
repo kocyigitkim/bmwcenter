@@ -1,6 +1,20 @@
 import { eq, isNull, sql } from "drizzle-orm";
-import { db } from "../storage/db";
-import { dtcRecords, maintenanceItems, refuelEntries, trips, vehicleProfiles } from "../storage/schema";
+import { realDb as db } from "../storage/db";
+import { isSimulated } from "../session/scope";
+import {
+  accelRecords,
+  baselineMetrics,
+  calibrationSamples,
+  crankRecords,
+  dtcRecords,
+  maintenanceItems,
+  maintenanceLedger,
+  protectionEvents,
+  refuelEntries,
+  thermalEvents,
+  trips,
+  vehicleProfiles,
+} from "../storage/schema";
 import { useAppSettings, type FuelType } from "../settings/appSettings";
 
 export interface GarageVehicle {
@@ -134,7 +148,19 @@ export const vehicleRepository = {
    * standing in for it — its whole purpose was to hold this until now.
    */
   async adoptHistory(vehicleId: string): Promise<void> {
-    for (const table of [trips, refuelEntries, dtcRecords, maintenanceItems]) {
+    for (const table of [
+      trips,
+      refuelEntries,
+      dtcRecords,
+      maintenanceItems,
+      crankRecords,
+      accelRecords,
+      calibrationSamples,
+      baselineMetrics,
+      protectionEvents,
+      thermalEvents,
+      maintenanceLedger,
+    ]) {
       await db
         .update(table)
         .set({ vehicleId })
@@ -203,7 +229,8 @@ export const vehicleRepository = {
   /** Odometer advances with recorded distance; the offset carries the reading the
    * user entered so the displayed value matches the dashboard in the car. */
   async addDistance(id: string, km: number): Promise<void> {
-    if (!(km > 0)) return;
+    // The simulator never touches the real odometer.
+    if (!(km > 0) || isSimulated()) return;
     await db
       .update(vehicleProfiles)
       .set({ odometerKm: sql`${vehicleProfiles.odometerKm} + ${km}` })

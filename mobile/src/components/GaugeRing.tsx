@@ -2,9 +2,10 @@ import React, { useMemo } from "react";
 import { View, Text, StyleSheet } from "react-native";
 import { Canvas, Path, Skia, type SkPath } from "@shopify/react-native-skia";
 import { useTheme } from "@/design/theme";
-import { DSFont } from "@/design/tokens";
+import { DSFont, ITALIC_NUM } from "@/design/tokens";
 import { semanticFor, type GaugeZone } from "@/design/gaugeZone";
 import { Formatters, unavailable } from "@/design/formatters";
+import { StaleTint } from "@/components/ui";
 import type { AppSettingsState } from "@/core/settings/appSettings";
 
 export type GaugeSize = "hero" | "compact";
@@ -111,7 +112,8 @@ export function GaugeRing({
   const bottomCaption = isUnavailable ? unavailableReason ?? unavailable() : caption;
 
   return (
-    <View style={{ width: resolvedDiameter, height: resolvedDiameter, opacity: stale ? 0.45 : 1 }}>
+    <View style={{ width: resolvedDiameter, height: resolvedDiameter }}>
+      <StaleTint stale={stale} radius={resolvedDiameter / 2} />
       <Canvas style={StyleSheet.absoluteFill}>
         <Path path={trackPath} style="stroke" strokeWidth={trackWidth} strokeCap="round" color={colors.hairline} opacity={isUnavailable ? 0.4 : 1} />
         {ticks.map((tick, i) => {
@@ -137,6 +139,7 @@ export function GaugeRing({
         <Text
           style={[
             styles.value,
+            ITALIC_NUM,
             { fontSize: spec.valueFont * scale, color: isUnavailable ? colors.contentTertiary : colors.contentPrimary },
           ]}
           numberOfLines={1}
@@ -164,7 +167,7 @@ export function displaySpeed(kmh: number | undefined, settings: Pick<AppSettings
 
 const styles = StyleSheet.create({
   center: { alignItems: "center", justifyContent: "center" },
-  value: { fontWeight: "700" },
+  value: {},
   unit: { fontWeight: "500", marginTop: 2 },
   caption: { fontWeight: "500", marginTop: 2 },
 });

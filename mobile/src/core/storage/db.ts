@@ -1,12 +1,41 @@
 import * as SQLite from "expo-sqlite";
 import { drizzle } from "drizzle-orm/expo-sqlite";
 import * as schema from "./schema";
+import { isSimulated, onScopeChange } from "../session/scope";
 
 /** Exported for backup and restore, which work table by table rather than
  * through the typed schema so a table added later is never left out. */
 export const sqlite = SQLite.openDatabaseSync("quickcar.db");
 
-export const db = drizzle(sqlite, { schema });
+export const realDb = drizzle(sqlite, { schema });
+
+let simDb: typeof realDb | undefined;
+
+/** The real store, or a throwaway in-memory one while the simulator is on. */
+export function activeDatabase(): typeof realDb {
+  if (!isSimulated()) return realDb;
+  if (!simDb) {
+    const mem = SQLite.openDatabaseSync(":memory:");
+    bootstrapDatabase(mem);
+    migrateDatabase(mem);
+    simDb = drizzle(mem, { schema }) as unknown as typeof realDb;
+  }
+  return simDb;
+}
+
+// Every simulated session starts empty.
+onScopeChange((n, p) => {
+  if (n.simulated && !p.simulated) simDb = undefined;
+});
+
+/** Telemetry and learned data. User-typed data uses `realDb` directly. */
+export const db = new Proxy(realDb, {
+  get: (_t, prop) => {
+    const d = activeDatabase();
+    const v = Reflect.get(d, prop, d);
+    return typeof v === "function" ? v.bind(d) : v;
+  },
+});
 
 /**
  * Hand-written DDL mirroring `schema.ts`. Kept as raw `CREATE TABLE IF NOT EXISTS`
@@ -14,8 +43,8 @@ export const db = drizzle(sqlite, { schema });
  * table creation doesn't depend on bundling a migrations folder through Metro —
  * table shape must be kept in sync with schema.ts by hand.
  */
-export function bootstrapDatabase(): void {
-  sqlite.execSync(`
+export function bootstrapDatabase(target: SQLite.SQLiteDatabase = sqlite): void {
+  target.execSync(`
     PRAGMA journal_mode = WAL;
 
     CREATE TABLE IF NOT EXISTS trips (
@@ -244,20 +273,34 @@ export function bootstrapDatabase(): void {
  * so an app upgraded from an older install keeps the old shape. SQLite has no
  * `ADD COLUMN IF NOT EXISTS`, hence the PRAGMA check.
  */
-function addColumnIfMissing(table: string, column: string, definition: string): void {
-  const columns = sqlite.getAllSync<{ name: string }>(`PRAGMA table_info(${table});`);
+function addColumnIfMissing(target: SQLite.SQLiteDatabase, table: string, column: string, definition: string): void {
+  const columns = target.getAllSync<{ name: string }>(`PRAGMA table_info(${table});`);
   if (columns.some((c) => c.name === column)) return;
-  sqlite.execSync(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition};`);
+  target.execSync(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition};`);
 }
 
+/** Tables that gained an owner after the first release. */
+export const VEHICLE_SCOPED_NEW_TABLES = [
+  "crank_records",
+  "accel_records",
+  "calibration_samples",
+  "baseline_metrics",
+  "protection_events",
+  "thermal_events",
+  "maintenance_ledger",
+] as const;
+
 /** Schema changes that must also reach databases created by earlier versions. */
-export function migrateDatabase(): void {
+export function migrateDatabase(target: SQLite.SQLiteDatabase = sqlite): void {
   // Garage: rows recorded before multi-vehicle support have no owner. They stay
   // that way until the user describes a car and accepts the offer to adopt them.
   for (const table of ["trips", "refuel_entries", "dtc_records", "maintenance_items"]) {
-    addColumnIfMissing(table, "vehicle_id", "TEXT");
+    addColumnIfMissing(target, table, "vehicle_id", "TEXT");
   }
-  addColumnIfMissing("vehicle_profiles", "is_seeded", "INTEGER NOT NULL DEFAULT 0");
+  for (const table of VEHICLE_SCOPED_NEW_TABLES) {
+    addColumnIfMissing(target, table, "vehicle_id", "TEXT");
+  }
+  addColumnIfMissing(target, "vehicle_profiles", "is_seeded", "INTEGER NOT NULL DEFAULT 0");
 
   // Per-trip diagnostics. Nullable so a sensor the car never reported stays
   // distinguishable from one that genuinely read zero.
@@ -273,10 +316,10 @@ export function migrateDatabase(): void {
     "fuel_level_pct",
     "ambient_c",
   ]) {
-    addColumnIfMissing("trip_samples", column, "REAL");
+    addColumnIfMissing(target, "trip_samples", column, "REAL");
   }
-  addColumnIfMissing("dtc_records", "trip_id", "TEXT");
-  sqlite.execSync(`
+  addColumnIfMissing(target, "dtc_records", "trip_id", "TEXT");
+  target.execSync(`
     CREATE TABLE IF NOT EXISTS trip_diagnostic_events (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       trip_id TEXT NOT NULL,
@@ -289,5 +332,16 @@ export function migrateDatabase(): void {
     );
     CREATE INDEX IF NOT EXISTS idx_trip_diagnostic_events_trip_id
       ON trip_diagnostic_events(trip_id);
+
+    CREATE TABLE IF NOT EXISTS trip_mode22_samples (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      trip_id TEXT NOT NULL,
+      ts INTEGER NOT NULL,
+      did INTEGER NOT NULL,
+      value REAL NOT NULL,
+      raw TEXT NOT NULL
+    );
+    CREATE INDEX IF NOT EXISTS idx_trip_mode22_samples_trip_did_ts
+      ON trip_mode22_samples(trip_id, did, ts);
   `);
 }

@@ -1,4 +1,6 @@
-import { storage, useAppSettings } from "../settings/appSettings";
+import { useAppSettings } from "../settings/appSettings";
+import { scopedStorage as storage } from "../storage/scopedStorage";
+import { onScopeChange } from "../session/scope";
 import type { SimpleLocation } from "../trip/locationProvider";
 
 interface OBDSample {
@@ -29,6 +31,12 @@ class SpeedCalibrator {
   private recentOBD: OBDSample[] = [];
 
   constructor() {
+    this.load();
+    onScopeChange(() => this.load());
+  }
+
+  private load() {
+    this.samples = [];
     try {
       const raw = storage.getString(STORAGE_KEY);
       const parsed = raw ? (JSON.parse(raw) as unknown) : undefined;

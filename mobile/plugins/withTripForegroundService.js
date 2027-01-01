@@ -7,13 +7,15 @@ const { withAndroidManifest, AndroidConfig } = require("expo/config-plugins");
  *
  * Notifee ships the service (`app.notifee.core.ForegroundService`) without a
  * type; the generated android/ dir is gitignored, so the override has to be
- * injected at prebuild time rather than edited in place.
+ * injected at prebuild time rather than edited in place. Location tracking
+ * uses Expo's foreground watcher, not a location foreground service; declaring
+ * `location` here would require background-location permission at service start
+ * on Android 14+ and can crash when the trip notification starts.
  */
 const SERVICE_NAME = "app.notifee.core.ForegroundService";
-const SERVICE_TYPE = "connectedDevice|location";
+const SERVICE_TYPE = "connectedDevice";
 const PERMISSIONS = [
   "android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE",
-  "android.permission.FOREGROUND_SERVICE_LOCATION",
   // Lets the app show the system dialog asking to be excluded from battery
   // optimizations, so Android doesn't kill the trip service mid-drive.
   "android.permission.REQUEST_IGNORE_BATTERY_OPTIMIZATIONS",

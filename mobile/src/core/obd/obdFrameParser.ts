@@ -1,4 +1,5 @@
 import type { DTC, DTCStatus } from "./vehicleSnapshot";
+import { extractMessages } from "./obdMessages";
 
 export type OBDFrameParseResult =
   | { kind: "value"; bytes: number[] }
@@ -212,50 +213,106 @@ export function bmwOilPressureBar(bytes: number[], ambientBaroKpa?: number): num
   return gaugeBar > -0.5 && gaugeBar < 10 ? gaugeBar : undefined;
 }
 
-/** @param status which service the reply came from — 03 stored, 07 pending, 0A permanent. */
-export function parseDTCResponse(response: string, status: DTCStatus = "stored"): DTC[] {
-  const upper = response.toUpperCase();
-  if (upper.includes("NO DATA")) return [];
-  const hex = filterHex(upper);
-  if (hex.length < 2) return [];
-  const bytes: number[] = [];
-  let idx = 0;
-  while (idx < hex.length) {
-    const next = Math.min(idx + 2, hex.length);
-    if (next - idx < 2) break;
-    const b = parseInt(hex.slice(idx, next), 16);
-    if (Number.isNaN(b)) break;
-    bytes.push(b);
-    idx = next;
-  }
+export type DTCService = DTCStatus;
+export type DTCReadFailure = "noData" | "error" | "negative" | "unparseable";
+/** `ok` with no codes means the car answered and has none; `ok: false` means the read failed. */
+export type DTCReadResult = { ok: true; codes: DTC[]; ecus: number } | { ok: false; reason: DTCReadFailure };
 
-  // Skip mode echo 43 (stored), 47 (pending), 4A (permanent)
-  let start = 0;
-  for (const mode of [0x43, 0x47, 0x4a]) {
-    const i = bytes.indexOf(mode);
-    if (i >= 0) {
-      start = i + 1;
-      break;
-    }
-  }
-  const codes: DTC[] = [];
-  const letters = ["P", "C", "B", "U"];
-  let i = start;
-  const now = Date.now();
-  while (i + 1 < bytes.length) {
+const REPLY_BYTE: Record<DTCService, number> = { stored: 0x43, pending: 0x47, permanent: 0x4a };
+const LETTERS = ["P", "C", "B", "U"];
+const PAD = new Set([0x00, 0x55, 0xaa]);
+
+function decodeDtcPairs(bytes: number[]): string[] {
+  const out: string[] = [];
+  for (let i = 0; i + 1 < bytes.length; i += 2) {
     const a = bytes[i]!;
     const b = bytes[i + 1]!;
-    i += 2;
     if (a === 0 && b === 0) continue;
-    const type = (a & 0xc0) >> 6;
-    const d1 = (a & 0x30) >> 4;
-    const d2 = a & 0x0f;
-    const d3 = (b & 0xf0) >> 4;
-    const d4 = b & 0x0f;
-    const code = `${letters[type]}${d1.toString(16)}${d2.toString(16)}${d3.toString(16)}${d4.toString(16)}`.toUpperCase();
-    codes.push({ code, status, firstSeen: now });
+    const hex = (((a & 0x0f) << 8) | b).toString(16).toUpperCase().padStart(3, "0");
+    out.push(`${LETTERS[a >> 6]}${(a & 0x30) >> 4}${hex}`);
   }
-  return codes;
+  return out;
+}
+
+/** CAN: first byte is the code count. Returns undefined when the payload cannot be one. */
+function canCodes(payload: number[], strictPad: boolean): string[] | undefined {
+  const n = payload[0];
+  if (n == null || 1 + 2 * n > payload.length) return undefined;
+  if (strictPad && !payload.slice(1 + 2 * n).every((b) => PAD.has(b))) return undefined;
+  return decodeDtcPairs(payload.slice(1, 1 + 2 * n));
+}
+
+function nonCanCodes(payload: number[]): string[] | undefined {
+  return payload.length > 0 && payload.length % 2 === 0 ? decodeDtcPairs(payload) : undefined;
+}
+
+/** Codes starting P0/P2 are what a real powertrain fault looks like; used only to settle ambiguous shapes. */
+function plausibility(codes: string[]): number {
+  return codes.reduce((n, c) => n + (c.startsWith("P0") || c.startsWith("P2") ? 1 : -1), 0);
+}
+
+function decodePayload(payload: number[], protocol: "can" | "nonCan" | undefined): string[] | undefined {
+  if (protocol === "can") return canCodes(payload, false);
+  if (protocol === "nonCan") return nonCanCodes(payload);
+  const can = canCodes(payload, true);
+  const non = nonCanCodes(payload);
+  if (can && non) return plausibility(non) > plausibility(can) ? non : can;
+  return can ?? non;
+}
+
+/**
+ * Parses a Mode 03 / 07 / 0A reply, per ECU. Only a message whose first byte is the
+ * reply to the requested service counts; status text, echo, padding, headers and
+ * negative responses never become codes.
+ * @param protocol the bus type when known (ATDPN); otherwise it is judged from the payload shape.
+ */
+export function parseDTCReply(
+  response: string,
+  service: DTCService,
+  opts: { protocol?: "can" | "nonCan"; sentCommand?: string } = {}
+): DTCReadResult {
+  const { messages, errorText } = extractMessages(response, { sentCommand: opts.sentCommand });
+  const reply = REPLY_BYTE[service];
+  const codes = new Set<string>();
+  let ecus = 0;
+  let negative: number | undefined;
+  let bad = 0;
+  for (const m of messages) {
+    if (m.bytes[0] === 0x7f) {
+      negative = m.bytes[2] ?? 0;
+      continue;
+    }
+    const decoded =
+      m.bytes[0] === reply && m.complete
+        ? decodePayload(m.bytes.slice(1), opts.protocol ?? (m.kind === "unknown" ? undefined : m.kind))
+        : undefined;
+    if (!decoded) {
+      bad++;
+      continue;
+    }
+    ecus++;
+    decoded.forEach((c) => codes.add(c));
+  }
+  if (ecus > 0) {
+    const now = Date.now();
+    return { ok: true, ecus, codes: [...codes].map((code) => ({ code, status: service, firstSeen: now })) };
+  }
+  if (negative != null) {
+    // 0A (and sometimes 07) is optional: serviceNotSupported / subFunctionNotSupported is a clean "none".
+    return service !== "stored" && (negative === 0x11 || negative === 0x12)
+      ? { ok: true, ecus: 0, codes: [] }
+      : { ok: false, reason: "negative" };
+  }
+  if (bad > 0) return { ok: false, reason: "unparseable" };
+  if (errorText) return { ok: false, reason: "error" };
+  // Silence is normal for the optional services, but the car must answer 03 even with no codes (43 00).
+  return service === "stored" ? { ok: false, reason: "noData" } : { ok: true, ecus: 0, codes: [] };
+}
+
+/** Codes only; a failed read yields none. Callers that must tell the two apart use `parseDTCReply`. */
+export function parseDTCResponse(response: string, status: DTCStatus = "stored"): DTC[] {
+  const r = parseDTCReply(response, status);
+  return r.ok ? r.codes : [];
 }
 
 /** ISO-TP multi-frame VIN (Mode 09 PID 02). */

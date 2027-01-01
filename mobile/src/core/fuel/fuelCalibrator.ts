@@ -2,7 +2,10 @@ import { db } from "../storage/db";
 import { calibrationSamples } from "../storage/schema";
 import { fuelRepository } from "../storage/fuelRepository";
 import { tripRepository } from "../storage/tripRepository";
-import { storage, useAppSettings } from "../settings/appSettings";
+import { useAppSettings } from "../settings/appSettings";
+import { scopedStorage as storage } from "../storage/scopedStorage";
+import { activeVehicleId } from "../vehicle/useGarage";
+import { ownedByActiveVehicle } from "../vehicle/vehicleScope";
 
 export const FUEL_CAL_REQUIRED_SAMPLES = 2;
 const MIN_CALCULATED_L = 15;
@@ -42,6 +45,7 @@ function rejectionFor(calculatedL: number, distanceKm: number, raw: number): Fue
 
 async function insertSample(sample: Omit<FuelCalSample, "rejection">) {
   await db.insert(calibrationSamples).values({
+    vehicleId: activeVehicleId() ?? null,
     date: sample.date,
     measuredL: sample.measuredL,
     calculatedL: sample.calculatedL,
@@ -53,7 +57,7 @@ async function insertSample(sample: Omit<FuelCalSample, "rejection">) {
 
 export const fuelCalibrator = {
   async status(): Promise<FuelCalStatus> {
-    const rows = await db.select().from(calibrationSamples);
+    const rows = await db.select().from(calibrationSamples).where(ownedByActiveVehicle(calibrationSamples.vehicleId));
     const acceptedCount = rows.filter((r) => r.accepted).length;
     const last = rows.length ? rows.reduce((a, b) => (b.date > a.date ? b : a)) : undefined;
     const settings = useAppSettings.getState();
@@ -106,7 +110,7 @@ export const fuelCalibrator = {
     storage.set(LAST_PAIR_KEY, pairId);
     if (rejection != null) return;
 
-    const rows = await db.select().from(calibrationSamples);
+    const rows = await db.select().from(calibrationSamples).where(ownedByActiveVehicle(calibrationSamples.vehicleId));
     if (rows.filter((r) => r.accepted).length < FUEL_CAL_REQUIRED_SAMPLES) return;
 
     const settings = useAppSettings.getState();
@@ -118,6 +122,6 @@ export const fuelCalibrator = {
   async reset(): Promise<void> {
     useAppSettings.getState().set("fuelCalibrationFactor", 1.0);
     storage.remove(LAST_PAIR_KEY);
-    await db.delete(calibrationSamples);
+    await db.delete(calibrationSamples).where(ownedByActiveVehicle(calibrationSamples.vehicleId));
   },
 };

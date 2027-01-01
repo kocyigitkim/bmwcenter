@@ -3,7 +3,8 @@ import { View, Text, StyleSheet } from "react-native";
 import { Canvas, Path, Skia } from "@shopify/react-native-skia";
 import { MaterialCommunityIcons } from "@expo/vector-icons";
 import { useTheme } from "@/design/theme";
-import { DSSpace, DSRadius, DSFont, brandPrimary } from "@/design/tokens";
+import { DSSpace, DSFont, ITALIC_NUM } from "@/design/tokens";
+import { GlassCard, ProgressBar } from "@/components/ui";
 import { semanticFor, type GaugeZone } from "@/design/gaugeZone";
 import { unavailable } from "@/design/formatters";
 
@@ -48,16 +49,7 @@ export function MetricTile({
   const { colors } = useTheme();
 
   return (
-    <View
-      style={[
-        styles.container,
-        {
-          minHeight: MIN_HEIGHT[variant],
-          backgroundColor: colors.surface1,
-          opacity: stale ? 0.6 : 1,
-        },
-      ]}
-    >
+    <GlassCard padding={DSSpace.s4} style={[styles.container, { minHeight: MIN_HEIGHT[variant] }]} stale={stale}>
       <View style={styles.header}>
         <MaterialCommunityIcons name={icon} size={15} color={colors.contentSecondary} />
         <Text style={[styles.label, { color: colors.contentSecondary }]} numberOfLines={1}>
@@ -71,7 +63,7 @@ export function MetricTile({
         </Text>
       ) : (
         <>
-          <Text style={[styles.value, { color: colors.contentPrimary }]} numberOfLines={1}>
+          <Text style={[styles.value, ITALIC_NUM, { color: colors.contentPrimary }]} numberOfLines={1}>
             {valueText ?? unavailable()}
           </Text>
           <Text style={[styles.unit, { color: colors.contentSecondary }]} numberOfLines={1}>
@@ -83,7 +75,7 @@ export function MetricTile({
           {variant === "valueTrend" && <MiniSparkline values={trend} />}
         </>
       )}
-    </View>
+    </GlassCard>
   );
 }
 
@@ -98,21 +90,12 @@ function StatusBar({
   value?: number;
   range: [number, number];
 }) {
-  const { colors } = useTheme();
   const semantic = value == null ? "nominal" : semanticFor(value, zones);
-  const color = colors[
-    ({ nominal: "semNominal", attention: "semAttention", critical: "semCritical", cold: "semCold", inactive: "semInactive", info: "semInfo" } as const)[
-      semantic
-    ]
-  ];
-  return (
-    <View style={[styles.barTrack, { backgroundColor: colors.surface3 }]}>
-      <View style={[styles.barFill, { width: `${Math.min(Math.max(progress, 0), 1) * 100}%`, backgroundColor: color }]} />
-    </View>
-  );
+  return <ProgressBar frac={Math.min(Math.max(progress, 0), 1)} semantic={semantic} width="100%" />;
 }
 
 function MiniSparkline({ values, height = 24 }: { values: number[]; height?: number }) {
+  const { colors } = useTheme();
   const path = useMemo(() => {
     if (values.length < 2) return null;
     const minV = Math.min(...values);
@@ -130,23 +113,16 @@ function MiniSparkline({ values, height = 24 }: { values: number[]; height?: num
 
   return (
     <Canvas style={{ height, marginTop: 4, width: "100%" }}>
-      {path && <Path path={path} style="stroke" strokeWidth={1.5} strokeCap="round" strokeJoin="round" color={brandPrimary} />}
+      {path && <Path path={path} style="stroke" strokeWidth={1.5} strokeCap="round" strokeJoin="round" color={colors.accent} />}
     </Canvas>
   );
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    borderRadius: DSRadius.tile,
-    padding: DSSpace.cardPadding,
-    justifyContent: "flex-start",
-  },
+  container: { flex: 1, justifyContent: "flex-start" },
   header: { flexDirection: "row", alignItems: "center", gap: 6, marginBottom: DSSpace.s2 },
   label: { fontSize: DSFont.label, fontWeight: "500", flexShrink: 1 },
-  value: { fontSize: DSFont.metricXL, fontWeight: "700" },
+  value: { fontSize: DSFont.metricXL },
   unit: { fontSize: DSFont.unit, fontWeight: "500" },
   emptyText: { fontSize: DSFont.caption },
-  barTrack: { height: 6, borderRadius: 3, marginTop: 4, overflow: "hidden" },
-  barFill: { height: "100%", borderRadius: 3 },
 });

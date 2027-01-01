@@ -1,3 +1,4 @@
+import { glassSurface, AccentSwitch, Screen, Chip, Button, SecondaryButton } from "@/components/ui";
 import React, { useCallback, useMemo, useState } from "react";
 import {
   View,
@@ -6,7 +7,6 @@ import {
   StyleSheet,
   Pressable,
   TextInput,
-  Switch,
   Alert,
   ActivityIndicator,
 } from "react-native";
@@ -17,7 +17,7 @@ import { MaterialCommunityIcons } from "@expo/vector-icons";
 import * as Sharing from "expo-sharing";
 import { File, Paths } from "expo-file-system";
 import { useTheme } from "@/design/theme";
-import { DSSpace, DSRadius, brandPrimary, withAlpha } from "@/design/tokens";
+import { DSSpace, DSRadius, ITALIC_NUM, withAlpha } from "@/design/tokens";
 import { Formatters } from "@/design/formatters";
 import { useAppSettings } from "@/core/settings/appSettings";
 import { useEffectivePricePerLiter } from "@/core/fuel/effectivePrice";
@@ -145,36 +145,24 @@ export default function MileageScreen() {
   };
 
   return (
-    <ScrollView
-      style={{ backgroundColor: colors.canvas }}
-      contentContainerStyle={{ paddingTop: insets.top + DSSpace.s4, paddingBottom: DSSpace.s8 }}
-    >
-      <View style={styles.header}>
-        <Pressable onPress={() => router.back()} hitSlop={8}>
-          <MaterialCommunityIcons name="chevron-left" size={28} color={brandPrimary} />
-        </Pressable>
-        <Text style={[styles.title, { color: colors.contentPrimary }]}>{t("mileage.title")}</Text>
-      </View>
+    <Screen back title={t("mileage.title")}>
 
       {months.length > 1 && (
         <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={styles.monthRow}>
           {months.map((m) => (
-            <Pressable
+            <Chip
               key={m}
+              selected={m === month}
               onPress={() => setMonth(m)}
-              style={[styles.monthChip, { backgroundColor: m === month ? brandPrimary : colors.surface2 }]}
-            >
-              <Text style={{ color: m === month ? "#fff" : colors.contentPrimary, fontSize: 12, fontWeight: "600" }}>
-                {new Date(m).toLocaleDateString(i18n.language, { month: "short", year: "2-digit" })}
-              </Text>
-            </Pressable>
+              label={new Date(m).toLocaleDateString(i18n.language, { month: "short", year: "2-digit" })}
+            />
           ))}
         </ScrollView>
       )}
 
-      <View style={[styles.card, { backgroundColor: colors.surface1 }]}>
+      <View style={[styles.card, { ...glassSurface(colors) }]}>
         <Text style={{ color: colors.contentTertiary, fontSize: 12 }}>{periodLabel}</Text>
-        <Text style={[styles.heroValue, { color: colors.contentPrimary }]}>
+        <Text style={[styles.heroValue, ITALIC_NUM, { color: colors.contentPrimary }]}>
           {Formatters.odometer(summary.byCategory.find((c) => c.category === "business")!.distanceKm, settings)}
         </Text>
         <Text style={{ color: colors.contentSecondary, fontSize: 13 }}>
@@ -205,7 +193,7 @@ export default function MileageScreen() {
       {inMonth.length === 0 ? (
         <Text style={[styles.empty, { color: colors.contentTertiary }]}>{t("mileage.noTrips")}</Text>
       ) : (
-        <View style={[styles.card, { backgroundColor: colors.surface1, paddingVertical: 0 }]}>
+        <View style={[styles.card, { ...glassSurface(colors), paddingVertical: 0 }]}>
           {inMonth.map((trip, i) => (
             <TripRow
               key={trip.id}
@@ -217,22 +205,15 @@ export default function MileageScreen() {
         </View>
       )}
 
-      <View style={{ paddingHorizontal: DSSpace.screenEdge, gap: DSSpace.s3, marginTop: DSSpace.s5 }}>
-        <Pressable onPress={exportPDF} disabled={busy} style={[styles.action, { backgroundColor: colors.surface1 }]}>
-          <MaterialCommunityIcons name="file-document-outline" size={20} color={brandPrimary} />
-          <Text style={{ color: colors.contentPrimary, flex: 1, marginLeft: DSSpace.s3 }}>{t("mileage.exportPDF")}</Text>
-          {busy && <ActivityIndicator size="small" />}
-        </Pressable>
-        <Pressable onPress={exportCSV} disabled={busy} style={[styles.action, { backgroundColor: colors.surface1 }]}>
-          <MaterialCommunityIcons name="file-delimited-outline" size={20} color={brandPrimary} />
-          <Text style={{ color: colors.contentPrimary, flex: 1, marginLeft: DSSpace.s3 }}>{t("mileage.exportCSV")}</Text>
-        </Pressable>
+      <View style={{ paddingHorizontal: 0, gap: DSSpace.s3, marginTop: DSSpace.s5 }}>
+        <Button icon="file-document-outline" variant="secondary" label={t("mileage.exportPDF")} loading={busy} onPress={exportPDF} />
+        <Button icon="file-delimited-outline" variant="secondary" label={t("mileage.exportCSV")} disabled={busy} onPress={exportCSV} />
       </View>
 
       <RateCard />
 
       <Text style={[styles.footnote, { color: colors.contentTertiary }]}>{t("mileage.footnote")}</Text>
-    </ScrollView>
+    </Screen>
   );
 }
 
@@ -280,13 +261,13 @@ function TripRow({
               hitSlop={4}
               style={[
                 styles.categoryButton,
-                { backgroundColor: active ? withAlpha(brandPrimary, 0.16) : "transparent" },
+                { backgroundColor: active ? withAlpha(colors.accent, 0.16) : "transparent" },
               ]}
             >
               <MaterialCommunityIcons
                 name={CATEGORY_ICON[category]}
                 size={17}
-                color={active ? brandPrimary : colors.contentTertiary}
+                color={active ? colors.accent : colors.contentTertiary}
               />
             </Pressable>
           );
@@ -337,7 +318,7 @@ function AutoRuleCard({ trips, onApplied }: { trips: MileageTrip[]; onApplied: (
   ).padStart(2, "0")}:00`;
 
   return (
-    <View style={[styles.card, { backgroundColor: colors.surface1 }]}>
+    <View style={[styles.card, { ...glassSurface(colors) }]}>
       <View style={{ flexDirection: "row", alignItems: "center" }}>
         <View style={{ flex: 1 }}>
           <Text style={{ color: colors.contentPrimary, fontSize: 15, fontWeight: "600" }}>{t("mileage.rule.title")}</Text>
@@ -345,15 +326,11 @@ function AutoRuleCard({ trips, onApplied }: { trips: MileageTrip[]; onApplied: (
             {t("mileage.rule.summary", { hours })}
           </Text>
         </View>
-        <Switch value={rule.enabled} onValueChange={(enabled) => save({ ...rule, enabled })} />
+        <AccentSwitch value={rule.enabled} onValueChange={(enabled) => save({ ...rule, enabled })} />
       </View>
 
       {rule.enabled && (
-        <Pressable onPress={apply} style={{ marginTop: DSSpace.s3 }}>
-          <Text style={{ color: brandPrimary, fontWeight: "600", fontSize: 13 }}>
-            {t("mileage.rule.applyToExisting")}
-          </Text>
-        </Pressable>
+        <SecondaryButton size="sm" inline label={t("mileage.rule.applyToExisting")} onPress={apply} style={{ marginTop: DSSpace.s3 }} />
       )}
     </View>
   );
@@ -374,7 +351,7 @@ function RateCard() {
   };
 
   return (
-    <View style={[styles.card, { backgroundColor: colors.surface1, marginTop: DSSpace.s5 }]}>
+    <View style={[styles.card, { ...glassSurface(colors), marginTop: DSSpace.s5 }]}>
       <Text style={{ color: colors.contentPrimary, fontSize: 15, fontWeight: "600" }}>{t("mileage.rate.title")}</Text>
       <Text style={{ color: colors.contentTertiary, fontSize: 12, marginTop: 1, marginBottom: DSSpace.s3 }}>
         {t("mileage.rate.hint")}
@@ -397,18 +374,8 @@ function RateCard() {
 }
 
 const styles = StyleSheet.create({
-  header: {
-    flexDirection: "row",
-    alignItems: "center",
-    gap: DSSpace.s2,
-    paddingHorizontal: DSSpace.screenEdge,
-    marginBottom: DSSpace.s4,
-  },
-  title: { fontSize: 22, fontWeight: "700" },
-  monthRow: { paddingHorizontal: DSSpace.screenEdge, gap: DSSpace.s2, paddingBottom: DSSpace.s4 },
-  monthChip: { paddingHorizontal: 14, paddingVertical: 7, borderRadius: 999 },
+  monthRow: { paddingHorizontal: 0, gap: DSSpace.s2, paddingBottom: DSSpace.s4 },
   card: {
-    marginHorizontal: DSSpace.screenEdge,
     marginBottom: DSSpace.cardGap,
     padding: DSSpace.cardPadding,
     borderRadius: DSRadius.card,
@@ -418,7 +385,7 @@ const styles = StyleSheet.create({
   sectionTitle: {
     fontSize: 13,
     fontWeight: "600",
-    paddingHorizontal: DSSpace.screenEdge + DSSpace.s1,
+    paddingHorizontal: DSSpace.s1,
     marginBottom: DSSpace.s2,
     marginTop: DSSpace.s2,
   },
@@ -427,11 +394,11 @@ const styles = StyleSheet.create({
   categoryButton: { width: 32, height: 32, borderRadius: 9, alignItems: "center", justifyContent: "center" },
   action: { flexDirection: "row", alignItems: "center", padding: DSSpace.cardPadding, borderRadius: DSRadius.card },
   rateRow: { flexDirection: "row", alignItems: "center", gap: DSSpace.s2, borderBottomWidth: StyleSheet.hairlineWidth },
-  empty: { paddingHorizontal: DSSpace.screenEdge + DSSpace.s1, fontSize: 13 },
+  empty: { paddingHorizontal: DSSpace.s1, fontSize: 13 },
   footnote: {
     fontSize: 11,
     lineHeight: 16,
-    paddingHorizontal: DSSpace.screenEdge + DSSpace.s1,
+    paddingHorizontal: DSSpace.s1,
     marginTop: DSSpace.s5,
   },
 });
